@@ -208,20 +208,14 @@ if(!reduce)requestAnimationFrame(loop);
  requestAnimationFrame(lp);
 })();
 
-/* ---------- inspect mode + cursor (desktop) ---------- */
+/* ---------- custom cursor dot (desktop) ---------- */
 (function(){
  if(!finePointer||reduce){$("#cring").hidden=true;return}
- var box=$("#inspBox"),tag=$("#inspTag"),ring=$("#cring"),x=-100,y=-100,tx=-100,ty=-100,cur=null;
- var SEL="h1,h2,h3,.hero-row p,.scard p,.step p,.about p,.contact .intro,.way .val,.stat b,.btn,.logo";
+ var ring=$("#cring"),x=-100,y=-100,tx=-100,ty=-100;
  addEventListener("pointermove",function(e){tx=e.clientX;ty=e.clientY;ring.classList.add("on");
-  var el=e.target.closest&&e.target.closest(SEL);
-  if(el&&!el.closest(".frame")){cur=el;var cs=getComputedStyle(el),fam=cs.fontFamily.split(",")[0].replace(/"/g,"");
-   tag.textContent=el.tagName.replace(/^(SPAN|DIV|A|B)$/,"TEXT")+" · "+fam+" · "+cs.fontWeight+" · "+Math.round(parseFloat(cs.fontSize))+"/"+Math.round(parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2);
-   document.body.classList.add("insp-on")}else{cur=null;document.body.classList.remove("insp-on")}
   ring.classList.toggle("hov",!!(e.target.closest&&e.target.closest("a,button")))});
- document.addEventListener("pointerleave",function(){ring.classList.remove("on");document.body.classList.remove("insp-on")});
+ document.addEventListener("pointerleave",function(){ring.classList.remove("on")});
  (function f(){x+=(tx-x)*.22;y+=(ty-y)*.22;ring.style.transform="translate3d("+x+"px,"+y+"px,0)";
-  if(cur){var r=cur.getBoundingClientRect();box.style.left=r.left+"px";box.style.top=r.top+"px";box.style.width=r.width+"px";box.style.height=r.height+"px";tag.style.left=Math.max(8,r.left)+"px";tag.style.top=Math.max(8,r.top-24)+"px"}
   requestAnimationFrame(f)})();
 })();
 

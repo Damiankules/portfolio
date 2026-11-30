@@ -109,7 +109,7 @@
 }
 
 /* Layout: warm paper page, oversized ink type, design-tool details (selection boxes,
-   inspect labels, live cursors). One orange accent; green and violet only on pills. */
+   live cursors). One orange accent; green and violet only on pills. */
 :root{
   --paper:#F4F3EF; --paper-2:#ECEAE4; --card:#FFFFFF; --ink:#121211; --muted:#6B6A65; --soft:#A3A19A; --line:#DDDAD2;
   --accent:#FF6B2D; --green:#198450; --violet:#7654FF; --select:#0D99FF;
@@ -363,10 +363,6 @@ footer{padding-block:28px 0;border-top:1px solid var(--line);overflow:hidden}
 .wordmark i{font-style:normal;color:var(--accent)}
 @media (max-width:640px){.foot{grid-template-columns:1fr;text-align:left}.foot > div{text-align:left!important}}
 
-/* inspect mode (desktop) */
-.insp-box{position:fixed;z-index:80;pointer-events:none;border:1px solid var(--select);opacity:0;transition:opacity .15s}
-.insp-tag{position:fixed;z-index:81;pointer-events:none;background:var(--select);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;white-space:nowrap;opacity:0;transition:opacity .15s}
-.insp-on .insp-box,.insp-on .insp-tag{opacity:1}
 .cring{position:fixed;left:0;top:0;z-index:100;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ink);pointer-events:none;opacity:0;transition:width .3s,height .3s,margin .3s,opacity .3s,background .3s;mix-blend-mode:difference;filter:invert(1)}
 .cring.on{opacity:1}
 .cring.hov{width:40px;height:40px;margin:-20px 0 0 -20px}

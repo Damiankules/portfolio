@@ -111,8 +111,6 @@ foreach (['hero', 'demo', 'gallery', 'marquee', 'services', 'process', 'statemen
 <?php endif; ?>
 <?php if ($page === 'home'): ?>
 <div class="toast" id="toast" role="status" aria-live="polite"><i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.4l2.6 2.5L10 3.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span></span></div>
-<div class="insp-box" id="inspBox" aria-hidden="true"></div>
-<div class="insp-tag" id="inspTag" aria-hidden="true"></div>
 <div class="cring" id="cring" aria-hidden="true"></div>
 
 <script type="application/json" id="dk-data"><?= json_for_script([
