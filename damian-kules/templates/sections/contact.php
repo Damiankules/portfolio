@@ -1,0 +1,41 @@
+<?php
+// (05) Contact: e-mail and phone rows, the contact form (sent to contact.php) and the grid effect.
+$email = (string) config('email');
+$phone = (string) config('phone');
+$statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
+?>
+  <section id="contact" class="contact" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-top" style="margin-bottom:24px"><span class="lbl" data-i="ct_l"><?= t('ct_l') ?></span><span></span></div>
+      <h2 data-fx="words" data-i="ct_h"><?= t('ct_h') ?></h2>
+      <p class="intro" data-i="ct_p"><?= t('ct_p') ?></p>
+      <div class="ways">
+        <div class="way rv"><div><span class="lbl">E-mail</span><a class="val" href="mailto:<?= e($email) ?>"><?= e($email) ?></a></div><div class="acts"><button class="cp" type="button" data-copy="<?= e($email) ?>" data-i="copy"><?= t('copy') ?></button><a class="go" href="mailto:<?= e($email) ?>" aria-label="E-mail">→</a></div></div>
+        <div class="way rv"><div><span class="lbl" data-i="phone"><?= t('phone') ?></span><a class="val" href="<?= e(tel_href($phone)) ?>"><?= e($phone) ?></a></div><div class="acts"><button class="cp" type="button" data-copy="<?= e($phone) ?>" data-i="copy"><?= t('copy') ?></button><a class="go" href="<?= e(tel_href($phone)) ?>" aria-label="<?= t('phone') ?>">→</a></div></div>
+      </div>
+      <div class="reach">
+        <form class="cform" id="cform" action="<?= e(base_path()) ?>contact.php" method="post" novalidate>
+          <h3><?= t('f_title') ?></h3>
+          <input type="hidden" name="lang" value="<?= e($lang) ?>">
+          <input type="hidden" name="token" value="<?= e(form_token()) ?>">
+          <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <div class="f-row">
+            <label class="fld" for="f-name"><span><?= t('f_name') ?></span><input id="f-name" name="name" type="text" required maxlength="80" autocomplete="name"></label>
+            <label class="fld" for="f-biz"><span><?= t('f_biz') ?></span><input id="f-biz" name="business" type="text" maxlength="120" autocomplete="organization"></label>
+          </div>
+          <label class="fld" for="f-contact"><span><?= t('f_contact') ?></span><input id="f-contact" name="contact" type="text" required maxlength="120" autocomplete="email"></label>
+          <label class="fld" for="f-msg"><span><?= t('f_msg') ?></span><textarea id="f-msg" name="message" rows="5" required maxlength="3000" placeholder="<?= t('f_ph') ?>"></textarea></label>
+          <div class="f-foot">
+            <button class="btn" type="submit"><span class="f-send"><?= t('f_send') ?></span><span class="ar" aria-hidden="true">↗</span></button>
+            <p class="f-status<?= $statusClass ?>" id="fStatus" role="status" aria-live="polite"><?= e($formMessage) ?></p>
+          </div>
+          <p class="f-note"><?= t('f_note') ?></p>
+        </form>
+        <div class="lens-tile" id="lensTile">
+          <canvas id="lens" aria-hidden="true"></canvas>
+          <div class="lens-ui" role="group" aria-label="Grid effect"><button type="button" data-m="lens" aria-pressed="true">Lens</button><button type="button" data-m="twist" aria-pressed="false">Twist</button></div>
+          <span class="lens-cap" data-i="lens_cap"><?= t('lens_cap') ?></span>
+        </div>
+      </div>
+    </div>
+  </section>

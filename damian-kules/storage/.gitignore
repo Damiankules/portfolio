@@ -1,0 +1,4 @@
+# Messages, keys and logs written by the site. Never commit them.
+*
+!.gitignore
+!.htaccess

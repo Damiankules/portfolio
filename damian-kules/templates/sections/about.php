@@ -1,0 +1,17 @@
+<?php
+// (04) About. The third number is the count of languages in config.php.
+$stats = [['st1', 13], ['st2', 4], ['st3', count(languages())], ['st4', 1]];
+?>
+  <section id="about" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-top"><span class="lbl" data-i="ab_l"><?= t('ab_l') ?></span><h2 data-fx="words" data-i="ab_h"><?= t('ab_h') ?></h2></div>
+      <div class="about">
+        <p class="big rv" data-i="ab_p"><?= t('ab_p') ?></p>
+        <div class="stats">
+<?php foreach ($stats as [$key, $n]): ?>
+          <div class="stat rv"><b data-n="<?= (int) $n ?>"><?= (int) $n ?></b><span data-i="<?= $key ?>"><?= t($key) ?></span></div>
+<?php endforeach; ?>
+        </div>
+      </div>
+    </div>
+  </section>
