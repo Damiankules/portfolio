@@ -8,8 +8,8 @@ $variants = [0 => 'v0', 3 => 'v3', 1 => 'v1', 2 => 'v2'];
       <div class="tile rv">
         <div class="tile-top"><span class="dots"><i></i><i></i><i></i></span><span id="frameName"><?= t('v0') ?> · 1440</span><span class="live" data-i="live"><?= t('live') ?></span></div>
         <div class="tile-body">
-          <div class="stage-outer" id="stageOuter" role="img" aria-label="Animated cursors building an example website">
-            <div class="stage" id="stage">
+          <div class="stage-outer" id="stageOuter" role="img" aria-label="<?= t('demo_aria') ?>">
+            <div class="stage" id="stage" aria-hidden="true">
               <div class="frame" id="frame">
                 <div class="el s-nav" data-k="nav"><span class="brand" data-f="brand"></span><span data-f="n1"></span><span data-f="n2"></span><span data-f="n3"></span><span class="nb" data-f="nb"></span><i class="h tl"></i><i class="h tr"></i><i class="h bl"></i><i class="h br"></i><span class="size">680 × 34</span></div>
                 <div class="el s-h1" data-k="h1"><span data-f="h1"></span><i class="h tl"></i><i class="h tr"></i><i class="h bl"></i><i class="h br"></i><span class="size">H1 · 31px</span></div>

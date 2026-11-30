@@ -1,10 +1,10 @@
 <?php
 // (02) Services: stacked cards. Texts n1…n4 are in lang/*.php; images in assets/img/.
 $cards = [
-    ['n1', '255,107,45', 'mock-cafe.webp'],
-    ['n2', '31,164,99', 'mock-restaurant.webp'],
-    ['n3', '216,170,80', 'mock-barber.webp'],
-    ['n4', '124,92,255', 'mock-salon.webp'],
+    ['n1', '255,107,45', 'mock-cafe'],
+    ['n2', '31,164,99', 'mock-restaurant'],
+    ['n3', '216,170,80', 'mock-barber'],
+    ['n4', '124,92,255', 'mock-salon'],
 ];
 ?>
   <section id="services">
@@ -19,7 +19,10 @@ $cards = [
             <p data-i="<?= $k ?>p"><?= t($k . 'p') ?></p>
             <ul><li data-i="<?= $k ?>a"><?= t($k . 'a') ?></li><li data-i="<?= $k ?>b"><?= t($k . 'b') ?></li><li data-i="<?= $k ?>c"><?= t($k . 'c') ?></li></ul>
           </div>
-          <div class="scard-r"><img src="<?= e(img($image)) ?>" alt="<?= t('ex') ?>: <?= t($k . 't') ?>" width="900" height="588" loading="lazy" decoding="async"><span class="cap" data-i="ex"><?= t('ex') ?></span></div>
+          <div class="scard-r"><picture>
+            <source type="image/avif" srcset="<?= e(img($image . '-600.avif')) ?> 600w, <?= e(img($image . '.avif')) ?> 900w" sizes="(max-width: 900px) 92vw, 520px">
+            <img src="<?= e(img($image . '.webp')) ?>" srcset="<?= e(img($image . '-600.webp')) ?> 600w, <?= e(img($image . '.webp')) ?> 900w" sizes="(max-width: 900px) 92vw, 520px" alt="<?= t('ex') ?>: <?= t($k . 't') ?>" width="900" height="588" loading="lazy" decoding="async">
+          </picture><span class="cap" data-i="ex"><?= t('ex') ?></span></div>
         </article>
 <?php endforeach; ?>
       </div>

@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/inc/bootstrap.php';
 
+enforce_canonical_origin();
+
 $route = resolve_request();
 if (isset($route['redirect'])) {
     header('Location: ' . $route['redirect'], true, $route['status']);
@@ -10,9 +12,10 @@ if (isset($route['redirect'])) {
 }
 
 $lang = current_lang($route['lang']);
-$page = $route['status'] === 404 ? '404' : 'home';
+$page = $route['page'];               // 'home', 'privacy' or '404'
 http_response_code($route['status']);
 send_page_headers();
+prune_messages();
 
 // Result of a contact form sent without JavaScript (contact.php sends the visitor back with ?form=...).
 $formCode = is_string($_GET['form'] ?? null) ? $_GET['form'] : '';

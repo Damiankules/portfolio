@@ -117,44 +117,35 @@ if (config('save_messages', true) && ($dir = storage_dir('messages')) !== null) 
     ) !== false;
 }
 
+require APP_DIR . '/inc/mailer.php';
+
 function send_contact_mail(array $m, bool $replyToVisitor): bool
 {
-    if (!config('mail.enabled', true) || !function_exists('mail')) {
+    if (!config('mail.enabled', true)) {
         return false;
     }
-    $to = (string) config('email');
-    $host = strtolower((string) preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost')));
-    $host = preg_replace('/^www\./', '', preg_replace('/[^a-z0-9.\-]/', '', $host) ?? '') ?: 'localhost';
+    $host = strtolower((string) preg_replace('/:\d+$/', '', request_host()));
+    $host = preg_replace('/^www\./', '', (string) preg_replace('/[^a-z0-9.\-]/', '', $host)) ?: 'localhost';
     $from = (string) config('mail.from', '');
     if (filter_var($from, FILTER_VALIDATE_EMAIL) === false) {
         $from = 'no-reply@' . $host;
     }
-    $oneLine = fn(string $s): string => trim((string) preg_replace('/[\r\n\t]+/', ' ', $s));
-    $encode = fn(string $s): string => function_exists('mb_encode_mimeheader') ? mb_encode_mimeheader($s, 'UTF-8', 'B', "\r\n") : $s;
-
-    $subject = $oneLine((string) config('mail.subject', 'Nowa wiadomość ze strony') . ': ' . $m['name']);
     $body = "Imię: {$m['name']}\n"
         . 'Firma: ' . ($m['business'] !== '' ? $m['business'] : '-') . "\n"
         . "Kontakt: {$m['contact']}\n"
         . 'Język strony: ' . strtoupper($m['lang']) . "\n"
-        . 'Data: ' . date('d.m.Y H:i', strtotime($m['date'])) . "\n\n"
+        . 'Data: ' . date('d.m.Y H:i', (int) strtotime($m['date'])) . "\n\n"
         . "Wiadomość:\n{$m['message']}\n";
-    $headers = [
-        'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
-        'From: ' . $encode($oneLine((string) config('name') . ' · strona')) . ' <' . $from . '>',
-    ];
-    if ($replyToVisitor) {
-        $headers[] = 'Reply-To: ' . $m['contact'];
-    }
-    $headerText = implode("\r\n", $headers);
-    $ok = @mail($to, $encode($subject), $body, $headerText, '-f' . $from);
-    return $ok ?: @mail($to, $encode($subject), $body, $headerText);
+    return send_mail(
+        (string) config('email'),
+        (string) config('mail.subject', 'Nowa wiadomość ze strony') . ': ' . $m['name'],
+        $body,
+        $from,
+        (string) config('name') . ' · strona',
+        $replyToVisitor ? $m['contact'] : ''
+    );
 }
 
 $mailed = send_contact_mail($entry, $isEmail);
-if (!$mailed && ($dir = storage_dir()) !== null) {
-    @file_put_contents($dir . '/mail-errors.log', date('c') . " mail() failed, message kept in storage/messages\n", FILE_APPEND | LOCK_EX);
-}
+prune_messages();
 finish($mailed || $saved ? 'ok' : 'error', $mailed || $saved ? 200 : 500);

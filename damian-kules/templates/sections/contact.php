@@ -29,11 +29,11 @@ $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
             <button class="btn" type="submit"><span class="f-send"><?= t('f_send') ?></span><span class="ar" aria-hidden="true">↗</span></button>
             <p class="f-status<?= $statusClass ?>" id="fStatus" role="status" aria-live="polite"><?= e($formMessage) ?></p>
           </div>
-          <p class="f-note"><?= t('f_note') ?></p>
+          <p class="f-note"><?= t('f_note') ?> <a href="<?= e(page_url('privacy', $lang)) ?>"><?= t('privacy') ?></a></p>
         </form>
         <div class="lens-tile" id="lensTile">
           <canvas id="lens" aria-hidden="true"></canvas>
-          <div class="lens-ui" role="group" aria-label="Grid effect"><button type="button" data-m="lens" aria-pressed="true">Lens</button><button type="button" data-m="twist" aria-pressed="false">Twist</button></div>
+          <div class="lens-ui" role="group" aria-label="Lens / Twist"><button type="button" data-m="lens" aria-pressed="true">Lens</button><button type="button" data-m="twist" aria-pressed="false">Twist</button></div>
           <span class="lens-cap" data-i="lens_cap"><?= t('lens_cap') ?></span>
         </div>
       </div>

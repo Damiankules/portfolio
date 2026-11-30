@@ -5,13 +5,17 @@
 
 $path = rawurldecode((string) parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH));
 
-if (preg_match('#^/(inc|lang|templates|storage)(/|$)#', $path) || in_array($path, ['/config.php', '/router.php', '/README.md'], true)) {
+if (preg_match('#^/(inc|lang|templates|storage)(/|$)|/\.(?!well-known/)#', $path) || in_array($path, ['/config.php', '/router.php'], true) || str_ends_with($path, '.md')) {
     http_response_code(403);
     echo 'Forbidden';
     return true;
 }
 if ($path === '/sitemap.xml') {
     require __DIR__ . '/sitemap.php';
+    return true;
+}
+if ($path === '/llms.txt') {
+    require __DIR__ . '/llms.php';
     return true;
 }
 if ($path === '/robots.txt') {

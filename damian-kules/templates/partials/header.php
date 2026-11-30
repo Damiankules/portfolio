@@ -1,10 +1,11 @@
 <?php
-$home = $page === '404' ? lang_url($lang) : '';
+// On the home page the links scroll; on other pages they lead back to the home page.
+$home = $page === 'home' ? '' : lang_url($lang);
 ?>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="<?= e($home) ?>#top"><i>.</i><?= e(upper((string) config('name'))) ?></a>
-<?php if ($page !== '404'): ?>
+<?php if ($page === 'home'): ?>
     <nav class="links" aria-label="Menu">
       <a href="#demo" data-i="nav1"><?= t('nav1') ?></a>
       <a href="#services" data-i="nav2"><?= t('nav2') ?></a>
@@ -14,7 +15,7 @@ $home = $page === '404' ? lang_url($lang) : '';
 <?php endif; ?>
     <?php require APP_DIR . '/templates/partials/lang-switch.php'; ?>
     <a class="btn" href="<?= e($home) ?>#contact"><span data-i="cta"><?= t('cta') ?></span><span class="ar" aria-hidden="true">↗</span></a>
-<?php if ($page !== '404'): ?>
+<?php if ($page === 'home'): ?>
     <button class="burger" type="button" id="burger" aria-expanded="false" aria-controls="menu" aria-label="<?= t('menu') ?>"><i></i><i></i><i></i></button>
 <?php endif; ?>
   </div>

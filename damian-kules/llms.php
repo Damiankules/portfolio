@@ -1,0 +1,29 @@
+<?php
+declare(strict_types=1);
+
+// llms.txt (https://llmstxt.org): a short plain summary of the site for AI assistants and search tools.
+require __DIR__ . '/inc/bootstrap.php';
+
+current_lang('en');
+$en = texts('en');
+$names = ['en' => 'English', 'pl' => 'Polski', 'lt' => 'Lietuvių'];
+header('Content-Type: text/plain; charset=UTF-8');
+
+$out = '# ' . config('name') . "\n\n";
+$out .= '> ' . ($en['lead'] ?? '') . ' ' . ($en['ct_p'] ?? '') . "\n\n";
+$out .= ($en['ab_p'] ?? '') . "\n\n";
+$out .= "## Pages\n\n";
+foreach (languages() as $l) {
+    $out .= '- [Home page, ' . ($names[$l] ?? $l) . '](' . page_url('home', $l, [], true) . ')' . ($l === 'en' ? ': services, process, examples, contact form' : '') . "\n";
+}
+$out .= '- [Privacy policy](' . page_url('privacy', 'en', [], true) . ")\n\n";
+$out .= "## Services\n\n";
+foreach (['n1', 'n2', 'n3', 'n4'] as $k) {
+    $out .= '- ' . ($en[$k . 't'] ?? '') . ': ' . ($en[$k . 'p'] ?? '') . ' (' . implode(', ', array_filter([$en[$k . 'a'] ?? '', $en[$k . 'b'] ?? '', $en[$k . 'c'] ?? ''])) . ")\n";
+}
+$out .= "\n## Process\n\n";
+foreach ((array) ($en['steps'] ?? []) as $i => $step) {
+    $out .= ($i + 1) . '. ' . $step[0] . ': ' . $step[1] . "\n";
+}
+$out .= "\n## Contact\n\n- E-mail: " . config('email') . "\n- Phone: " . config('phone') . "\n- Languages: English, Polish, Lithuanian\n";
+echo $out;

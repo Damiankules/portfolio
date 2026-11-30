@@ -1,0 +1,2 @@
+# Secrets (passwords, keys) live only on the server
+.env

@@ -3,6 +3,8 @@ Options -Indexes
 DirectoryIndex index.php
 AddDefaultCharset UTF-8
 AddType image/webp .webp
+AddType image/avif .avif
+AddType font/woff2 .woff2
 AddType image/svg+xml .svg
 
 <IfModule mod_rewrite.c>
@@ -13,10 +15,13 @@ AddType image/svg+xml .svg
   # Private folders and files are never served.
   RewriteRule ^(inc|lang|templates|storage)(/|$) - [F,L]
   RewriteRule ^(config|router)\.php$ - [F,L]
-  RewriteRule ^README\.md$ - [F,L]
+  RewriteRule \.md$ - [F,L]
+  # Hidden files such as .env and .git are never served (.well-known stays open for SSL certificates).
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
   RewriteRule ^robots\.txt$ robots.php [L]
+  RewriteRule ^llms\.txt$ llms.php [L]
 
   # /pl/ and /lt/ (and /pl without the slash) are served by index.php.
   RewriteCond %{REQUEST_FILENAME} !-f
@@ -29,10 +34,24 @@ AddType image/svg+xml .svg
   RewriteRule . index.php [L]
 </IfModule>
 
+# Also without mod_rewrite: block .env, .git and other hidden files.
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# HTTPS and www: handled in PHP once SITE_URL is set (config.php / .env), so this file stays the
+# same on every hosting. Strict-Transport-Security is sent by PHP on HTTPS pages.
+
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  <FilesMatch "\.(css|js|webp|jpg|png|svg|woff2)$">
+  <FilesMatch "\.(css|js|webp|avif|jpg|png|svg|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 </IfModule>
@@ -45,6 +64,8 @@ AddType image/svg+xml .svg
   ExpiresByType image/webp "access plus 1 year"
   ExpiresByType image/jpeg "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
 
 <IfModule mod_deflate.c>

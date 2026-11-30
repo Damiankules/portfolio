@@ -60,8 +60,10 @@ if(reduce)CUR.forEach(function(c){c.el.hidden=true});
 
 /* ---------- hero: cursors select words like in a design tool ---------- */
 var heroStage=$("#heroStage"),heroH1=$("#heroH1"),selbox=$("#selbox"),hcurs=[];
-function wrapWords(){var txt=T[lang].h1;heroH1.innerHTML="";txt.split(" ").forEach(function(w,i){if(i)heroH1.appendChild(document.createTextNode(" "));var s=document.createElement("span");s.className="w";s.textContent=w;heroH1.appendChild(s)})}
-[['<span data-i="who">Client</span>',"#3B6CFF"],["Claude","#D97757"]].forEach(function(n,i){var el=document.createElement("div");el.className="hcur";el.innerHTML=arrow(n[1])+'<span class="tag" style="background:'+n[1]+'">'+(i?"✳︎ ":"")+n[0]+'</span>';heroStage.appendChild(el);hcurs.push({el:el,x:0,y:0});el.style.transform="translate("+(i?60:300)+"px,"+(i?-20:240)+"px)"});
+function wrapWords(){var txt=T[lang].h1;heroH1.innerHTML="";txt.split(" ").forEach(function(w,i){if(i)heroH1.appendChild(document.createTextNode(" "));var s=document.createElement("span");s.className="w";s.textContent=w;heroH1.appendChild(s)});fitHero()}
+function fitHero(){heroH1.style.fontSize="";var room=heroStage.clientWidth,max=0;$$(".w",heroH1).forEach(function(w){max=Math.max(max,w.getBoundingClientRect().width)});if(max>room&&room>0)heroH1.style.fontSize=(parseFloat(getComputedStyle(heroH1).fontSize)*room/max*.97)+"px"}
+addEventListener("resize",function(){if(heroH1.firstChild)fitHero()});
+[['<span data-i="who">Client</span>',"#3366FF"],["Claude","#C2512C"]].forEach(function(n,i){var el=document.createElement("div");el.className="hcur";el.innerHTML=arrow(n[1])+'<span class="tag" style="background:'+n[1]+'">'+(i?"✳︎ ":"")+n[0]+'</span>';heroStage.appendChild(el);hcurs.push({el:el,x:0,y:0});el.style.transform="translate("+(i?60:300)+"px,"+(i?-20:240)+"px)"});
 var heroTick=0;
 function heroStep(){
  var words=$$(".w",heroH1);if(!words.length)return;
@@ -112,6 +114,7 @@ $$(".variants button").forEach(function(b){b.addEventListener("click",function()
 motionBtn.addEventListener("click",function(){try{localStorage.setItem("dk-motion",reduce?"on":"off")}catch(e){}location.reload()});
 /* ---------- copy + contact arrows (work inside sandboxed frames too) ---------- */
 var toastEl=$("#toast"),toastT;
+function track(name){try{if(window.dkTrack)window.dkTrack(name)}catch(e){}}
 function toast(msg,warn){$("span",toastEl).textContent=msg;toastEl.classList.toggle("warn",!!warn);toastEl.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove("on")},3200)}
 function legacyCopy(v){var ta=document.createElement("textarea"),ok=false,act=document.activeElement;ta.value=v;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";document.body.appendChild(ta);ta.select();try{ta.setSelectionRange(0,v.length)}catch(e){}try{ok=document.execCommand("copy")}catch(e){}ta.remove();try{act&&act.focus({preventScroll:true})}catch(e){}return ok}
 function copyText(v,done){if(legacyCopy(v)){done(true);return}try{navigator.clipboard.writeText(v).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}}
@@ -119,7 +122,7 @@ function selectVal(row){try{var r=document.createRange();r.selectNodeContents($(
 $$(".cp").forEach(function(b){b.addEventListener("click",function(){var v=b.dataset.copy,row=b.closest(".way");
  copyText(v,function(ok){if(ok){b.textContent=T[lang].copied;setTimeout(function(){b.textContent=T[lang].copy},1600);toast(T[lang].cp_ok+v)}else{selectVal(row);toast(T[lang].cp_fail,true)}})})});
 $$(".go").forEach(function(a){a.addEventListener("click",function(){var row=a.closest(".way"),v=$(".cp",row).dataset.copy,mail=a.getAttribute("href").indexOf("mailto:")===0;
- copyText(v,function(ok){if(ok)toast(mail?T[lang].go_mail:T[lang].go_tel);else{selectVal(row);toast(T[lang].cp_fail,true)}})})});
+ track(mail?"contact_email_click":"contact_phone_click");copyText(v,function(ok){if(ok)toast(mail?T[lang].go_mail:T[lang].go_tel);else{selectVal(row);toast(T[lang].cp_fail,true)}})})});
 
 /* ---------- reveal on scroll + counters ---------- */
 var io=("IntersectionObserver" in window&&!reduce)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.remove("pre");io.unobserve(e.target);var b=e.target.querySelector("b[data-n]");if(b)countUp(b)}})},{threshold:.15}):null;
@@ -128,17 +131,17 @@ function countUp(b){var n=+b.dataset.n,t0=performance.now();(function f(t){var p
 
 /* ---------- angled gallery ---------- */
 var G=[
- {src:IMG+"mock-cafe.webp",v:"v0",x:-30,d:0,z:-120},
- {src:IMG+"crop-restaurant.webp",v:"v3",x:27,d:.07,z:90},
- {src:IMG+"mock-barber.webp",v:"v1",x:-6,d:.16,z:-340},
- {src:IMG+"crop-salon.webp",v:"v2",x:34,d:.24,z:-40},
- {src:IMG+"mock-restaurant.webp",v:"v3",x:-35,d:.32,z:130},
- {src:IMG+"crop-cafe.webp",v:"v0",x:16,d:.41,z:-220},
- {src:IMG+"mock-salon.webp",v:"v2",x:-18,d:.5,z:40},
- {src:IMG+"crop-barber.webp",v:"v1",x:30,d:.58,z:-160}
+ {src:IMG+"mock-cafe.webp",w:900,h:588,v:"v0",x:-30,d:0,z:-120},
+ {src:IMG+"crop-restaurant.webp",w:520,h:350,v:"v3",x:27,d:.07,z:90},
+ {src:IMG+"mock-barber.webp",w:900,h:588,v:"v1",x:-6,d:.16,z:-340},
+ {src:IMG+"crop-salon.webp",w:520,h:337,v:"v2",x:34,d:.24,z:-40},
+ {src:IMG+"mock-restaurant.webp",w:900,h:588,v:"v3",x:-35,d:.32,z:130},
+ {src:IMG+"crop-cafe.webp",w:520,h:350,v:"v0",x:16,d:.41,z:-220},
+ {src:IMG+"mock-salon.webp",w:900,h:588,v:"v2",x:-18,d:.5,z:40},
+ {src:IMG+"crop-barber.webp",w:520,h:337,v:"v1",x:30,d:.58,z:-160}
 ];
 var gWrap=$("#gCards"),gallerySec=$("#gallery"),gp=0;
-G.forEach(function(g){var f=document.createElement("figure");f.className="g-card";f.innerHTML='<img alt="" decoding="async" src="'+g.src+'"><figcaption></figcaption>';g.el=f;g.cap=f.querySelector("figcaption");gWrap.appendChild(f)});
+G.forEach(function(g){var f=document.createElement("figure");f.className="g-card";f.innerHTML='<img alt="" decoding="async" width="'+g.w+'" height="'+g.h+'" src="'+g.src+'"><figcaption></figcaption>';g.el=f;g.cap=f.querySelector("figcaption");gWrap.appendChild(f)});
 function galleryCaptions(l){G.forEach(function(g){g.cap.textContent=T[l].ex+" · "+T[l][g.v]})}
 function galleryFrame(){
  var r=gallerySec.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;
@@ -244,7 +247,7 @@ burger.addEventListener("click",function(){setMenu(!menuOpen)});
 $$(".m-list a",menu).forEach(function(a){a.addEventListener("click",function(){setMenu(false)})});
 addEventListener("keydown",function(e){if(e.key==="Escape"&&menuOpen){setMenu(false);burger.focus()}});
 
-$$('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(e){var id=a.getAttribute("href"),t=id==="#top"?0:$(id);if(t===null)return;e.preventDefault();if(lenis)lenis.scrollTo(t,{offset:-70});else if(t===0)scrollTo({top:0,behavior:"smooth"});else t.scrollIntoView({behavior:reduce?"auto":"smooth"})})});
+$$('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(e){var id=a.getAttribute("href"),t=id==="#top"?0:$(id);if(t===null)return;e.preventDefault();if(lenis)lenis.scrollTo(t,{offset:-70});else if(t===0)scrollTo({top:0,behavior:"smooth"});else t.scrollIntoView({behavior:reduce?"auto":"smooth"});if(t!==0){if(!t.hasAttribute("tabindex"))t.setAttribute("tabindex","-1");try{t.focus({preventScroll:true})}catch(err){}}})});
 $("#toTop").addEventListener("click",function(){if(lenis)lenis.scrollTo(0);else scrollTo({top:0,behavior:reduce?"auto":"smooth"})});
 
 /* ---------- contact form: sent to contact.php, works without JS too ---------- */
@@ -260,7 +263,7 @@ $("#toTop").addEventListener("click",function(){if(lenis)lenis.scrollTo(0);else 
   btn.disabled=true;lbl.textContent=T[lang].f_sending;say("");
   fetch(form.action,{method:"POST",body:new FormData(form),headers:{"Accept":"application/json"},credentials:"same-origin"})
    .then(function(r){return r.json().catch(function(){return {ok:false,code:"error"}})})
-   .then(function(j){if(j.ok){form.reset();say(msgFor("ok"),"ok")}else say(msgFor(j.code),"err")})
+   .then(function(j){if(j.ok){form.reset();say(msgFor("ok"),"ok");track("contact_form_sent")}else say(msgFor(j.code),"err")})
    .catch(function(){say(msgFor("error"),"err")})
    .then(function(){btn.disabled=false;lbl.textContent=T[lang].f_send});
  });

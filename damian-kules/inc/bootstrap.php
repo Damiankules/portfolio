@@ -1,9 +1,39 @@
 <?php
 declare(strict_types=1);
 
-// Shared setup for every PHP entry point: settings, language, URLs, escaping, form tokens.
+// Shared setup for every PHP entry point: .env, settings, language and pages, URLs,
+// escaping, form tokens, security headers.
 
 define('APP_DIR', dirname(__DIR__));
+
+/** A value from the server environment or from the .env file next to config.php. */
+function env(string $key, string $default = ''): string
+{
+    static $vars = null;
+    if ($vars === null) {
+        $vars = [];
+        $file = APP_DIR . '/.env';
+        if (is_file($file) && is_readable($file)) {
+            foreach ((array) file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+                $line = trim((string) $line);
+                if ($line === '' || $line[0] === '#' || !str_contains($line, '=')) {
+                    continue;
+                }
+                [$k, $v] = array_map('trim', explode('=', $line, 2));
+                if (strlen($v) >= 2 && ($v[0] === '"' || $v[0] === "'") && $v[strlen($v) - 1] === $v[0]) {
+                    $v = substr($v, 1, -1);
+                }
+                $vars[$k] = $v;
+            }
+        }
+    }
+    $real = getenv($key);
+    if ($real !== false && $real !== '') {
+        return $real;
+    }
+    return $vars[$key] ?? $default;
+}
+
 $GLOBALS['DK_CONFIG'] = require APP_DIR . '/config.php';
 date_default_timezone_set((string) config('timezone', 'Europe/Vilnius'));
 
@@ -30,7 +60,12 @@ function upper(string $s): string
     return function_exists('mb_strtoupper') ? mb_strtoupper($s, 'UTF-8') : strtoupper($s);
 }
 
-/* ---------- languages ---------- */
+/* ---------- languages and pages ---------- */
+
+/** Pages besides the home page, with their address in each language. */
+const PAGES = [
+    'privacy' => ['en' => 'privacy', 'pl' => 'prywatnosc', 'lt' => 'privatumas'],
+];
 
 function languages(): array
 {
@@ -54,7 +89,7 @@ function current_lang(?string $set = null): string
     return $lang ?? default_lang();
 }
 
-/** All texts of one language (lang/xx.php), loaded once. */
+/** All texts of one language (lang/xx.php), loaded once; missing keys fall back to English. */
 function texts(?string $lang = null): array
 {
     static $cache = [];
@@ -90,8 +125,8 @@ function base_path(): string
     if ($base !== null) {
         return $base;
     }
-    $cfg = trim((string) config('base_path', ''), '/');
     if ((string) config('base_path', '') !== '') {
+        $cfg = trim((string) config('base_path'), '/');
         return $base = $cfg === '' ? '/' : '/' . $cfg . '/';
     }
     $root = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? '')) ?: '';
@@ -106,6 +141,18 @@ function base_path(): string
     return $base = $d . '/';
 }
 
+function is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
+        || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
+}
+
+function request_host(): string
+{
+    return strtolower((string) preg_replace('/[^A-Za-z0-9.:\-\[\]]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost')));
+}
+
 /** Scheme and host, e.g. https://damiankules.lt (from config site_url when set). */
 function site_origin(): string
 {
@@ -114,26 +161,26 @@ function site_origin(): string
         $p = parse_url($url);
         return ($p['scheme'] ?? 'https') . '://' . ($p['host'] ?? '') . (isset($p['port']) ? ':' . $p['port'] : '');
     }
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
-        || (($_SERVER['SERVER_PORT'] ?? '') === '443');
-    $host = preg_replace('/[^A-Za-z0-9.:\-\[\]]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
-    return ($https ? 'https' : 'http') . '://' . $host;
+    return (is_https() ? 'https' : 'http') . '://' . request_host();
 }
 
-/** Address of the home page in one language; $query adds parameters such as ['form' => 'ok']. */
-function lang_url(string $lang, array $query = [], bool $absolute = false): string
+/** Address of a page ('home', 'privacy') in one language; $query adds parameters such as ['form' => 'ok']. */
+function page_url(string $page, string $lang, array $query = [], bool $absolute = false): string
 {
     $path = base_path();
-    if ($lang !== default_lang()) {
-        if (config('pretty_urls', true)) {
-            $path .= $lang . '/';
-        } else {
-            $query = ['lang' => $lang] + $query;
-        }
+    $slug = $page === 'home' ? '' : (PAGES[$page][$lang] ?? $page);
+    if (config('pretty_urls', true)) {
+        $path .= ($lang !== default_lang() ? $lang . '/' : '') . ($slug !== '' ? $slug . '/' : '');
+    } else {
+        $query = ($lang !== default_lang() ? ['lang' => $lang] : []) + ($slug !== '' ? ['page' => $page] : []) + $query;
     }
     $url = $path . ($query ? '?' . http_build_query($query) : '');
     return $absolute ? site_origin() . $url : $url;
+}
+
+function lang_url(string $lang, array $query = [], bool $absolute = false): string
+{
+    return page_url('home', $lang, $query, $absolute);
 }
 
 /** Address of a file in assets/, with its change time so browsers pick up new versions. */
@@ -149,8 +196,8 @@ function img(string $file): string
 }
 
 /**
- * Works out the language from the address. Returns ['lang' => 'pl', 'status' => 200]
- * or a redirect (['redirect' => '/pl/', 'status' => 301]) or a 404.
+ * Works out language and page from the address. Returns ['lang', 'page', 'status' => 200],
+ * a redirect (['redirect' => url, 'status' => 301]) or a 404 (['page' => '404']).
  */
 function resolve_request(): array
 {
@@ -158,30 +205,107 @@ function resolve_request(): array
     $path = rawurldecode((string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/'));
     $base = base_path();
     $rest = str_starts_with($path . '/', $base) ? substr($path, strlen($base)) : ltrim($path, '/');
-    $rest = $rest === false ? '' : trim($rest, '/');
+    $rest = trim((string) $rest, '/');
     $query = $_GET;
-    unset($query['lang']);
-    $q = is_string($_GET['lang'] ?? null) ? $_GET['lang'] : '';
+    unset($query['lang'], $query['page']);
+    $notFound = ['lang' => default_lang(), 'page' => '404', 'status' => 404];
 
-    if ($rest === '' || $rest === 'index.php') {
-        if ($q !== '' && in_array($q, $langs, true)) {
-            if (config('pretty_urls', true) || $q === default_lang()) {
-                return ['redirect' => lang_url($q, $query), 'status' => 301];
+    if ($rest === 'index.php') {
+        $rest = '';
+    }
+    $segs = $rest === '' ? [] : explode('/', $rest);
+    $lang = default_lang();
+    $langInPath = false;
+    if ($segs && in_array($segs[0], $langs, true)) {
+        $lang = array_shift($segs);
+        $langInPath = true;
+    }
+    $slug = implode('/', $segs);
+    $page = 'home';
+    if ($slug !== '') {
+        $page = null;
+        foreach (PAGES as $name => $slugs) {
+            if (in_array($slug, $slugs, true)) {
+                $page = $name;
             }
-            return ['lang' => $q, 'status' => 200];
         }
-        if ($rest === 'index.php') {
-            return ['redirect' => lang_url(default_lang(), $query), 'status' => 301];
+        if ($page === null) {
+            return ['lang' => $lang, 'page' => '404', 'status' => 404];
         }
-        return ['lang' => default_lang(), 'status' => 200];
     }
-    if (in_array($rest, $langs, true)) {
-        if ($rest === default_lang() || !config('pretty_urls', true) || !str_ends_with($path, '/')) {
-            return ['redirect' => lang_url($rest, $query), 'status' => 301];
+
+    // Old style ?lang=pl&page=privacy addresses.
+    $qLang = is_string($_GET['lang'] ?? null) && in_array($_GET['lang'], $langs, true) ? $_GET['lang'] : null;
+    $qPage = is_string($_GET['page'] ?? null) && isset(PAGES[$_GET['page']]) ? $_GET['page'] : null;
+    if (!$langInPath && $slug === '' && ($qLang !== null || $qPage !== null)) {
+        $lang = $qLang ?? $lang;
+        $page = $qPage ?? 'home';
+        if (!config('pretty_urls', true)) {
+            return ['lang' => $lang, 'page' => $page, 'status' => 200];
         }
-        return ['lang' => $rest, 'status' => 200];
+        return ['redirect' => page_url($page, $lang, $query), 'status' => 301];
     }
-    return ['lang' => default_lang(), 'status' => 404];
+    if (!config('pretty_urls', true) && ($langInPath || $slug !== '')) {
+        return $notFound;
+    }
+
+    // One address per page: /en/ → /, /pl → /pl/, /index.php → /, /pl/privacy/ → /pl/prywatnosc/
+    $canonical = page_url($page, $lang, $query);
+    if ($path !== (string) parse_url($canonical, PHP_URL_PATH)) {
+        return ['redirect' => $canonical, 'status' => 301];
+    }
+    return ['lang' => $lang, 'page' => $page, 'status' => 200];
+}
+
+/** When site_url is set: send http:// and the other host variant (www / no www) there with a 301. */
+function enforce_canonical_origin(): void
+{
+    $site = rtrim((string) config('site_url', ''), '/');
+    if ($site === '' || !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        return;
+    }
+    $host = preg_replace('/:\d+$/', '', request_host());
+    if (in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)) {
+        return;
+    }
+    $want = parse_url($site);
+    $wantHost = strtolower((string) ($want['host'] ?? ''));
+    $wantHttps = ($want['scheme'] ?? 'https') === 'https';
+    if ($wantHost === '' || ($host === $wantHost && is_https() === $wantHttps)) {
+        return;
+    }
+    header('Location: ' . site_origin() . (string) ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+    exit;
+}
+
+/* ---------- analytics ---------- */
+
+/** Analytics IDs from config that look valid; empty array = no analytics, no consent banner. */
+function analytics(): array
+{
+    $patterns = ['ga4' => '/^G-[A-Z0-9]{4,20}$/', 'gtm' => '/^GTM-[A-Z0-9]{4,12}$/', 'clarity' => '/^[a-z0-9]{6,20}$/i'];
+    $out = [];
+    foreach ($patterns as $key => $re) {
+        $id = trim((string) config('analytics.' . $key, ''));
+        if ($id !== '' && preg_match($re, $id)) {
+            $out[$key] = $id;
+        }
+    }
+    return $out;
+}
+
+/** Tool names for the consent text, e.g. "Google Analytics and Microsoft Clarity". */
+function analytics_names(): string
+{
+    $names = array_values(array_intersect_key(
+        ['ga4' => 'Google Analytics', 'gtm' => 'Google Tag Manager', 'clarity' => 'Microsoft Clarity'],
+        analytics()
+    ));
+    if (count($names) < 2) {
+        return $names[0] ?? '';
+    }
+    $last = array_pop($names);
+    return implode(', ', $names) . ' ' . (texts()['and_'] ?? 'and') . ' ' . $last;
 }
 
 /* ---------- storage, form token ---------- */
@@ -239,7 +363,49 @@ function check_form_token(string $token): string
     return $age > 3 * 86400 ? 'expired' : 'ok';
 }
 
+/** Deletes saved messages older than keep_messages_months (checked at most once a day). */
+function prune_messages(bool $force = false): void
+{
+    $dir = storage_dir('messages');
+    $months = (int) config('keep_messages_months', 12);
+    if ($dir === null || $months <= 0) {
+        return;
+    }
+    $stamp = $dir . '/.pruned';
+    if (!$force && is_file($stamp) && time() - (int) filemtime($stamp) < 86400) {
+        return;
+    }
+    @touch($stamp);
+    $limit = (int) date('Y') * 12 + (int) date('n') - $months;
+    foreach (glob($dir . '/*.jsonl') ?: [] as $file) {
+        if (preg_match('/(\d{4})-(\d{2})\.jsonl$/', $file, $m) && (int) $m[1] * 12 + (int) $m[2] <= $limit) {
+            @unlink($file);
+        }
+    }
+}
+
 /* ---------- output ---------- */
+
+function content_security_policy(): string
+{
+    $script = ["'self'"];
+    $connect = ["'self'"];
+    $imgs = ["'self'", 'data:'];
+    $a = analytics();
+    if (isset($a['ga4']) || isset($a['gtm'])) {
+        $script[] = 'https://www.googletagmanager.com';
+        $connect = array_merge($connect, ['https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com']);
+        $imgs = array_merge($imgs, ['https://*.google-analytics.com', 'https://*.googletagmanager.com']);
+    }
+    if (isset($a['clarity'])) {
+        $script = array_merge($script, ['https://www.clarity.ms', 'https://*.clarity.ms']);
+        $connect = array_merge($connect, ['https://*.clarity.ms', 'https://c.bing.com']);
+        $imgs = array_merge($imgs, ['https://*.clarity.ms', 'https://c.bing.com']);
+    }
+    return "default-src 'self'; script-src " . implode(' ', $script) . "; style-src 'self' 'unsafe-inline'; font-src 'self'; "
+        . 'img-src ' . implode(' ', $imgs) . '; connect-src ' . implode(' ', $connect) . "; frame-ancestors 'self'; "
+        . "base-uri 'self'; form-action 'self'; object-src 'none'";
+}
 
 function send_page_headers(): void
 {
@@ -248,10 +414,11 @@ function send_page_headers(): void
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('X-Frame-Options: SAMEORIGIN');
-    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
-    header("Content-Security-Policy: default-src 'self'; script-src 'self' https://unpkg.com; "
-        . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
-        . "img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'");
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()');
+    header('Content-Security-Policy: ' . content_security_policy());
+    if (is_https()) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
 }
 
 /** JSON that is safe inside a <script> block. */

@@ -1,15 +1,26 @@
 <?php
-/** Whole page: <head>, header, sections, footer. Set by index.php: $lang, $page ('home' or '404'), $formMessage, $formCode. */
+/** Whole page. Set by index.php: $lang, $page ('home', 'privacy' or '404'), $formMessage, $formCode. */
 $tx = texts();
 $locales = ['en' => 'en_GB', 'pl' => 'pl_PL', 'lt' => 'lt_LT'];
 $ogImage = site_origin() . img('og.jpg');
-$url = lang_url($lang, [], true);
+$indexable = $page !== '404';
+$url = $indexable ? page_url($page, $lang, [], true) : '';
+$title = match ($page) {
+    'privacy' => t('privacy') . ' · ' . e(config('name')),
+    '404' => t('nf_t') . ' · ' . e(config('name')),
+    default => t('meta_title'),
+};
+$description = $page === 'privacy' ? t('pv_desc') : t('meta_desc');
+$verify = array_filter([
+    'google-site-verification' => (string) config('verification.google', ''),
+    'msvalidate.01' => (string) config('verification.bing', ''),
+], fn($v) => $v !== '' && preg_match('/^[A-Za-z0-9_\-]{8,120}$/', $v));
 $jsonLd = [
     '@context' => 'https://schema.org',
     '@type' => 'ProfessionalService',
     'name' => config('name'),
     'description' => $tx['meta_desc'] ?? '',
-    'url' => $url,
+    'url' => lang_url($lang, [], true),
     'image' => $ogImage,
     'email' => config('email'),
     'telephone' => preg_replace('/[^\d+]/', '', (string) config('phone')),
@@ -17,26 +28,27 @@ $jsonLd = [
     'areaServed' => ['Lithuania', 'Poland', 'Latvia', 'Estonia'],
     'knowsLanguage' => languages(),
 ];
+$fonts = ['mona-sans-latin-800-normal.woff2', 'mona-sans-latin-400-normal.woff2'];
 ?>
 <!doctype html>
 <html lang="<?= e($lang) ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title><?= $page === '404' ? t('nf_t') . ' · ' . e(config('name')) : t('meta_title') ?></title>
-<?php if ($page === '404'): ?>
+<title><?= $title ?></title>
+<?php if (!$indexable): ?>
 <meta name="robots" content="noindex">
 <?php else: ?>
-<meta name="description" content="<?= t('meta_desc') ?>">
+<meta name="description" content="<?= $description ?>">
 <link rel="canonical" href="<?= e($url) ?>">
 <?php foreach (languages() as $l): ?>
-<link rel="alternate" hreflang="<?= e($l) ?>" href="<?= e(lang_url($l, [], true)) ?>">
+<link rel="alternate" hreflang="<?= e($l) ?>" href="<?= e(page_url($page, $l, [], true)) ?>">
 <?php endforeach; ?>
-<link rel="alternate" hreflang="x-default" href="<?= e(lang_url(default_lang(), [], true)) ?>">
+<link rel="alternate" hreflang="x-default" href="<?= e(page_url($page, default_lang(), [], true)) ?>">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="<?= e(config('name')) ?>">
-<meta property="og:title" content="<?= t('meta_title') ?>">
-<meta property="og:description" content="<?= t('meta_desc') ?>">
+<meta property="og:title" content="<?= $title ?>">
+<meta property="og:description" content="<?= $description ?>">
 <meta property="og:url" content="<?= e($url) ?>">
 <meta property="og:image" content="<?= e($ogImage) ?>">
 <meta property="og:image:width" content="1200">
@@ -44,29 +56,41 @@ $jsonLd = [
 <meta property="og:locale" content="<?= e($locales[$lang] ?? $lang) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <?php endif; ?>
+<?php foreach ($verify as $name => $value): ?>
+<meta name="<?= e($name) ?>" content="<?= e($value) ?>">
+<?php endforeach; ?>
 <meta name="theme-color" content="#F4F3EF">
 <link rel="icon" href="<?= e(base_path()) ?>favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Mona+Sans:wght@400;500;600;700;800&display=swap">
+<?php foreach ($fonts as $font): ?>
+<link rel="preload" href="<?= e(base_path() . 'assets/fonts/' . $font) ?>" as="font" type="font/woff2" crossorigin>
+<?php endforeach; ?>
 <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
-<?php if ($page !== '404'): ?>
+<?php if ($page === 'home'): ?>
 <script type="application/ld+json"><?= json_for_script($jsonLd) ?></script>
 <?php endif; ?>
 </head>
-<body>
+<body class="page-<?= e($page) ?>">
+<a class="skip" href="<?= $page === 'home' ? '#heroH1' : '#doc' ?>"><?= t('skip') ?></a>
 <?php require APP_DIR . '/templates/partials/header.php'; ?>
 
 <?php if ($page === '404'): ?>
 <main id="top">
   <section class="notfound">
-    <div class="wrap">
+    <div class="wrap" id="doc" tabindex="-1">
       <span class="lbl">404</span>
       <h1><?= t('nf_t') ?></h1>
       <p><?= t('nf_p') ?></p>
       <p style="margin-top:20px"><a class="btn" href="<?= e(lang_url($lang)) ?>"><span><?= t('nf_b') ?></span><span class="ar" aria-hidden="true">↗</span></a></p>
     </div>
   </section>
+</main>
+<?php elseif ($page === 'privacy'): ?>
+<main id="top">
+  <article class="doc">
+    <div class="wrap" id="doc" tabindex="-1">
+      <?php require APP_DIR . '/templates/privacy/' . (is_file(APP_DIR . '/templates/privacy/' . $lang . '.php') ? $lang : 'en') . '.php'; ?>
+    </div>
+  </article>
 </main>
 <?php else: ?>
 <?php require APP_DIR . '/templates/partials/menu.php'; ?>
@@ -82,7 +106,10 @@ foreach (['hero', 'demo', 'gallery', 'marquee', 'services', 'process', 'statemen
 
 <?php require APP_DIR . '/templates/partials/footer.php'; ?>
 
-<?php if ($page !== '404'): ?>
+<?php if (analytics()): ?>
+<?php require APP_DIR . '/templates/partials/consent.php'; ?>
+<?php endif; ?>
+<?php if ($page === 'home'): ?>
 <div class="toast" id="toast" role="status" aria-live="polite"><i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.4l2.6 2.5L10 3.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span></span></div>
 <div class="insp-box" id="inspBox" aria-hidden="true"></div>
 <div class="insp-tag" id="inspTag" aria-hidden="true"></div>
@@ -95,7 +122,7 @@ foreach (['hero', 'demo', 'gallery', 'marquee', 'services', 'process', 'statemen
     'tz' => config('timezone', 'Europe/Vilnius'),
     't' => $tx,
 ]) ?></script>
-<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="<?= e(asset('js/vendor/lenis.min.js')) ?>" defer></script>
 <script src="<?= e(asset('js/demo-data.js')) ?>" defer></script>
 <script src="<?= e(asset('js/main.js')) ?>" defer></script>
 <?php endif; ?>
