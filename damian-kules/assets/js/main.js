@@ -13,10 +13,43 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 var CFG={};try{CFG=JSON.parse($("#dk-data").textContent)}catch(e){}
 var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
 
-/* ---------- hero: the name fills the width ---------- */
-(function(){var nm=$(".hx-name");if(!nm)return;
- function fitN(){nm.style.fontSize="100px";var w=nm.getBoundingClientRect().width,av=nm.parentElement.clientWidth;if(w&&av)nm.style.fontSize=(100*av/w*.985)+"px"}
- fitN();addEventListener("resize",fitN);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitN)})();
+/* ---------- hero: blue light moving behind the glass tiles; the lit tile names the business in the headline ---------- */
+var hxSet=function(){};
+(function(){
+ var fr=$(".hx-frame");if(!fr)return;
+ var cv=$(".hx-cv",fr),cx=cv.getContext("2d"),tiles=$$(".hx-t",fr),rot=$("#hxRot"),cur=0,W=2,H=2,Q=.5,tt=0,acc=0,vis=true,STEP=3.4;
+ var C=[[47,107,255],[80,200,255],[110,80,255],[190,226,255],[24,70,210]];
+ // soft lights: x, y (share of the frame), radius (share of the longer side), colour, speed, phase
+ var L=[[.15,.2,.55,0,.6,0],[.8,.25,.5,1,.5,1.7],[.62,.9,.6,2,.4,3.1],[.3,.8,.42,4,.55,4.4],[.92,.75,.32,3,.7,2.2],[.5,.4,.28,1,.8,5.3],[.05,.6,.3,2,.65,.8]];
+ function size(){var r=fr.getBoundingClientRect();W=Math.max(2,Math.round(r.width*Q));H=Math.max(2,Math.round(r.height*Q));cv.width=W;cv.height=H}
+ function draw(t){
+  cx.globalCompositeOperation="source-over";
+  var g=cx.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0B2270");g.addColorStop(1,"#040B2A");cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.globalCompositeOperation="lighter";var M=Math.max(W,H);
+  L.forEach(function(l){var x=(l[0]+.13*Math.sin(t*.11*l[4]+l[5]))*W,y=(l[1]+.11*Math.cos(t*.09*l[4]+l[5]*1.3))*H,R=l[2]*M*(1+.08*Math.sin(t*.2+l[5])),c=C[l[3]];
+   var rg=cx.createRadialGradient(x,y,0,x,y,R);rg.addColorStop(0,"rgba("+c+",.5)");rg.addColorStop(.45,"rgba("+c+",.2)");rg.addColorStop(1,"rgba("+c+",0)");cx.fillStyle=rg;cx.fillRect(0,0,W,H)});
+ }
+ function show(i){
+  cur=i;tiles.forEach(function(e,k){e.classList.toggle("on",k===i)});
+  var w=(T[lang].hx_w||[])[i];if(!w||!rot)return;
+  var old=$(".on",rot),n=document.createElement("span");n.textContent=w;
+  $$(".out",rot).forEach(function(e){rot.removeChild(e)});rot.appendChild(n);
+  if(old){old.classList.remove("on");old.classList.add("out");setTimeout(function(){if(old.parentNode)rot.removeChild(old)},800)}
+  void n.offsetWidth;n.classList.add("on");
+ }
+ hxSet=function(){ // after a language change: same tile, words of the new language
+  $$(".hx-tl",fr).forEach(function(e,k){var v=(T[lang].hx_n||[])[k];if(v)e.textContent=v});
+  var w=(T[lang].hx_w||[])[cur];if(w&&rot){rot.textContent="";var n=document.createElement("span");n.className="on";n.textContent=w;rot.appendChild(n)}
+ };
+ size();draw(0);addEventListener("resize",function(){size();draw(tt)});
+ if(reduce)return;
+ if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(fr);
+ var last=performance.now();
+ function loop(now){var dt=Math.min(.1,(now-last)/1000);last=now;
+  if(vis&&!document.hidden){tt+=dt;acc+=dt;draw(tt);if(acc>STEP){acc=0;show((cur+1)%tiles.length)}}
+  requestAnimationFrame(loop)}
+ requestAnimationFrame(loop);
+})();
 
 /* ---------- word / char splitting ---------- */
 function splitWords(el,html){el.innerHTML="";var n=0;html.split(" ").filter(Boolean).forEach(function(w,wi){if(wi)el.appendChild(document.createTextNode(" "));var o=document.createElement("span");o.className="fx-w";var i=document.createElement("span");i.textContent=w;i.style.setProperty("--i",n++);o.appendChild(i);el.appendChild(o)})}
@@ -44,7 +77,7 @@ function setLang(l){
  lang=l;document.documentElement.lang=l;
  $$("[data-i]").forEach(function(e){var v=T[l][e.dataset.i];if(typeof v!=="string")return;if(e.hasAttribute("data-html"))e.innerHTML=v;else e.textContent=v});
  $$('[data-fx="words"]').forEach(function(el){splitWords(el,T[l][el.dataset.i])});
- renderSteps(l);renderMarquee(l);splitReveal(l);galleryCaptions(l);
+ hxSet();renderSteps(l);renderMarquee(l);splitReveal(l);galleryCaptions(l);
  motionBtn.textContent=reduce?T[l].mot_off:T[l].mot_on;
  observeReveal();
 }
