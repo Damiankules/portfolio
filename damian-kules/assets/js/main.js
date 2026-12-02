@@ -147,11 +147,14 @@ function galleryFrame(){
  var r=gallerySec.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;
  var p=clamp(-r.top/(r.height-innerHeight),0,1);gp+=(p-gp)*.12;if(Math.abs(p-gp)<.0004)gp=p;
  var vw=innerWidth/100,vh=innerHeight/100,narrow=innerWidth<760,cw=gWrap.clientWidth/2,ch=gWrap.clientHeight/2;
+ /* the first card is already on screen when the section starts and the last one is still leaving when it ends,
+    so the stage never shows only the title (phones use the first 6 cards) */
+ var last=narrow?5:G.length-1,k=.95/G[last].d;
  G.forEach(function(g,gi){
-  if(narrow&&gi>5){g.el.style.visibility="hidden";return}
-  var q=(gp-g.d)/.5;if(q<-.25||q>1.25){g.el.style.visibility="hidden";return}
+  if(gi>last){g.el.style.visibility="hidden";return}
+  var t=gp-g.d*k;if(t<-.2||t>.6){g.el.style.visibility="hidden";return}
   g.el.style.visibility="visible";
-  var s=g.x<0?1:-1,x=g.x*(narrow?.55:1)*vw,y=(80-170*q)*vh,w=g.el.offsetWidth,h=g.el.offsetHeight;
+  var s=g.x<0?1:-1,x=g.x*(narrow?.55:1)*vw,y=(12-340*t)*vh,w=g.el.offsetWidth,h=g.el.offsetHeight;
   g.el.style.transform=narrow?"translate3d("+(cw+x-w/2)+"px,"+(ch+y-h/2)+"px,0) rotate("+(-s*5)+"deg)":"translate3d("+(cw+x-w/2)+"px,"+(ch+y-h/2)+"px,"+g.z+"px) rotateX(16deg) rotateY("+(s*24)+"deg) rotateZ("+(-s*6)+"deg)";
  });
 }
