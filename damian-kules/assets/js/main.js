@@ -147,14 +147,14 @@ function galleryFrame(){
  var r=gallerySec.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;
  var p=clamp(-r.top/(r.height-innerHeight),0,1);gp+=(p-gp)*.12;if(Math.abs(p-gp)<.0004)gp=p;
  var vw=innerWidth/100,vh=innerHeight/100,narrow=innerWidth<760,cw=gWrap.clientWidth/2,ch=gWrap.clientHeight/2;
- /* the first card is already on screen when the section starts and the last one is still leaving when it ends,
-    so the stage never shows only the title (phones use the first 6 cards) */
- var last=narrow?5:G.length-1,k=.95/G[last].d;
+ /* the stage arrives as a clean screen with the title only; the first card enters from the bottom edge as soon as
+    the stage pins, and the last one is still leaving when the section ends (phones use the first 6 cards) */
+ var last=narrow?5:G.length-1,k=.8/G[last].d;
  G.forEach(function(g,gi){
   if(gi>last){g.el.style.visibility="hidden";return}
   var t=gp-g.d*k;if(t<-.2||t>.6){g.el.style.visibility="hidden";return}
   g.el.style.visibility="visible";
-  var s=g.x<0?1:-1,x=g.x*(narrow?.55:1)*vw,y=(12-340*t)*vh,w=g.el.offsetWidth,h=g.el.offsetHeight;
+  var s=g.x<0?1:-1,x=g.x*(narrow?.55:1)*vw,y=(62-340*t)*vh,w=g.el.offsetWidth,h=g.el.offsetHeight;
   g.el.style.transform=narrow?"translate3d("+(cw+x-w/2)+"px,"+(ch+y-h/2)+"px,0) rotate("+(-s*5)+"deg)":"translate3d("+(cw+x-w/2)+"px,"+(ch+y-h/2)+"px,"+g.z+"px) rotateX(16deg) rotateY("+(s*24)+"deg) rotateZ("+(-s*6)+"deg)";
  });
 }
