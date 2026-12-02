@@ -25,7 +25,7 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  var cv=$(".hx-cv",fr),gl=null;
  try{gl=cv.getContext("webgl2",{alpha:false,depth:false,stencil:false,antialias:false})}catch(e){}
  if(!gl||!gl.getExtension("EXT_color_buffer_float"))return;   // no smoke: the frame stays plain black
- var CURL=30,UP=260,WIND=30,VDIS=.25,DDIS=.5,ITER=20,phone=innerWidth<640;
+ var CURL=30,UP=260,WIND=30,VDIS=.25,DDIS=.62,ITER=20,phone=innerWidth<640;
  var VS="#version 300 es\nin vec2 a;out vec2 u,uL,uR,uT,uB;uniform vec2 tx;void main(){u=a*.5+.5;uL=u-vec2(tx.x,0.);uR=u+vec2(tx.x,0.);uT=u+vec2(0.,tx.y);uB=u-vec2(0.,tx.y);gl_Position=vec4(a,0.,1.);}";
  var HEAD="#version 300 es\nprecision highp float;precision highp sampler2D;in vec2 u,uL,uR,uT,uB;out vec4 o;\n";
  var SRC={
@@ -85,12 +85,13 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
   tex(u.V,0,vel.r);tex(u.S,1,vel.r);gl.uniform1f(u.dis,VDIS);blit(vel.w);vel.swap();
   tex(u.V,0,vel.r);tex(u.S,1,dye.r);gl.uniform1f(u.dis,DDIS);blit(dye.w);dye.swap()}
  function show(){var u=use("show");tex(u.D,0,dye.r);blit(null)}
- // the source: just below the bottom edge on the right, swaying a little, puffing unevenly
- var t=0,ex=phone?.74:.8;
- function emit(dt){var puff=.75+.25*Math.sin(t*2.3)*Math.sin(t*.9+1);
-  splat(ex+.025*Math.sin(t*.7)+.012*Math.sin(t*2.9),-.01,(60*Math.sin(t*1.3)-20)*dt*8,420*dt*8*puff,[3.3*dt*puff,3.15*dt*puff,2.9*dt*puff],.0011)}
+ // three sources, each puffing on its own rhythm: below the lower right corner, the right edge, and a weaker one lower left
+ // (x, y, push x, push y, strength, phase); x and y are shares of the frame from its lower left corner
+ var t=0,SRC=[[phone?.8:.84,-.01,-20,420,1,0],[1.01,phone?.42:.5,-380,90,.75,2.1],[phone?.1:.06,-.01,40,380,.55,4.2]];
+ function emit(dt){SRC.forEach(function(e){var ph=t+e[5],puff=e[4]*(.6+.4*Math.sin(ph*1.7)*Math.sin(ph*.6+1)),sw=.02*Math.sin(ph*.7);
+  splat(e[0]+(e[1]<0?sw:0),e[1]+(e[1]<0?0:sw),(e[2]+50*Math.sin(ph*1.3))*dt*8*puff,(e[3]+40*Math.sin(ph*1.1))*dt*8*puff,[1.9*dt*puff,1.82*dt*puff,1.68*dt*puff],.0008)})}
  var queue=[];
- function run(dt){t+=dt;emit(dt);while(queue.length){var m=queue.shift();splat(m[0],m[1],m[2],m[3],[.05,.05,.05],.0022)}step(dt)}
+ function run(dt){t+=dt;emit(dt);while(queue.length){var m=queue.shift();splat(m[0],m[1],m[2],m[3],[.08,.08,.075],.0013)}step(dt)}
 
  init();if(!ok)return;
  for(var i=0;i<240;i++)run(1/60);   // start with smoke already in the air
