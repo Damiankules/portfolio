@@ -97,7 +97,7 @@ $fonts = ['mona-sans-latin-800-normal.woff2', 'mona-sans-latin-400-normal.woff2'
 
 <main id="top">
 <?php
-foreach (['hero', 'demo', 'gallery', 'marquee', 'services', 'process', 'statement', 'about', 'contact'] as $section) {
+foreach (['hero', 'gallery', 'marquee', 'services', 'process', 'statement', 'about', 'contact'] as $section) {
     require APP_DIR . '/templates/sections/' . $section . '.php';
 }
 ?>
@@ -121,7 +121,6 @@ foreach (['hero', 'demo', 'gallery', 'marquee', 'services', 'process', 'statemen
     't' => $tx,
 ]) ?></script>
 <script src="<?= e(asset('js/vendor/lenis.min.js')) ?>" defer></script>
-<script src="<?= e(asset('js/demo-data.js')) ?>" defer></script>
 <script src="<?= e(asset('js/main.js')) ?>" defer></script>
 <?php endif; ?>
 </body>

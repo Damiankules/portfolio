@@ -1,6 +1,6 @@
 <?php
 // Full-screen menu opened by the three-line button in the header.
-$items = [['#demo', 'nav1'], ['#gallery', 'nav5'], ['#services', 'nav2'], ['#process', 'nav3'], ['#about', 'nav4'], ['#contact', 'nav6']];
+$items = [['#gallery', 'nav5'], ['#services', 'nav2'], ['#process', 'nav3'], ['#about', 'nav4'], ['#contact', 'nav6']];
 ?>
 <div class="menu" id="menu" inert>
   <div class="wrap">
