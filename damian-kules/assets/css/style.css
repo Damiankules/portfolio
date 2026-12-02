@@ -275,11 +275,10 @@ nav.links a:hover{color:var(--ink)}
 .marquee{padding-block:clamp(30px,5vw,64px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:0;border-block:1px solid var(--line)}
 .mq-row{white-space:nowrap;overflow:hidden}
 .mq-in{display:inline-flex;align-items:center;will-change:transform}
-.mq-in span{font-size:clamp(2.6rem,7.5vw,6.6rem);font-weight:800;letter-spacing:-.05em;line-height:1.1;padding-inline:.22em}
-.mq-row:last-child .mq-in span{color:transparent;-webkit-text-stroke:1.2px #A9A69E}
-.mq-in i{display:inline-grid;place-items:center;width:clamp(26px,3vw,44px);height:clamp(26px,3vw,44px);border-radius:50%;background:var(--accent);color:#fff;font-style:normal}
-.mq-row:last-child .mq-in i{background:var(--ink)}
-.star{width:55%;height:55%}
+.mq-in span{font-family:"Instrument Serif","Times New Roman",Georgia,serif;font-weight:400;text-transform:uppercase;font-size:clamp(3.2rem,10vw,8.4rem);letter-spacing:-.01em;line-height:1.12;padding-inline:.32em}
+.mq-row:last-child .mq-in span{color:#8E8B83}
+.mq-in i{flex:none;width:clamp(7px,.7vw,10px);height:clamp(7px,.7vw,10px);border-radius:50%;background:var(--ink)}
+.mq-row:last-child .mq-in i{background:#8E8B83}
 
 /* services */
 .stack{display:grid}

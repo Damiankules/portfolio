@@ -8,7 +8,6 @@ var finePointer=matchMedia("(pointer: fine)").matches;
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-var STAR='<svg class="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>';
 
 /* ---------- settings and texts, filled in by PHP (see templates/layout.php) ---------- */
 var CFG={};try{CFG=JSON.parse($("#dk-data").textContent)}catch(e){}
@@ -96,7 +95,7 @@ function renderSteps(l){var ol=$("#steps");ol.innerHTML="";
 /* ---------- marquee ---------- */
 var mqRows=[{el:$("#mq1"),x:0,dir:1},{el:$("#mq2"),x:0,dir:-1}];
 function renderMarquee(l){[T[l].mq1,T[l].mq2].forEach(function(list,k){var el=mqRows[k].el;el.innerHTML="";
- for(var rep=0;rep<6;rep++)list.forEach(function(w){var s=document.createElement("span");s.textContent=w;el.appendChild(s);var d=document.createElement("i");d.innerHTML=STAR;el.appendChild(d)});
+ for(var rep=0;rep<6;rep++)list.forEach(function(w){var s=document.createElement("span");s.textContent=w;el.appendChild(s);el.appendChild(document.createElement("i"))});
  mqRows[k].half=el.scrollWidth/2;mqRows[k].x=0})}
 
 /* ---------- language ---------- */
