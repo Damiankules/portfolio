@@ -13,64 +13,101 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 var CFG={};try{CFG=JSON.parse($("#dk-data").textContent)}catch(e){}
 var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
 
-/* ---------- hero: the D.K. logo fills the frame; smoke drifts up its side and swirls after the cursor (WebGL, drawn here) ---------- */
+/* ---------- hero: the D.K. logo fills the frame; smoke from a small fluid simulation (WebGL2)
+   rises up its side on its own, curls and thins out, and the cursor pushes it around ---------- */
 (function(){
  var fr=$(".hx-frame");if(!fr)return;
  var lg=$(".hx-logo",fr);
  function fit(){lg.style.fontSize="100px";var w=lg.getBoundingClientRect().width,av=lg.parentElement.clientWidth,h=fr.clientHeight;
   if(w&&av)lg.style.fontSize=Math.min(100*av/w*.95,h*(innerWidth<640?.34:.6))+"px"}
  fit();addEventListener("resize",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
- var cv=$(".hx-cv",fr),gl=null;try{gl=cv.getContext("webgl",{alpha:false,antialias:false,depth:false})}catch(e){}if(!gl)return;
- var FS=[
-  "precision mediump float;uniform vec2 r;uniform float t;uniform vec3 mp[12];",
-  "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
-  "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}",
-  "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}",
-  "void main(){",
-  " vec2 uv=gl_FragCoord.xy/r;float asp=r.x/r.y;vec2 P=vec2(uv.x*asp,uv.y);float add=0.;",
-  " for(int i=0;i<12;i++){vec3 m=mp[i];vec2 dv=P-m.xy;float g=m.z*exp(-dot(dv,dv)/.012);",   // each point of the cursor's path twists the smoke around it
-  "  float a=g*2.1;dv=mat2(cos(a),-sin(a),sin(a),cos(a))*dv;P=m.xy+dv;add+=g;}",
-  " vec2 p=P*2.3;",
-  " float T=t*.075;vec2 fl=vec2(T*.4,-T*2.);",                       // features rise and lean left
-  " vec2 q=vec2(fbm(p+fl),fbm(p+vec2(5.2,1.3)+fl*1.1));",
-  " vec2 s=vec2(fbm(p+3.2*q+vec2(1.7,9.2)+fl*1.3),fbm(p+3.2*q+vec2(8.3,2.8)+fl*.9));",
-  " float f=fbm(p+3.4*s+fl*.5);",
-  " float y=uv.y,side=asp>1.?.8:.72;",                               // one plume, low on the right, leaning left as it climbs
-  " float x0=mix(side,side-.24,y)+.04*sin(y*4.-t*.2)+.09*(s.x-.5);",
-  " float w=.045+.17*y;",
-  " float m=exp(-pow((uv.x-x0)/w,2.))*smoothstep(-.05,.25,y)*(1.-.6*smoothstep(.75,1.05,y));",
-  " float pres=smoothstep(.35,.7,fbm(p*.7+vec2(3.1,7.7)+fl*.6));",     // breaks it into drifting patches
-  " float rg=1.-abs(f*2.-1.);",
-  " float d=mix(pow(rg,9.),smoothstep(.45,.9,f)*.6,smoothstep(.2,.9,y))*m*(.35+.65*pres);",  // thin strands low, soft haze higher up
-  " d+=min(add,1.)*(pow(rg,5.)*.6+smoothstep(.4,.9,f)*.3);",              // and stirs up a trail of smoke behind it
-  " d=clamp(d*(asp>1.?1.7:2.6),0.,.85);",
-  " vec3 c=mix(vec3(.62,.62,.6),vec3(1.,.98,.95),smoothstep(.55,1.,f));",
-  " c=mix(c,vec3(1.,.48,.2),pow(1.-y,5.)*.55);",                       // a faint warm glow where it starts
-  " gl_FragColor=vec4(c*d,1.);}"
- ].join("\n");
- function sh(k,src){var o=gl.createShader(k);gl.shaderSource(o,src);gl.compileShader(o);return o}
- var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
- if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;
- gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
- var al=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
- var ur=gl.getUniformLocation(pr,"r"),ut=gl.getUniformLocation(pr,"t"),Q=Math.min(window.devicePixelRatio||1,2)*.5,tt=14,vis=true;
- function size(){var r=fr.getBoundingClientRect();cv.width=Math.max(2,Math.round(r.width*Q));cv.height=Math.max(2,Math.round(r.height*Q));gl.viewport(0,0,cv.width,cv.height)}
- function draw(){gl.uniform2f(ur,cv.width,cv.height);gl.uniform1f(ut,tt);gl.drawArrays(gl.TRIANGLES,0,3)}
- size();draw();fr.classList.add("gl");addEventListener("resize",function(){size();draw()});
+
+ var cv=$(".hx-cv",fr),gl=null;
+ try{gl=cv.getContext("webgl2",{alpha:false,depth:false,stencil:false,antialias:false})}catch(e){}
+ if(!gl||!gl.getExtension("EXT_color_buffer_float"))return;   // no smoke: the frame stays plain black
+ var CURL=30,UP=260,WIND=30,VDIS=.25,DDIS=.5,ITER=20,phone=innerWidth<640;
+ var VS="#version 300 es\nin vec2 a;out vec2 u,uL,uR,uT,uB;uniform vec2 tx;void main(){u=a*.5+.5;uL=u-vec2(tx.x,0.);uR=u+vec2(tx.x,0.);uT=u+vec2(0.,tx.y);uB=u-vec2(0.,tx.y);gl_Position=vec4(a,0.,1.);}";
+ var HEAD="#version 300 es\nprecision highp float;precision highp sampler2D;in vec2 u,uL,uR,uT,uB;out vec4 o;\n";
+ var SRC={
+  splat:"uniform sampler2D T;uniform float ar,rad;uniform vec2 pt;uniform vec3 col;void main(){vec2 p=u-pt;p.x*=ar;o=vec4(texture(T,u).xyz+exp(-dot(p,p)/rad)*col,1.);}",
+  adv:"uniform sampler2D V,S;uniform vec2 tx;uniform float dt,dis;void main(){vec2 c=u-dt*texture(V,u).xy*tx;o=texture(S,c)/(1.+dis*dt);}",
+  div:"uniform sampler2D V;void main(){float L=texture(V,uL).x,R=texture(V,uR).x,Tp=texture(V,uT).y,B=texture(V,uB).y;vec2 C=texture(V,u).xy;if(uL.x<0.)L=-C.x;if(uR.x>1.)R=-C.x;if(uT.y>1.)Tp=-C.y;if(uB.y<0.)B=-C.y;o=vec4(.5*(R-L+Tp-B),0.,0.,1.);}",
+  curl:"uniform sampler2D V;void main(){o=vec4(.5*(texture(V,uR).y-texture(V,uL).y-texture(V,uT).x+texture(V,uB).x),0.,0.,1.);}",
+  vort:"uniform sampler2D V,C;uniform float k,dt;void main(){float L=texture(C,uL).x,R=texture(C,uR).x,Tp=texture(C,uT).x,B=texture(C,uB).x,c=texture(C,u).x;vec2 f=.5*vec2(abs(Tp)-abs(B),abs(R)-abs(L));f/=length(f)+1e-4;f*=k*c;f.y*=-1.;o=vec4(clamp(texture(V,u).xy+f*dt,-1000.,1000.),0.,1.);}",
+  buoy:"uniform sampler2D V,D;uniform float dt,up,wind;void main(){float d=min(dot(texture(D,u).rgb,vec3(.333)),1.5);o=vec4(texture(V,u).xy+dt*d*vec2(-wind,up),0.,1.);}",
+  pres:"uniform sampler2D P,Dv;void main(){o=vec4((texture(P,uL).x+texture(P,uR).x+texture(P,uB).x+texture(P,uT).x-texture(Dv,u).x)*.25,0.,0.,1.);}",
+  grad:"uniform sampler2D P,V;void main(){o=vec4(texture(V,u).xy-vec2(texture(P,uR).x-texture(P,uL).x,texture(P,uT).x-texture(P,uB).x),0.,1.);}",
+  clr:"uniform sampler2D T;uniform float k;void main(){o=k*texture(T,u);}",
+  show:"uniform sampler2D D;void main(){vec3 c=texture(D,u).rgb;c=c/(1.+c*.5);o=vec4(c*1.5,1.);}"   // soft roll-off so thick smoke never turns flat white
+ };
+ function sh(k,src){var o=gl.createShader(k);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
+ var P={};
+ try{var vs=sh(gl.VERTEX_SHADER,VS);
+  Object.keys(SRC).forEach(function(n){var q=gl.createProgram();gl.attachShader(q,vs);gl.attachShader(q,sh(gl.FRAGMENT_SHADER,HEAD+SRC[n]));gl.bindAttribLocation(q,0,"a");gl.linkProgram(q);
+   if(!gl.getProgramParameter(q,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(q));
+   var U={},nu=gl.getProgramParameter(q,gl.ACTIVE_UNIFORMS);for(var i=0;i<nu;i++){var nm=gl.getActiveUniform(q,i).name;U[nm]=gl.getUniformLocation(q,nm)}P[n]={p:q,u:U}})}
+ catch(e){return}
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+
+ function fbo(w,h,ifmt,fmt,filt){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filt);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D,0,ifmt,w,h,0,fmt,gl.HALF_FLOAT,null);
+  var f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  return {t:t,f:f,w:w,h:h,tx:[1/w,1/h]}}
+ function dbl(w,h,i,f,fl){return {r:fbo(w,h,i,f,fl),w:fbo(w,h,i,f,fl),swap:function(){var x=this.r;this.r=this.w;this.w=x}}}
+ function grid(n){var ar=cv.width/cv.height;return ar>1?[Math.round(n*ar),n]:[n,Math.round(n/ar)]}
+ var vel,dye,dv,cu,pr,ok=false;
+ function init(){
+  var r=fr.getBoundingClientRect(),q=Math.min(window.devicePixelRatio||1,1.5);
+  cv.width=Math.max(2,Math.round(r.width*q));cv.height=Math.max(2,Math.round(r.height*q));
+  var s=grid(128),d=grid(phone?384:640);
+  vel=dbl(s[0],s[1],gl.RG16F,gl.RG,gl.LINEAR);dye=dbl(d[0],d[1],gl.RGBA16F,gl.RGBA,gl.LINEAR);
+  pr=dbl(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);dv=fbo(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);cu=fbo(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);
+  ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE}
+ function blit(t){if(t){gl.bindFramebuffer(gl.FRAMEBUFFER,t.f);gl.viewport(0,0,t.w,t.h)}else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height)}gl.drawArrays(gl.TRIANGLES,0,3)}
+ function use(n){gl.useProgram(P[n].p);return P[n].u}
+ function tex(loc,unit,t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t.t);gl.uniform1i(loc,unit)}
+ function splat(x,y,dx,dy,c,rad){var u=use("splat");gl.uniform1f(u.ar,cv.width/cv.height);gl.uniform2f(u.pt,x,y);gl.uniform1f(u.rad,rad);
+  tex(u.T,0,vel.r);gl.uniform3f(u.col,dx,dy,0);blit(vel.w);vel.swap();
+  if(c){tex(u.T,0,dye.r);gl.uniform3f(u.col,c[0],c[1],c[2]);blit(dye.w);dye.swap()}}
+ function step(dt){var tx=vel.r.tx,u;
+  u=use("curl");gl.uniform2fv(u.tx,tx);tex(u.V,0,vel.r);blit(cu);
+  u=use("vort");gl.uniform2fv(u.tx,tx);tex(u.V,0,vel.r);tex(u.C,1,cu);gl.uniform1f(u.k,CURL);gl.uniform1f(u.dt,dt);blit(vel.w);vel.swap();
+  u=use("buoy");tex(u.V,0,vel.r);tex(u.D,1,dye.r);gl.uniform1f(u.dt,dt);gl.uniform1f(u.up,UP);gl.uniform1f(u.wind,WIND);blit(vel.w);vel.swap();
+  u=use("div");gl.uniform2fv(u.tx,tx);tex(u.V,0,vel.r);blit(dv);
+  u=use("clr");tex(u.T,0,pr.r);gl.uniform1f(u.k,.8);blit(pr.w);pr.swap();
+  u=use("pres");gl.uniform2fv(u.tx,tx);tex(u.Dv,1,dv);for(var i=0;i<ITER;i++){tex(u.P,0,pr.r);blit(pr.w);pr.swap()}
+  u=use("grad");gl.uniform2fv(u.tx,tx);tex(u.P,0,pr.r);tex(u.V,1,vel.r);blit(vel.w);vel.swap();
+  u=use("adv");gl.uniform2fv(u.tx,tx);gl.uniform1f(u.dt,dt);
+  tex(u.V,0,vel.r);tex(u.S,1,vel.r);gl.uniform1f(u.dis,VDIS);blit(vel.w);vel.swap();
+  tex(u.V,0,vel.r);tex(u.S,1,dye.r);gl.uniform1f(u.dis,DDIS);blit(dye.w);dye.swap()}
+ function show(){var u=use("show");tex(u.D,0,dye.r);blit(null)}
+ // the source: just below the bottom edge on the right, swaying a little, puffing unevenly
+ var t=0,ex=phone?.74:.8;
+ function emit(dt){var puff=.75+.25*Math.sin(t*2.3)*Math.sin(t*.9+1);
+  splat(ex+.025*Math.sin(t*.7)+.012*Math.sin(t*2.9),-.01,(60*Math.sin(t*1.3)-20)*dt*8,420*dt*8*puff,[3.3*dt*puff,3.15*dt*puff,2.9*dt*puff],.0011)}
+ var queue=[];
+ function run(dt){t+=dt;emit(dt);while(queue.length){var m=queue.shift();splat(m[0],m[1],m[2],m[3],[.05,.05,.05],.0022)}step(dt)}
+
+ init();if(!ok)return;
+ for(var i=0;i<240;i++)run(1/60);   // start with smoke already in the air
+ show();fr.classList.add("gl");
+ var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){init();for(var i=0;i<90;i++)run(1/60);show()},200)});
  if(reduce)return;
- if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(fr);
- // the cursor's path: the last 12 points (x, y in frame heights from the bottom left, strength)
- var N=12,pts=[],MP=new Float32Array(N*3),ump=gl.getUniformLocation(pr,"mp"),pk=0,lx=-9,ly=-9;
- for(var i=0;i<N;i++)pts.push({x:-9,y:-9,s:0});
- fr.addEventListener("pointermove",function(e){var r=fr.getBoundingClientRect(),x=(e.clientX-r.left)/r.height,y=1-(e.clientY-r.top)/r.height;
-  if(Math.abs(x-lx)+Math.abs(y-ly)<.03)return;lx=x;ly=y;var o=pts[pk];o.x=x;o.y=y;o.s=1;pk=(pk+1)%N});
+ var vis=true;if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(fr);
+ // the cursor (or a finger) pushes the smoke the way it moves
+ var px=-1,py=-1;
+ fr.addEventListener("pointermove",function(e){var r=fr.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=1-(e.clientY-r.top)/r.height;
+  if(px>=0&&(x!==px||y!==py)&&queue.length<8)queue.push([x,y,(x-px)*5200*(r.width/r.height),(y-py)*5200]);px=x;py=y});
+ fr.addEventListener("pointerleave",function(){px=-1});
  var last=performance.now();
- function loop(now){var dt=Math.min(.1,(now-last)/1000);last=now;
-  if(vis&&!document.hidden){tt+=dt;
-   for(var i=0;i<N;i++){var o=pts[i];o.s*=Math.exp(-dt*.8);o.y+=dt*.05;MP[i*3]=o.x;MP[i*3+1]=o.y;MP[i*3+2]=o.s}  // fades and rises like the rest
-   gl.uniform3fv(ump,MP);draw()}
-  requestAnimationFrame(loop)}
- requestAnimationFrame(loop);
+ function frame(now){var dt=Math.min((now-last)/1000,1/30);last=now;
+  if(vis&&!document.hidden&&dt>0){run(dt);show()}
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);
 })();
 
 /* ---------- word / char splitting ---------- */
