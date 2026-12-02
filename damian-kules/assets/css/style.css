@@ -189,12 +189,22 @@ nav.links a:hover{color:var(--ink)}
 @media (max-width:520px){.m-list .ar{width:38px;height:38px;font-size:16px}.m-foot .lang{margin-left:0}}
 .no-motion .menu,.no-motion .menu *{transition:none!important}
 
+/* header over the black first screen (not while the menu is open) */
+header.top{transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s}
+html.top-dark body::before{background:#000}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])){background:transparent}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .logo{color:#F4F3EF}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) nav.links a,html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .lang a{color:rgba(244,243,239,.6)}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) nav.links a:hover,html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .lang a:hover,html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .lang a[aria-current]{color:#F4F3EF}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .btn{background:#F4F3EF;color:#121211}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .burger{background:rgba(244,243,239,.08);box-shadow:inset 0 0 0 1px rgba(244,243,239,.22)}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .burger i{background:#F4F3EF}
 /* hero: the D.K. logo across a black frame, smoke drifting up its side, who the sites are for */
-.hero{padding:8px clamp(8px,1.1vw,16px) clamp(56px,7vw,104px)}
-.hx-frame{position:relative;isolation:isolate;height:calc(100svh - 84px);min-height:600px;max-height:1000px;border-radius:clamp(20px,2vw,30px);overflow:hidden;background:#000;color:#F4F3EF}
+.hero{margin-top:-68px;padding:0 0 clamp(56px,7vw,104px)}
+.hx-frame{position:relative;isolation:isolate;height:100svh;min-height:640px;max-height:1100px;border-radius:0 0 clamp(22px,2.6vw,40px) clamp(22px,2.6vw,40px);overflow:hidden;background:#000;color:#F4F3EF}
 .hx-cv{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity 2s}
 .hx-frame.gl .hx-cv{opacity:1}
-.hx-in{position:relative;height:100%;display:flex;flex-direction:column;padding:clamp(16px,2.2vw,34px)}
+.hx-in{position:relative;height:100%;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;padding:calc(68px + clamp(10px,1.6vw,24px)) max(16px, env(safe-area-inset-right, 0px)) clamp(22px,2.8vw,40px) max(16px, env(safe-area-inset-left, 0px))}
 .hx-logo{position:relative;z-index:1;width:max-content;max-width:100%;font-weight:800;font-size:30vw;line-height:.74;letter-spacing:-.065em;white-space:nowrap;padding-top:.04em;
  background:linear-gradient(180deg,#F4F3EF 28%,rgba(244,243,239,.08) 98%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hx-logo i{font-style:normal;color:var(--accent);-webkit-text-fill-color:var(--accent);letter-spacing:-.02em}
@@ -219,7 +229,7 @@ nav.links a:hover{color:var(--ink)}
 .sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (max-width:900px){.hx-txt{max-width:none}.hx-bot{flex-direction:column;align-items:flex-start}.hx-pill{order:-1}}
 @media (max-width:640px){
- .hx-frame{min-height:620px}
+ .hx-frame{min-height:660px}
  .hx-cap>:last-child{display:none}
  .hx-h1{font-size:1.75rem}
  .hx-txt p{font-size:.92rem;margin-top:12px}

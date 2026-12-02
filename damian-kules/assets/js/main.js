@@ -13,7 +13,7 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 var CFG={};try{CFG=JSON.parse($("#dk-data").textContent)}catch(e){}
 var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
 
-/* ---------- hero: the D.K. logo fills the frame; smoke drifts up its side (WebGL, drawn here) ---------- */
+/* ---------- hero: the D.K. logo fills the frame; smoke drifts up its side and swirls after the cursor (WebGL, drawn here) ---------- */
 (function(){
  var fr=$(".hx-frame");if(!fr)return;
  var lg=$(".hx-logo",fr);
@@ -22,12 +22,15 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  fit();addEventListener("resize",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
  var cv=$(".hx-cv",fr),gl=null;try{gl=cv.getContext("webgl",{alpha:false,antialias:false,depth:false})}catch(e){}if(!gl)return;
  var FS=[
-  "precision mediump float;uniform vec2 r;uniform float t;",
+  "precision mediump float;uniform vec2 r;uniform float t;uniform vec3 mp[12];",
   "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
   "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}",
   "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}",
   "void main(){",
-  " vec2 uv=gl_FragCoord.xy/r;float asp=r.x/r.y;vec2 p=vec2(uv.x*asp,uv.y)*2.3;",
+  " vec2 uv=gl_FragCoord.xy/r;float asp=r.x/r.y;vec2 P=vec2(uv.x*asp,uv.y);float add=0.;",
+  " for(int i=0;i<12;i++){vec3 m=mp[i];vec2 dv=P-m.xy;float g=m.z*exp(-dot(dv,dv)/.012);",   // each point of the cursor's path twists the smoke around it
+  "  float a=g*2.1;dv=mat2(cos(a),-sin(a),sin(a),cos(a))*dv;P=m.xy+dv;add+=g;}",
+  " vec2 p=P*2.3;",
   " float T=t*.075;vec2 fl=vec2(T*.4,-T*2.);",                       // features rise and lean left
   " vec2 q=vec2(fbm(p+fl),fbm(p+vec2(5.2,1.3)+fl*1.1));",
   " vec2 s=vec2(fbm(p+3.2*q+vec2(1.7,9.2)+fl*1.3),fbm(p+3.2*q+vec2(8.3,2.8)+fl*.9));",
@@ -39,6 +42,7 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
   " float pres=smoothstep(.35,.7,fbm(p*.7+vec2(3.1,7.7)+fl*.6));",     // breaks it into drifting patches
   " float rg=1.-abs(f*2.-1.);",
   " float d=mix(pow(rg,9.),smoothstep(.45,.9,f)*.6,smoothstep(.2,.9,y))*m*(.35+.65*pres);",  // thin strands low, soft haze higher up
+  " d+=min(add,1.)*(pow(rg,5.)*.6+smoothstep(.4,.9,f)*.3);",              // and stirs up a trail of smoke behind it
   " d=clamp(d*(asp>1.?1.7:2.6),0.,.85);",
   " vec3 c=mix(vec3(.62,.62,.6),vec3(1.,.98,.95),smoothstep(.55,1.,f));",
   " c=mix(c,vec3(1.,.48,.2),pow(1.-y,5.)*.55);",                       // a faint warm glow where it starts
@@ -55,8 +59,17 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  size();draw();fr.classList.add("gl");addEventListener("resize",function(){size();draw()});
  if(reduce)return;
  if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(fr);
+ // the cursor's path: the last 12 points (x, y in frame heights from the bottom left, strength)
+ var N=12,pts=[],MP=new Float32Array(N*3),ump=gl.getUniformLocation(pr,"mp"),pk=0,lx=-9,ly=-9;
+ for(var i=0;i<N;i++)pts.push({x:-9,y:-9,s:0});
+ fr.addEventListener("pointermove",function(e){var r=fr.getBoundingClientRect(),x=(e.clientX-r.left)/r.height,y=1-(e.clientY-r.top)/r.height;
+  if(Math.abs(x-lx)+Math.abs(y-ly)<.03)return;lx=x;ly=y;var o=pts[pk];o.x=x;o.y=y;o.s=1;pk=(pk+1)%N});
  var last=performance.now();
- function loop(now){var dt=Math.min(.1,(now-last)/1000);last=now;if(vis&&!document.hidden){tt+=dt;draw()}requestAnimationFrame(loop)}
+ function loop(now){var dt=Math.min(.1,(now-last)/1000);last=now;
+  if(vis&&!document.hidden){tt+=dt;
+   for(var i=0;i<N;i++){var o=pts[i];o.s*=Math.exp(-dt*.8);o.y+=dt*.05;MP[i*3]=o.x;MP[i*3+1]=o.y;MP[i*3+2]=o.s}  // fades and rises like the rest
+   gl.uniform3fv(ump,MP);draw()}
+  requestAnimationFrame(loop)}
  requestAnimationFrame(loop);
 })();
 
@@ -138,6 +151,11 @@ function galleryFrame(){
  });
 }
 if(reduce){gallerySec.style.height="auto";gallerySec.querySelector(".g-sticky").style.height="auto";gallerySec.querySelector(".g-sticky").style.padding="80px 16px";gWrap.style.display="none"}
+
+/* ---------- header: light on dark while over the black first screen ---------- */
+(function(){var hf=$(".hx-frame");if(!hf)return;
+ function topDark(){document.documentElement.classList.toggle("top-dark",hf.getBoundingClientRect().bottom>40)}
+ topDark();addEventListener("scroll",topDark,{passive:true});addEventListener("resize",topDark)})();
 
 /* ---------- scroll loop: header, marquee, stacking cards, reveal text ---------- */
 var header=$("header.top"),lastY=scrollY,scards=$$(".scard"),sTops=[];
