@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sól studio: concept website by Damian Kules</title>
+<meta name="description" content="A quiet beauty studio for skin, lashes and brows, with online booking. A concept site for a fictional business, designed and built by Damian Kules.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4DED6">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="demo.css">
+<style>
+@font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dm-serif-display-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Serif Display';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/dm-serif-display-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#F4DED6;--fg:#4E1A26;--mut:#7A4652;--ac:#9E3550;--acf:#fff;--card:#F8E9E3;--line:rgba(78,26,38,.16);--fd:"DM Serif Display",Georgia,serif;--fb:Manrope,system-ui,sans-serif;--dw:400;--dt:none;--ds:-.02em;--de:italic;--r:99px;--rl:28px}
+.lg{font-weight:700;font-size:18px}.nav{font-weight:500}.nav .cta{background:var(--fg)}
+.hero{position:relative}
+.wm{font-family:"DM Serif Display";font-size:clamp(9rem,30vw,22rem);line-height:.8;letter-spacing:-.045em;margin-left:-.04em}
+.wm i{font-style:italic;color:var(--ac)}
+.hph{position:absolute;right:clamp(20px,9vw,140px);top:clamp(10px,4vw,60px);width:clamp(170px,22vw,300px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:10px solid var(--bg);box-shadow:0 30px 60px -30px rgba(78,26,38,.55)}
+.hph img{width:100%;height:100%;object-fit:cover}
+.hrow{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(30px,6vw,80px);margin-top:clamp(28px,4vw,48px)}
+.hrow p{font-size:1.15rem;max-width:420px;color:var(--mut)}
+.hrow .btn{margin-top:24px}
+.pl div{display:flex;justify-content:space-between;padding:15px 0;border-top:1px solid var(--line);font-size:1.05rem}
+.pl span{font-family:"DM Serif Display";font-size:1.5rem}.pl b{font-weight:600}
+@media (max-width:760px){.hrow{grid-template-columns:1fr}.hph{position:relative;top:auto;right:auto;width:100%;aspect-ratio:16/11;border-radius:28px;border:0;margin-top:18px}}
+</style>
+</head>
+<body>
+<div class="cbar"><span class="cb-t"><i></i><b>Concept</b><span>· a fictional business, a sample design by Damian Kules</span></span><a class="cb-back" href="../">← Back to portfolio</a><a class="cb-go" href="../#contact">I want a site like this ↗</a></div>
+<header class="nav"><a class="lg" href="#">Sól studio</a><nav class="ln"><a href="#offer">Treatments</a><a href="#book">Book</a><a href="#visit">Visit</a></nav><a class="btn cta" href="#book">Book online</a></header>
+<main>
+<section class="w hero"><div class="wm">S<i>ó</i>l.</div><div class="hph"><img src="img/salon.webp" alt="A woman with long wavy hair against a pink wall" width="600" height="600"></div>
+<div class="hrow"><div><p>Quiet treatments for skin, lashes and brows in a small studio with only two chairs. No rush, no upselling.</p><a class="btn" href="#offer">Choose a treatment →</a></div>
+<div class="pl"><div><span>Lash lift &amp; tint</span><b>€45</b></div><div><span>Brow lamination</span><b>€38</b></div><div><span>Hydra facial</span><b>€70</b></div></div></div></section>
+<section class="sec" id="offer"><div class="w">
+<div class="head rv"><div><p class="kick">Treatments</p><h2 class="h2">Time for <em>yourself.</em></h2></div><div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true" aria-controls="p0">Lashes &amp; brows</button><button class="tab" role="tab" aria-selected="false" aria-controls="p1">Skin</button><button class="tab" role="tab" aria-selected="false" aria-controls="p2">Hands</button></div></div>
+<div class="list" id="p0" role="tabpanel"><div class="it"><div><h3>Lash lift &amp; tint</h3><p>60 min, lasts six to eight weeks</p></div><b>€45</b></div><div class="it"><div><h3>Brow lamination</h3><p>45 min, with shaping and tint</p></div><b>€38</b></div><div class="it"><div><h3>Brow shape &amp; tint</h3><p>30 min</p></div><b>€22</b></div><div class="it"><div><h3>Lash tint</h3><p>20 min</p></div><b>€15</b></div></div><div class="list" id="p1" role="tabpanel" hidden><div class="it"><div><h3>Hydra facial</h3><p>60 min, cleanse, peel and hydrate</p></div><b>€70</b></div><div class="it"><div><h3>Calming facial</h3><p>45 min, for sensitive skin</p></div><b>€55</b></div><div class="it"><div><h3>LED therapy</h3><p>30 min, add to any facial</p></div><b>€20</b></div><div class="it"><div><h3>Skin consultation</h3><p>20 min, free with a booking</p></div><b>€0</b></div></div><div class="list" id="p2" role="tabpanel" hidden><div class="it"><div><h3>Gel manicure</h3><p>60 min</p></div><b>€32</b></div><div class="it"><div><h3>Classic manicure</h3><p>40 min</p></div><b>€24</b></div><div class="it"><div><h3>Paraffin hand mask</h3><p>20 min</p></div><b>€12</b></div></div></div></section>
+<section class="sec" style="padding-top:0"><div class="w facts"><div class="fact rv"><b>2</b><h3>Chairs only</h3><p>A small studio, so it stays quiet and unhurried.</p></div><div class="fact rv"><b>100%</b><h3>Vegan products</h3><p>Every product we use is cruelty-free.</p></div><div class="fact rv"><b>Gift</b><h3>Cards</h3><p>Any treatment or amount, sent by e-mail the same day.</p></div></div></section>
+<section class="sec" id="book"><div class="w book">
+<div class="side rv"><p class="kick">Book online</p><h2 class="h2">Choose a time <em>that</em> suits you.</h2><p class="lead">Pick a treatment and a free time. You will get a reminder the evening before.</p></div>
+<div class="bw rv"><form novalidate><span class="bl">Treatment</span><div class="chips" data-k="svc"><button type="button" class="chip" aria-pressed="false" data-v="Lash lift &amp; tint">Lash lift &amp; tint</button><button type="button" class="chip" aria-pressed="false" data-v="Brow lamination">Brow lamination</button><button type="button" class="chip" aria-pressed="false" data-v="Hydra facial">Hydra facial</button><button type="button" class="chip" aria-pressed="false" data-v="Gel manicure">Gel manicure</button></div><span class="bl">Day</span><div class="chips days" data-k="day"></div><span class="bl">Time</span><div class="chips" data-k="time"></div><span class="bl">Your details</span><div class="two"><input class="fi" name="name" required data-n="name" placeholder="Name" autocomplete="name"><input class="fi" name="phone" type="tel" required data-n="phone" placeholder="Phone" autocomplete="tel" pattern="[0-9 +\-\(\)]{6,}"></div><button class="btn go" type="submit">Book the treatment →</button><p class="err" aria-live="polite"></p></form>
+<div class="done" aria-live="polite"><div class="tick">✓</div><h3></h3><p class="sum"></p><p>We look forward to seeing you.</p><p class="note">This is a concept site, so nothing was booked or sent.</p><br><button type="button">Start again</button></div></div>
+</div></section>
+<section class="sec" id="visit" style="padding-top:clamp(40px,6vw,80px)"><div class="w visit">
+<div class="rv"><p class="kick">Visit</p><h2 class="h2">A small door, <em>a calm</em> room.</h2><span class="now"><i></i><span>Open now</span></span><div class="hrs"><div><span>Monday</span><span>Closed</span></div><div><span>Tuesday</span><span>09:00 – 19:00</span></div><div><span>Wednesday</span><span>09:00 – 19:00</span></div><div><span>Thursday</span><span>09:00 – 19:00</span></div><div><span>Friday</span><span>09:00 – 19:00</span></div><div><span>Saturday</span><span>09:00 – 15:00</span></div><div><span>Sunday</span><span>Closed</span></div></div></div>
+<div class="where rv"><div class="map"><div class="pin"><span>Sól studio</span><i></i></div></div>
+<div class="ct"><a href="tel:+442079460427"><small>Call</small><b>+44 20 7946 0427</b></a><a href="mailto:hello@solstudio.example"><small>Write</small><b>hello@solstudio.example</b></a></div>
+<div class="ct" style="grid-template-columns:1fr"><a href="#visit"><small>Address</small><b>Garden Lane 3, first floor</b></a></div></div>
+</div></section>
+</main>
+<footer class="foot"><div class="w"><span class="lg">Sól studio</span><span>© <span data-year>2026</span> Sól studio · Garden Lane 3, first floor</span><span>Concept site · design and code: Damian Kules</span></div></footer>
+<script type="application/json" id="cfg">{"id": "salon", "hours": [null, "09:00-19:00", "09:00-19:00", "09:00-19:00", "09:00-19:00", "09:00-15:00", null], "slots": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "need": ["svc", "day", "time"], "names": {"svc": "a treatment", "day": "a day", "time": "a time", "guests": "number of guests", "type": "a project type", "size": "a size", "when": "a start"}, "sum": ["svc", "day", "time"], "doneTitle": "Thank you"}</script>
+<script src="demo.js" defer></script>
+</body>
+</html>

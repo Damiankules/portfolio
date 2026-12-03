@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>motora.: concept website by Damian Kules</title>
+<meta name="description" content="A car service for diagnostics, oil changes, brakes and tyres, with booking by plate number. A concept site for a fictional business, designed and built by Damian Kules.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#151618">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="demo.css">
+<style>
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/space-grotesk-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/space-grotesk-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+:root{--bg:#151618;--fg:#ECEAE6;--mut:#9B9893;--ac:#FF5A1F;--acf:#151618;--card:#1C1D20;--line:#34353A;--fd:"Space Grotesk",system-ui,sans-serif;--fb:"Space Grotesk",system-ui,sans-serif;--dw:700;--dt:uppercase;--ds:-.05em;--de:normal;--r:0px;--rl:0px;--fm:"JetBrains Mono",monospace}
+body{background-image:linear-gradient(rgba(236,234,230,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(236,234,230,.045) 1px,transparent 1px);background-size:60px 60px}
+.nav{font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:.08em}
+.lg{font-size:26px;font-weight:700;letter-spacing:-.03em;text-transform:none}.lg b{color:var(--ac)}.nav .cta{font-weight:700}
+.kick{font-family:var(--fm);font-weight:500}
+.tag{font-family:var(--fm);font-size:14px;color:var(--ac);letter-spacing:.06em;padding-top:clamp(20px,4vw,40px)}
+.hero h1{font-size:clamp(3.4rem,10.6vw,9.6rem);font-weight:700;line-height:.88;letter-spacing:-.06em;text-transform:uppercase;margin-top:14px}
+.hero h1 span{color:var(--ac)}
+.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-top:clamp(30px,5vw,60px)}
+.sv{display:grid;grid-template-columns:repeat(4,minmax(110px,165px));border-top:1px solid var(--line)}
+.sv a{padding:16px 16px 0 0}.sv i{font-family:var(--fm);font-style:normal;color:var(--ac);font-size:13px}.sv h4{font-size:1.25rem;margin-top:6px;letter-spacing:-.02em}
+.fm{width:min(100%,400px);background:var(--fg);color:#151618;padding:22px}
+.fm h4{font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+.fm .plate{margin-top:12px;max-width:none;box-shadow:inset 0 0 0 2px #151618}
+.fm button{width:100%;margin-top:10px;background:#151618;color:var(--fg);padding:14px;font-weight:600}
+.it b{font-family:var(--fm);font-weight:500;font-size:1.05rem}.fact b{font-family:var(--fm);font-weight:500;letter-spacing:-.04em}
+@media (max-width:820px){.sv{grid-template-columns:1fr 1fr;width:100%}}
+</style>
+</head>
+<body>
+<div class="cbar"><span class="cb-t"><i></i><b>Concept</b><span>· a fictional business, a sample design by Damian Kules</span></span><a class="cb-back" href="../">← Back to portfolio</a><a class="cb-go" href="../#contact">I want a site like this ↗</a></div>
+<header class="nav"><a class="lg" href="#">motora<b>.</b></a><nav class="ln"><a href="#offer">Services</a><a href="#book">Book</a><a href="#visit">Visit</a></nav><a class="btn cta" href="#book">Book a service</a></header>
+<main>
+<section class="w hero"><p class="tag">// SERVICE · DIAGNOSTICS · TYRES</p><h1>Fixed today,<br>not next <span>week.</span></h1>
+<div class="hrow"><div class="sv"><a href="#offer"><i>01</i><h4>Diagnostics</h4></a><a href="#offer"><i>02</i><h4>Oil &amp; filters</h4></a><a href="#offer"><i>03</i><h4>Brakes</h4></a><a href="#offer"><i>04</i><h4>Tyre hotel</h4></a></div>
+<form class="fm" data-hand="plate"><h4>Book by plate number</h4><label class="plate"><b>EU</b><input aria-label="Plate number" placeholder="KLM 482" maxlength="9"></label><button type="submit">See free slots →</button></form></div></section>
+<section class="sec" id="offer"><div class="w">
+<div class="head rv"><div><p class="kick">// Price list</p><h2 class="h2">Fixed prices. <em>No</em> surprises.</h2></div><div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true" aria-controls="p0">Service</button><button class="tab" role="tab" aria-selected="false" aria-controls="p1">Brakes</button><button class="tab" role="tab" aria-selected="false" aria-controls="p2">Tyres</button></div></div>
+<div class="list" id="p0" role="tabpanel"><div class="it"><div><h3>Diagnostics</h3><p>full computer scan and a report</p></div><b>€35</b></div><div class="it"><div><h3>Oil &amp; filters</h3><p>oil, oil filter, air filter</p></div><b>from €89</b></div><div class="it"><div><h3>Annual service</h3><p>all fluids, filters, 40-point check</p></div><b>from €169</b></div><div class="it"><div><h3>Air conditioning</h3><p>refill and disinfection</p></div><b>€59</b></div></div><div class="list" id="p1" role="tabpanel" hidden><div class="it"><div><h3>Brake pads</h3><p>front or rear axle</p></div><b>from €79</b></div><div class="it"><div><h3>Discs &amp; pads</h3><p>front or rear axle</p></div><b>from €159</b></div><div class="it"><div><h3>Brake fluid</h3><p>full change</p></div><b>€45</b></div><div class="it"><div><h3>Handbrake</h3><p>adjustment</p></div><b>€25</b></div></div><div class="list" id="p2" role="tabpanel" hidden><div class="it"><div><h3>Tyre change</h3><p>four wheels, balancing included</p></div><b>€49</b></div><div class="it"><div><h3>Tyre hotel</h3><p>a season of storage, washed</p></div><b>€39</b></div><div class="it"><div><h3>Puncture repair</h3><p>while you wait</p></div><b>€15</b></div><div class="it"><div><h3>Wheel alignment</h3><p>with a printout</p></div><b>€45</b></div></div></div></section>
+<section class="sec" style="padding-top:0"><div class="w facts"><div class="fact rv"><b>90%</b><h3>Done the same day</h3><p>Most repairs are ready the day you bring the car in.</p></div><div class="fact rv"><b>2 yrs</b><h3>Warranty</h3><p>On parts and labour for every repair.</p></div><div class="fact rv"><b>24/7</b><h3>Key drop</h3><p>Leave the car at night, pick it up after work.</p></div></div></section>
+<section class="sec" id="book"><div class="w book">
+<div class="side rv"><p class="kick">// Booking</p><h2 class="h2">Book by <em>plate</em> number.</h2><p class="lead">Enter your plate, pick the service and a free time. We call you if we find anything else.</p></div>
+<div class="bw rv"><form novalidate><span class="bl">Service</span><div class="chips" data-k="svc"><button type="button" class="chip" aria-pressed="false" data-v="Diagnostics">Diagnostics</button><button type="button" class="chip" aria-pressed="false" data-v="Oil &amp; filters">Oil &amp; filters</button><button type="button" class="chip" aria-pressed="false" data-v="Brakes">Brakes</button><button type="button" class="chip" aria-pressed="false" data-v="Tyre change">Tyre change</button></div><span class="bl">Plate number</span><label class="plate"><b>EU</b><input name="plate" required data-n="plate number" maxlength="9" placeholder="ABC 123" autocomplete="off"></label><span class="bl">Day</span><div class="chips days" data-k="day"></div><span class="bl">Drop-off time</span><div class="chips" data-k="time"></div><span class="bl">Your details</span><div class="two"><input class="fi" name="name" required data-n="name" placeholder="Name" autocomplete="name"><input class="fi" name="phone" type="tel" required data-n="phone" placeholder="Phone" autocomplete="tel" pattern="[0-9 +\-\(\)]{6,}"></div><button class="btn go" type="submit">Book the service →</button><p class="err" aria-live="polite"></p></form>
+<div class="done" aria-live="polite"><div class="tick">✓</div><h3></h3><p class="sum"></p><p>Bring the car at the drop-off time.</p><p class="note">This is a concept site, so nothing was booked or sent.</p><br><button type="button">Start again</button></div></div>
+</div></section>
+<section class="sec" id="visit" style="padding-top:clamp(40px,6vw,80px)"><div class="w visit">
+<div class="rv"><p class="kick">// Visit</p><h2 class="h2">Easy to <em>find</em>, easy to park.</h2><span class="now"><i></i><span>Open now</span></span><div class="hrs"><div><span>Monday</span><span>08:00 – 18:00</span></div><div><span>Tuesday</span><span>08:00 – 18:00</span></div><div><span>Wednesday</span><span>08:00 – 18:00</span></div><div><span>Thursday</span><span>08:00 – 18:00</span></div><div><span>Friday</span><span>08:00 – 18:00</span></div><div><span>Saturday</span><span>09:00 – 14:00</span></div><div><span>Sunday</span><span>Closed</span></div></div></div>
+<div class="where rv"><div class="map"><div class="pin"><span>motora.</span><i></i></div></div>
+<div class="ct"><a href="tel:+442079460752"><small>Call</small><b>+44 20 7946 0752</b></a><a href="mailto:service@motora.example"><small>Write</small><b>service@motora.example</b></a></div>
+<div class="ct" style="grid-template-columns:1fr"><a href="#visit"><small>Address</small><b>Ring Road 88, Industrial Park</b></a></div></div>
+</div></section>
+</main>
+<footer class="foot"><div class="w"><span class="lg">motora<b>.</b></span><span>© <span data-year>2026</span> motora. · Ring Road 88, Industrial Park</span><span>Concept site · design and code: Damian Kules</span></div></footer>
+<script type="application/json" id="cfg">{"id": "auto", "hours": ["08:00-18:00", "08:00-18:00", "08:00-18:00", "08:00-18:00", "08:00-18:00", "09:00-14:00", null], "slots": ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"], "need": ["svc", "day", "time"], "names": {"svc": "a service", "day": "a day", "time": "a time", "guests": "number of guests", "type": "a project type", "size": "a size", "when": "a start"}, "sum": ["plate", "svc", "day", "time"], "doneTitle": "Thank you"}</script>
+<script src="demo.js" defer></script>
+</body>
+</html>

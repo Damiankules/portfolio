@@ -222,6 +222,7 @@ function setLang(l){
  $$("[data-i]").forEach(function(e){var v=T[l][e.dataset.i];if(typeof v!=="string")return;if(e.hasAttribute("data-html"))e.innerHTML=v;else e.textContent=v});
  $$('[data-fx="words"]').forEach(function(el){splitWords(el,T[l][el.dataset.i])});
  heroBig(l);renderSteps(l);splitReveal(l);galleryCaptions(l);
+ $$("a[data-demo]").forEach(function(a){a.href=a.href.replace(/\?l=[a-z]+/,"?l="+l)});
  motionBtn.textContent=reduce?T[l].mot_off:T[l].mot_on;
  observeReveal();
 }
@@ -229,6 +230,7 @@ motionBtn.addEventListener("click",function(){try{localStorage.setItem("dk-motio
 /* ---------- copy + contact arrows (work inside sandboxed frames too) ---------- */
 var toastEl=$("#toast"),toastT;
 function track(name){try{if(window.dkTrack)window.dkTrack(name)}catch(e){}}
+$$("a[data-demo]").forEach(function(a){a.addEventListener("click",function(){track("demo_open_"+a.dataset.demo)})});
 function toast(msg,warn){$("span",toastEl).textContent=msg;toastEl.classList.toggle("warn",!!warn);toastEl.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove("on")},3200)}
 function legacyCopy(v){var ta=document.createElement("textarea"),ok=false,act=document.activeElement;ta.value=v;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";document.body.appendChild(ta);ta.select();try{ta.setSelectionRange(0,v.length)}catch(e){}try{ok=document.execCommand("copy")}catch(e){}ta.remove();try{act&&act.focus({preventScroll:true})}catch(e){}return ok}
 function copyText(v,done){if(legacyCopy(v)){done(true);return}try{navigator.clipboard.writeText(v).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}}

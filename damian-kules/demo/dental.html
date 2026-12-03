@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dentia: concept website by Damian Kules</title>
+<meta name="description" content="A calm dental clinic with clear prices and online booking. A concept site for a fictional business, designed and built by Damian Kules.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5F8FD">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="demo.css">
+<style>
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/instrument-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/instrument-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/instrument-sans-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#F5F8FD;--fg:#0D2350;--mut:#56688F;--ac:#2E5BE8;--acf:#fff;--card:#fff;--line:rgba(13,35,80,.11);--fd:"Instrument Sans",system-ui,sans-serif;--fb:"Instrument Sans",system-ui,sans-serif;--dw:600;--dt:none;--ds:-.045em;--de:normal;--r:12px;--rl:20px}
+.lg{font-size:24px;font-weight:700;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}.lg i{width:22px;height:22px;border-radius:50%;background:var(--ac)}
+.nav{font-weight:500}.nav .cta{background:var(--fg)}
+.hero{position:relative;min-height:min(720px,calc(100svh - 110px));display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding-bottom:clamp(24px,4vw,44px)}
+.orb{position:absolute;right:clamp(-120px,2vw,60px);top:0;width:clamp(300px,40vw,560px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#CFE0FF 30%,#6E9BFF 70%,#2E5BE8 100%);box-shadow:0 60px 120px -40px rgba(46,91,232,.6);z-index:-1;animation:fl 9s ease-in-out infinite}
+.orb2{position:absolute;right:clamp(200px,36vw,520px);top:clamp(300px,34vw,440px);width:clamp(70px,9vw,130px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9EC0FF 60%,#4D7BF5);z-index:-1;animation:fl 7s ease-in-out infinite reverse}
+@keyframes fl{50%{transform:translateY(-18px)}}
+.hero h1{font-size:clamp(3rem,7.2vw,6.2rem);font-weight:600;line-height:.98;letter-spacing:-.055em;max-width:12ch;padding-top:clamp(20px,4vw,50px)}
+.hero h1 span{color:var(--ac)}
+.hero .sub{margin-top:24px;font-size:1.2rem;color:var(--mut);max-width:520px}
+.nx{display:inline-flex;align-items:center;gap:14px;margin-top:28px;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 30px 60px -28px rgba(13,35,80,.35)}
+.nx small{display:block;color:var(--mut);font-size:.82rem}.nx b{font-size:1.15rem}
+.nx i{width:40px;height:40px;border-radius:12px;background:#EAF0FE;display:grid;place-items:center;color:var(--ac);font-style:normal;font-size:20px}
+.tr{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tr a{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 1px 0 rgba(13,35,80,.06),inset 0 0 0 1px var(--line);transition:transform .2s}
+.tr a:hover{transform:translateY(-3px)}
+.tr h4{font-size:1.15rem;letter-spacing:-.02em}.tr p{font-size:.92rem;color:var(--mut);margin-top:4px}
+@media (max-width:820px){.tr{grid-template-columns:1fr 1fr}.orb{opacity:.55;right:-90px}.orb2{display:none}.hero{min-height:0}}
+</style>
+</head>
+<body>
+<div class="cbar"><span class="cb-t"><i></i><b>Concept</b><span>· a fictional business, a sample design by Damian Kules</span></span><a class="cb-back" href="../">← Back to portfolio</a><a class="cb-go" href="../#contact">I want a site like this ↗</a></div>
+<header class="nav"><a class="lg" href="#"><i></i>dentia</a><nav class="ln"><a href="#offer">Treatments</a><a href="#book">Book</a><a href="#visit">Visit</a></nav><a class="btn cta" href="#book">Book a visit</a></header>
+<main>
+<section class="w hero"><div class="orb"></div><div class="orb2"></div>
+<div><h1>A calm dentist in the <span>city centre.</span></h1><p class="sub">Painless check-ups, clear prices before we start and online booking for this week.</p>
+<a class="nx" href="#book"><i>◷</i><span><small>Next free visit</small><b data-next>…</b></span></a></div>
+<div class="tr"><a href="#offer"><h4>Check-up</h4><p>from €35</p></a><a href="#offer"><h4>Hygiene</h4><p>from €60</p></a><a href="#offer"><h4>Whitening</h4><p>from €180</p></a><a href="#offer"><h4>Implants</h4><p>free consultation</p></a></div></section>
+<section class="sec" id="offer"><div class="w">
+<div class="head rv"><div><p class="kick">Treatments and prices</p><h2 class="h2">Clear prices, <em>before</em> we start.</h2></div><div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true" aria-controls="p0">General</button><button class="tab" role="tab" aria-selected="false" aria-controls="p1">Hygiene</button><button class="tab" role="tab" aria-selected="false" aria-controls="p2">Aesthetic</button></div></div>
+<div class="list" id="p0" role="tabpanel"><div class="it"><div><h3>Check-up</h3><p>exam, X-ray if needed, a plan</p></div><b>€35</b></div><div class="it"><div><h3>Filling</h3><p>tooth-coloured, one surface</p></div><b>from €70</b></div><div class="it"><div><h3>Root canal</h3><p>under a microscope</p></div><b>from €290</b></div><div class="it"><div><h3>Emergency visit</h3><p>same day, pain relief</p></div><b>€50</b></div></div><div class="list" id="p1" role="tabpanel" hidden><div class="it"><div><h3>Scaling &amp; polishing</h3><p>45 min</p></div><b>€60</b></div><div class="it"><div><h3>Airflow</h3><p>stain removal</p></div><b>€45</b></div><div class="it"><div><h3>Kids hygiene</h3><p>with fluoride</p></div><b>€30</b></div><div class="it"><div><h3>Fissure sealing</h3><p>per tooth</p></div><b>€25</b></div></div><div class="list" id="p2" role="tabpanel" hidden><div class="it"><div><h3>Whitening</h3><p>in-clinic, one visit</p></div><b>€180</b></div><div class="it"><div><h3>Home whitening</h3><p>custom trays and gel</p></div><b>€150</b></div><div class="it"><div><h3>Veneers</h3><p>consultation and plan</p></div><b>free</b></div><div class="it"><div><h3>Clear aligners</h3><p>scan and plan</p></div><b>free</b></div></div></div></section>
+<section class="sec" style="padding-top:0"><div class="w facts"><div class="fact rv"><b>0</b><h3>Surprise costs</h3><p>You get a written plan with prices before any treatment.</p></div><div class="fact rv"><b>Same</b><h3>Day for pain</h3><p>Emergency visits on the day you call.</p></div><div class="fact rv"><b>8–20</b><h3>Weekday hours</h3><p>Early and late visits, so you do not miss work.</p></div></div></section>
+<section class="sec" id="book"><div class="w book">
+<div class="side rv"><p class="kick">Book a visit</p><h2 class="h2">Book <em>in</em> a minute.</h2><p class="lead">Pick the reason for your visit and a free time. We will confirm by text message.</p></div>
+<div class="bw rv"><form novalidate><span class="bl">Reason for the visit</span><div class="chips" data-k="svc"><button type="button" class="chip" aria-pressed="false" data-v="Check-up">Check-up</button><button type="button" class="chip" aria-pressed="false" data-v="Hygiene">Hygiene</button><button type="button" class="chip" aria-pressed="false" data-v="Whitening">Whitening</button><button type="button" class="chip" aria-pressed="false" data-v="Pain or emergency">Pain or emergency</button></div><span class="bl">Day</span><div class="chips days" data-k="day"></div><span class="bl">Time</span><div class="chips" data-k="time"></div><span class="bl">Your details</span><div class="two"><input class="fi" name="name" required data-n="name" placeholder="Name" autocomplete="name"><input class="fi" name="phone" type="tel" required data-n="phone" placeholder="Phone" autocomplete="tel" pattern="[0-9 +\-\(\)]{6,}"></div><button class="btn go" type="submit">Book the visit →</button><p class="err" aria-live="polite"></p></form>
+<div class="done" aria-live="polite"><div class="tick">✓</div><h3></h3><p class="sum"></p><p>We will text you a confirmation.</p><p class="note">This is a concept site, so nothing was booked or sent.</p><br><button type="button">Start again</button></div></div>
+</div></section>
+<section class="sec" id="visit" style="padding-top:clamp(40px,6vw,80px)"><div class="w visit">
+<div class="rv"><p class="kick">Visit</p><h2 class="h2">Right in the <em>centre.</em></h2><span class="now"><i></i><span>Open now</span></span><div class="hrs"><div><span>Monday</span><span>08:00 – 20:00</span></div><div><span>Tuesday</span><span>08:00 – 20:00</span></div><div><span>Wednesday</span><span>08:00 – 20:00</span></div><div><span>Thursday</span><span>08:00 – 20:00</span></div><div><span>Friday</span><span>08:00 – 18:00</span></div><div><span>Saturday</span><span>09:00 – 14:00</span></div><div><span>Sunday</span><span>Closed</span></div></div></div>
+<div class="where rv"><div class="map"><div class="pin"><span>dentia</span><i></i></div></div>
+<div class="ct"><a href="tel:+442079460641"><small>Call</small><b>+44 20 7946 0641</b></a><a href="mailto:visit@dentia.example"><small>Write</small><b>visit@dentia.example</b></a></div>
+<div class="ct" style="grid-template-columns:1fr"><a href="#visit"><small>Address</small><b>Market Square 7, second floor</b></a></div></div>
+</div></section>
+</main>
+<footer class="foot"><div class="w"><span class="lg"><i></i>dentia</span><span>© <span data-year>2026</span> dentia · Market Square 7, second floor</span><span>Concept site · design and code: Damian Kules</span></div></footer>
+<script type="application/json" id="cfg">{"id": "dental", "hours": ["08:00-20:00", "08:00-20:00", "08:00-20:00", "08:00-20:00", "08:00-18:00", "09:00-14:00", null], "slots": ["08:00", "09:00", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00", "19:00"], "need": ["svc", "day", "time"], "names": {"svc": "a reason for the visit", "day": "a day", "time": "a time", "guests": "number of guests", "type": "a project type", "size": "a size", "when": "a start"}, "sum": ["svc", "day", "time"], "doneTitle": "Thank you"}</script>
+<script src="demo.js" defer></script>
+</body>
+</html>

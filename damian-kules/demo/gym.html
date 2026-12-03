@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ironhouse: concept website by Damian Kules</title>
+<meta name="description" content="A 24/7 gym with strength floor, classes and coaching. A concept site for a fictional business, designed and built by Damian Kules.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="demo.css">
+<style>
+@font-face{font-family:'Archivo Black';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/archivo-black-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/archivo-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/archivo-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/archivo-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#0B0B0C;--fg:#F3F3EE;--mut:#8F8F89;--ac:#C6FF3D;--acf:#0B0B0C;--card:#151517;--line:#2A2A2D;--fd:"Archivo Black",Impact,sans-serif;--fb:Archivo,system-ui,sans-serif;--dw:400;--dt:uppercase;--ds:-.035em;--de:normal;--r:6px;--rl:14px}
+.nav{font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+.lg{font-family:"Archivo Black";font-size:24px;letter-spacing:-.02em}.lg b{color:var(--ac)}
+body{position:relative}
+.fx{position:absolute;left:0;right:0;top:0;height:1200px;overflow:hidden;pointer-events:none;z-index:-1}
+.glow{position:absolute;right:-180px;top:-140px;width:min(760px,90vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#C6FF3D 0%,rgba(198,255,61,.33) 35%,rgba(198,255,61,0) 68%);filter:blur(10px);pointer-events:none;z-index:-1}
+.str{position:absolute;right:6%;top:150px;width:min(520px,60vw);height:600px;background:repeating-linear-gradient(-55deg,rgba(243,243,238,.08) 0 2px,transparent 2px 22px);clip-path:polygon(20% 0,100% 0,80% 100%,0 100%);pointer-events:none;z-index:-1}
+.hero h1{font-family:"Archivo Black";font-size:clamp(4.4rem,14vw,12.4rem);line-height:.84;letter-spacing:-.05em;text-transform:uppercase;padding-top:clamp(16px,3vw,30px)}
+.hero h1 .o{color:transparent;-webkit-text-stroke:2px var(--fg)}.hero h1 .l{color:var(--ac)}
+.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-top:clamp(30px,5vw,56px)}
+.st{display:flex;gap:clamp(28px,5vw,64px)}
+.st b{display:block;font-family:"Archivo Black";font-size:clamp(2.4rem,4.4vw,3.6rem);letter-spacing:-.04em;line-height:1.1}.st span{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}
+.cl{width:min(100%,400px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+.cl h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin-bottom:8px}
+.cl div{display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);font-weight:600}.cl em{font-style:normal;color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="cbar"><span class="cb-t"><i></i><b>Concept</b><span>· a fictional business, a sample design by Damian Kules</span></span><a class="cb-back" href="../">← Back to portfolio</a><a class="cb-go" href="../#contact">I want a site like this ↗</a></div>
+<header class="nav"><a class="lg" href="#">IRON<b>HOUSE</b></a><nav class="ln"><a href="#offer">Classes</a><a href="#book">Book</a><a href="#visit">Visit</a></nav><a class="btn cta" href="#book">Join for €1</a></header>
+<main>
+<div class="fx"><div class="glow"></div><div class="str"></div></div>
+<section class="w hero"><h1>Train<br><span class="o">harder</span><br>here<span class="l">.</span></h1>
+<div class="hrow"><div class="st"><div><b>24/7</b><span>open</span></div><div><b>1200</b><span>m² of floor</span></div><div><b>40+</b><span>classes a week</span></div></div>
+<div class="cl"><h4>Today</h4><div><span>07:00 · Hyrox</span><em>4 spots</em></div><div><span>12:15 · Mobility</span><em>9 spots</em></div><div><span>18:30 · Strength</span><em>2 spots</em></div></div></div></section>
+<section class="sec" id="offer"><div class="w">
+<div class="head rv"><div><p class="kick">Membership</p><h2 class="h2">Pick a plan. <em>Start</em> today.</h2></div><div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true" aria-controls="p0">Plans</button><button class="tab" role="tab" aria-selected="false" aria-controls="p1">Classes</button><button class="tab" role="tab" aria-selected="false" aria-controls="p2">Coaching</button></div></div>
+<div class="list" id="p0" role="tabpanel"><div class="it"><div><h3>Open gym</h3><p>all hours, all equipment</p></div><b>€39/mo</b></div><div class="it"><div><h3>Gym + classes</h3><p>unlimited classes, booking 7 days ahead</p></div><b>€59/mo</b></div><div class="it"><div><h3>Student</h3><p>open gym, with a student card</p></div><b>€29/mo</b></div><div class="it"><div><h3>Day pass</h3><p>one visit, any time</p></div><b>€9</b></div></div><div class="list" id="p1" role="tabpanel" hidden><div class="it"><div><h3>Hyrox</h3><p>run, sled, wall balls: 60 min</p></div><b>Mon · Wed · Fri</b></div><div class="it"><div><h3>Strength</h3><p>barbell basics in small groups</p></div><b>Tue · Thu</b></div><div class="it"><div><h3>Mobility</h3><p>stretch and recover: 45 min</p></div><b>Daily</b></div><div class="it"><div><h3>Spin</h3><p>climbs and sprints: 45 min</p></div><b>Mon · Thu · Sat</b></div></div><div class="list" id="p2" role="tabpanel" hidden><div class="it"><div><h3>Intro session</h3><p>a plan for your first month</p></div><b>Free</b></div><div class="it"><div><h3>Personal training</h3><p>60 min, one to one</p></div><b>€45</b></div><div class="it"><div><h3>Pack of 10</h3><p>personal training sessions</p></div><b>€390</b></div><div class="it"><div><h3>Nutrition check</h3><p>30 min with a coach</p></div><b>€25</b></div></div></div></section>
+<section class="sec" style="padding-top:0"><div class="w facts"><div class="fact rv"><b>€1</b><h3>First month</h3><p>Try everything for a month before you decide.</p></div><div class="fact rv"><b>0</b><h3>Contracts</h3><p>Cancel any month, online, in a minute.</p></div><div class="fact rv"><b>12</b><h3>Coaches</h3><p>There is always someone on the floor to help.</p></div></div></section>
+<section class="sec" id="book"><div class="w book">
+<div class="side rv"><p class="kick">Book a class</p><h2 class="h2">Save <em>your</em> spot.</h2><p class="lead">Members book up to seven days ahead. Your first class with the €1 month is on us.</p></div>
+<div class="bw rv"><form novalidate><span class="bl">Class</span><div class="chips" data-k="svc"><button type="button" class="chip" aria-pressed="false" data-v="Hyrox">Hyrox</button><button type="button" class="chip" aria-pressed="false" data-v="Strength">Strength</button><button type="button" class="chip" aria-pressed="false" data-v="Mobility">Mobility</button><button type="button" class="chip" aria-pressed="false" data-v="Spin">Spin</button></div><span class="bl">Day</span><div class="chips days" data-k="day"></div><span class="bl">Time</span><div class="chips" data-k="time"></div><span class="bl">Your details</span><div class="two"><input class="fi" name="name" required data-n="name" placeholder="Name" autocomplete="name"><input class="fi" name="phone" type="tel" required data-n="phone" placeholder="Phone" autocomplete="tel" pattern="[0-9 +\-\(\)]{6,}"></div><button class="btn go" type="submit">Book the class →</button><p class="err" aria-live="polite"></p></form>
+<div class="done" aria-live="polite"><div class="tick">✓</div><h3></h3><p class="sum"></p><p>Bring water and a towel.</p><p class="note">This is a concept site, so nothing was booked or sent.</p><br><button type="button">Start again</button></div></div>
+</div></section>
+<section class="sec" id="visit" style="padding-top:clamp(40px,6vw,80px)"><div class="w visit">
+<div class="rv"><p class="kick">Visit</p><h2 class="h2">Open <em>every</em> hour of the year.</h2><span class="now"><i></i><span>Open now</span></span><div class="hrs"><div><span>Monday</span><span>Open 24 hours</span></div><div><span>Tuesday</span><span>Open 24 hours</span></div><div><span>Wednesday</span><span>Open 24 hours</span></div><div><span>Thursday</span><span>Open 24 hours</span></div><div><span>Friday</span><span>Open 24 hours</span></div><div><span>Saturday</span><span>Open 24 hours</span></div><div><span>Sunday</span><span>Open 24 hours</span></div></div></div>
+<div class="where rv"><div class="map"><div class="pin"><span>Ironhouse</span><i></i></div></div>
+<div class="ct"><a href="tel:+442079460533"><small>Call</small><b>+44 20 7946 0533</b></a><a href="mailto:team@ironhouse.example"><small>Write</small><b>team@ironhouse.example</b></a></div>
+<div class="ct" style="grid-template-columns:1fr"><a href="#visit"><small>Address</small><b>Foundry Road 21, Dock Quarter</b></a></div></div>
+</div></section>
+</main>
+<footer class="foot"><div class="w"><span class="lg">IRON<b>HOUSE</b></span><span>© <span data-year>2026</span> Ironhouse · Foundry Road 21, Dock Quarter</span><span>Concept site · design and code: Damian Kules</span></div></footer>
+<script type="application/json" id="cfg">{"id": "gym", "hours": ["00:00-24:00", "00:00-24:00", "00:00-24:00", "00:00-24:00", "00:00-24:00", "00:00-24:00", "00:00-24:00"], "slots": ["07:00", "08:00", "12:15", "17:00", "18:30", "19:30"], "need": ["svc", "day", "time"], "names": {"svc": "a class", "day": "a day", "time": "a time", "guests": "number of guests", "type": "a project type", "size": "a size", "when": "a start"}, "sum": ["svc", "day", "time"], "doneTitle": "You are in"}</script>
+<script src="demo.js" defer></script>
+</body>
+</html>
