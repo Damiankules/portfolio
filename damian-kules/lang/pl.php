@@ -95,7 +95,7 @@ return [
     'ab_h' => 'Jedna osoba, od pomysłu do startu.',
     'ab_p' => 'Jestem Damian Kules, projektuję strony dla firm z całego świata, od małych lokalnych biznesów po większe marki. Pracuję zdalnie, po polsku, angielsku albo litewsku. Każdy projekt prowadzę sam od pierwszej rozmowy do startu: projekt, kod, SEO i publikację. Zawsze rozmawiasz z osobą, która buduje Twoją stronę.',
     'st1' => 'Kroków w każdym projekcie',
-    'st2' => 'Branże, w których się specjalizuję',
+    'st2' => 'Branż w przykładach na tej stronie',
     'st3' => 'Języki na tej stronie',
     'st4' => 'Osoba kontaktowa, od rozmowy do startu',
     'ct_l' => '(04) Kontakt',

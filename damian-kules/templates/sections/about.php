@@ -1,6 +1,6 @@
 <?php
 // (04) About. The third number is the count of languages in config.php.
-$stats = [['st1', 13], ['st2', 4], ['st3', count(languages())], ['st4', 1]];
+$stats = [['st1', 13], ['st2', 8], ['st3', count(languages())], ['st4', 1]];
 ?>
   <section id="about" style="padding-top:0">
     <div class="wrap">

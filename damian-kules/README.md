@@ -90,4 +90,4 @@ location / { try_files $uri $uri/ /index.php?$query_string; }
 
 ## Licencje
 
-Czcionki Mona Sans i Instrument Serif: SIL Open Font License (`assets/fonts/LICENSE-*.txt`). Lenis (płynne przewijanie): MIT (`assets/js/vendor/LICENSE-lenis.txt`). Zdjęcia w przykładach: Unsplash.
+Czcionka Mona Sans: SIL Open Font License (`assets/fonts/LICENSE-*.txt`). Lenis (płynne przewijanie): MIT (`assets/js/vendor/LICENSE-lenis.txt`). Zdjęcia w przykładach: Unsplash.

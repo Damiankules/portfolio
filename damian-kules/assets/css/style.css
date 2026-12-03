@@ -1,4 +1,4 @@
-/* Fonts: Mona Sans and Instrument Serif (SIL Open Font License), served from this site. */
+/* Font: Mona Sans (SIL Open Font License), served from this site. */
 /* mona-sans-latin-ext-400-normal */
 @font-face {
   font-family: 'Mona Sans';
@@ -89,25 +89,6 @@
   src: url(../fonts/mona-sans-latin-800-normal.woff2) format('woff2');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
-/* instrument-serif-latin-ext-400-normal */
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(../fonts/instrument-serif-latin-ext-400-normal.woff2) format('woff2');
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-/* instrument-serif-latin-400-normal */
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(../fonts/instrument-serif-latin-400-normal.woff2) format('woff2');
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
 /* Layout: warm paper page, oversized ink type, design-tool details (selection boxes,
    live cursors). One orange accent; green and violet only on pills. */
 :root{
@@ -291,7 +272,7 @@ header.top{transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s,opa
 /* angled gallery */
 .gallery{height:420vh;padding:0;position:relative}
 .g-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1100px;display:grid;place-items:center;background:var(--paper)}
-.g-title{font-family:"Instrument Serif","Times New Roman",Georgia,serif;font-weight:400;text-transform:uppercase;font-size:clamp(3.4rem,11.5vw,10.5rem);line-height:.86;letter-spacing:-.025em;text-align:center;position:relative;z-index:3;color:#fff;mix-blend-mode:difference;pointer-events:none}
+.g-title{font-family:"Mona Sans",system-ui,sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(2.9rem,10vw,9.2rem);line-height:.86;letter-spacing:-.045em;text-align:center;position:relative;z-index:3;color:#fff;mix-blend-mode:difference;pointer-events:none}
 .g-cards{position:absolute;inset:0;transform-style:preserve-3d}
 .g-card{position:absolute;left:0;top:0;margin:0;width:clamp(170px,24vw,360px);border-radius:12px;overflow:hidden;background:#fff;visibility:hidden;will-change:transform;backface-visibility:hidden;box-shadow:0 40px 70px -30px rgba(18,18,17,.45),0 0 0 1px rgba(18,18,17,.06)}
 .g-card img{display:block;width:100%;height:auto}

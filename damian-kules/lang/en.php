@@ -95,7 +95,7 @@ return [
     'ab_h' => 'One person, from brief to launch.',
     'ab_p' => 'I\'m Damian Kules, a web designer working with businesses all over the world, from small local shops to bigger brands. I work remotely, in English, Polish or Lithuanian. I take every project from the first call to launch myself: design, code, SEO and publishing. You always talk to the person who builds your site.',
     'st1' => 'Steps in every project',
-    'st2' => 'Industries I focus on',
+    'st2' => 'Industries in the examples on this site',
     'st3' => 'Languages on this website',
     'st4' => 'Point of contact, from first call to launch',
     'ct_l' => '(04) Contact',

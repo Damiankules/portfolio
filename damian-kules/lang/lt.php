@@ -95,7 +95,7 @@ return [
     'ab_h' => 'Vienas žmogus nuo idėjos iki paleidimo.',
     'ab_p' => 'Esu Damian Kules, kuriu svetaines verslui visame pasaulyje: nuo mažų vietinių įmonių iki didesnių prekės ženklų. Dirbu nuotoliniu būdu, lietuvių, lenkų arba anglų kalba. Kiekvieną projektą vedu pats nuo pirmo pokalbio iki paleidimo: dizainas, kodas, SEO ir publikavimas. Visada kalbatės su žmogumi, kuris kuria jūsų svetainę.',
     'st1' => 'Žingsnių kiekviename projekte',
-    'st2' => 'Sritys, kurioms dirbu',
+    'st2' => 'Sričių pavyzdžiuose šioje svetainėje',
     'st3' => 'Kalbos šioje svetainėje',
     'st4' => 'Kontaktinis asmuo nuo pokalbio iki paleidimo',
     'ct_l' => '(04) Kontaktai',

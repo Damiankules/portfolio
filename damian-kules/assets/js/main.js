@@ -121,17 +121,19 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  var ui=$(".hx-ui",fr),cur=$(".hx-cur",ui),fbox=$(".hx-fbox",ui),sel=$(".hx-sel",ui),tools=$$(".hx-tools i",ui),
   fdim=$(".hx-dim",fbox),sdim=$(".hx-dim",sel),inn=$(".hx-in",fr),lg=$(".hx-logo",fr),cap=$(".hx-cap",fr),
   h1=$(".hx-h1",fr),pp=$(".hx-txt p",fr),btns=$$(".hero-cta .btn",fr),pill=$(".hx-pill",fr),bot=$(".hx-bot",fr),timers=[],dead=false,cx=0,cy=0;
- function finish(){if(dead)return;dead=true;timers.forEach(clearTimeout);
+ // the whole build takes about 5 s; once seen, later visits open on the finished page
+ var S=.55,seen=false;try{seen=localStorage.getItem("dk-intro")==="1"}catch(e){}
+ function finish(){if(dead)return;dead=true;timers.forEach(clearTimeout);try{localStorage.setItem("dk-intro","1")}catch(e){}
   $$(".hx-logo .c",fr).concat([cap,h1,pp,pill]).forEach(function(e){e.classList.add("in")});btns.forEach(function(b){b.classList.add("drawn","filled")});
   fbox.style.opacity=0;sel.style.opacity=0;fr.classList.remove("building")}
- if(reduce){finish();return}
- function at(ms,fn){timers.push(setTimeout(function(){if(!dead)fn()},ms))}
+ if(reduce||seen){finish();return}
+ function at(ms,fn){timers.push(setTimeout(function(){if(!dead)fn()},ms*S))}
  function R(el){var a=el.getBoundingClientRect(),b=fr.getBoundingClientRect();return {x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}}
  // where an element will stand once shown (its hidden state may be moved or scaled)
  function Rn(el){var t=el.style.transform,tr=el.style.transition;el.style.transition="none";el.style.transform="none";var r=R(el);el.style.transform=t;void el.offsetWidth;el.style.transition=tr;return r}
  function tool(k){tools.forEach(function(t){t.classList.toggle("on",t.dataset.t===k)})}
  function put(x,y){cx=x;cy=y;cur.style.transform="translate("+(x-3)+"px,"+(y-2)+"px)"}
- function tween(ms,fn,done){var t0=performance.now();(function f(now){if(dead)return;var q=Math.min(1,Math.max(0,(now-t0)/ms)),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;fn(e);if(q<1)requestAnimationFrame(f);else if(done)done()})(t0)}
+ function tween(ms,fn,done){var t0=performance.now();(function f(now){if(dead)return;var q=Math.min(1,Math.max(0,(now-t0)/(ms*S))),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;fn(e);if(q<1)requestAnimationFrame(f);else if(done)done()})(t0)}
  function move(x,y,ms,done){var x0=cx,y0=cy;tween(ms,function(e){put(x0+(x-x0)*e,y0+(y-y0)*e)},done)}
  function box(el,r){el.style.left=r.x+"px";el.style.top=r.y+"px";el.style.width=r.w+"px";el.style.height=r.h+"px"}
  function dim(el,w,h){el.textContent=Math.round(w)+" × "+Math.round(h)}
