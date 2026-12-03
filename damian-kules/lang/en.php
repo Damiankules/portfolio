@@ -111,7 +111,7 @@ return [
     'top' => 'Top',
     'mot_on' => 'Animations: on',
     'mot_off' => 'Animations: off',
-    'mq1' => ['Cafés', 'Restaurants', 'Barbers', 'Beauty salons'],
+    'mq1' => ['Cafés', 'Restaurants', 'Barbers', 'Beauty salons', 'Gyms', 'Dentists', 'Car services', 'Architects'],
     'mq2' => ['Technical SEO', 'Mobile first', 'Online booking', 'Google Maps', 'Fast loading'],
     'act' => [
         'nav' => 'navigation',

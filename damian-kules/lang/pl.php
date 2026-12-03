@@ -111,7 +111,7 @@ return [
     'top' => 'Do góry',
     'mot_on' => 'Animacje: wł.',
     'mot_off' => 'Animacje: wył.',
-    'mq1' => ['Kawiarnie', 'Restauracje', 'Barberzy', 'Salony beauty'],
+    'mq1' => ['Kawiarnie', 'Restauracje', 'Barberzy', 'Salony beauty', 'Siłownie', 'Stomatolodzy', 'Warsztaty', 'Architekci'],
     'mq2' => ['SEO techniczne', 'Najpierw telefon', 'Rezerwacje online', 'Mapy Google', 'Szybkie ładowanie'],
     'act' => [
         'nav' => 'nawigacja',
