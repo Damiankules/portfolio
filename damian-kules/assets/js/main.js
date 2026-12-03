@@ -166,9 +166,10 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
    the screen underneath steps back a little. Only cheap properties change per frame (phones scroll it smoothly):
    the smoke freezes as soon as the sheet comes in, and its rounded corners only flatten once it is pinned ---------- */
 (function(){var fr=$(".hx-frame"),gal=$("#gallery"),gs=gal&&$(".g-sticky",gal);if(!fr||!gs)return;
- var inn=$(".hx-in",fr),tk=false;
+ // phones and tablets freeze the smoke as soon as the sheet comes in (smooth scrolling there); computers keep it moving until covered
+ var inn=$(".hx-in",fr),tk=false,touch=matchMedia("(pointer:coarse)").matches||innerWidth<900;
  function upd(){tk=false;var t=gal.getBoundingClientRect().top,H=innerHeight,q=Math.min(1,Math.max(0,1-t/H));
-  fr.classList.toggle("off",t<H*.92);
+  fr.classList.toggle("off",touch?t<H*.92:t<=0);
   gs.classList.toggle("flat",t<=0);
   if(reduce)return;
   inn.style.transform=q>0&&q<1?"translate3d(0,"+(-70*q).toFixed(1)+"px,0)":"";
