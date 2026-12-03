@@ -163,15 +163,16 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
 })();
 
 /* ---------- leaving the first screen: it stays in place (sticky) while the light gallery page slides up over it;
-   the screen underneath steps back a little, and its smoke stops once it is covered ---------- */
+   the screen underneath steps back a little. Only cheap properties change per frame (phones scroll it smoothly):
+   the smoke freezes as soon as the sheet comes in, and its rounded corners only flatten once it is pinned ---------- */
 (function(){var fr=$(".hx-frame"),gal=$("#gallery"),gs=gal&&$(".g-sticky",gal);if(!fr||!gs)return;
  var inn=$(".hx-in",fr),tk=false;
- function upd(){tk=false;var t=gal.getBoundingClientRect().top,H=innerHeight,q=Math.min(1,Math.max(0,1-t/H)),rr=Math.round(Math.min(36,Math.max(0,t*.12)));
-  fr.classList.toggle("off",t<=0);
-  gs.style.borderRadius=rr+"px "+rr+"px 0 0";
+ function upd(){tk=false;var t=gal.getBoundingClientRect().top,H=innerHeight,q=Math.min(1,Math.max(0,1-t/H));
+  fr.classList.toggle("off",t<H*.92);
+  gs.classList.toggle("flat",t<=0);
   if(reduce)return;
-  inn.style.transform=q>0&&q<1?"translate3d(0,"+(-60*q).toFixed(1)+"px,0) scale("+(1-.07*q).toFixed(4)+")":"";
-  inn.style.opacity=q>0&&q<1?(1-.75*q).toFixed(3):""}
+  inn.style.transform=q>0&&q<1?"translate3d(0,"+(-70*q).toFixed(1)+"px,0)":"";
+  inn.style.opacity=q>0&&q<1?(1-.8*q).toFixed(3):""}
  function req(){if(!tk){tk=true;requestAnimationFrame(upd)}}
  upd();addEventListener("scroll",req,{passive:true});addEventListener("resize",req)})();
 
@@ -242,14 +243,11 @@ var G=[
  {src:IMG+"show-salon.webp",w:900,h:593,v:"v2",x:-18,d:.5,z:40},
  {src:IMG+"show-arch.webp",w:900,h:593,v:"v7",x:30,d:.58,z:-160}
 ];
-var gWrap=$("#gCards"),gallerySec=$("#gallery"),gTitle=$(".g-title",gallerySec),gp=0;
+var gWrap=$("#gCards"),gallerySec=$("#gallery"),gp=0;
 G.forEach(function(g){var f=document.createElement("figure");f.className="g-card";f.innerHTML='<img alt="" decoding="async" width="'+g.w+'" height="'+g.h+'" src="'+g.src+'"><figcaption></figcaption>';g.el=f;g.cap=f.querySelector("figcaption");gWrap.appendChild(f)});
 function galleryCaptions(l){G.forEach(function(g){g.cap.textContent=T[l].ex+" · "+T[l][g.v]})}
 function galleryFrame(){
  var r=gallerySec.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;
- // the title holds still in the middle of the screen; the edge of the sliding page reveals it
- var q=clamp(1-r.top/innerHeight,0,1);
- gTitle.style.transform=r.top>0?"translate3d(0,"+(-r.top).toFixed(1)+"px,0) scale("+(.9+.1*q).toFixed(4)+")":"";
  var p=clamp(-r.top/(r.height-innerHeight),0,1);gp+=(p-gp)*.12;if(Math.abs(p-gp)<.0004)gp=p;
  var vw=innerWidth/100,vh=innerHeight/100,narrow=innerWidth<760,cw=gWrap.clientWidth/2,ch=gWrap.clientHeight/2;
  /* the stage arrives as a clean screen with the title only; the first card enters from the bottom edge as soon as
