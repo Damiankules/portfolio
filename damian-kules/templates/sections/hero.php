@@ -1,6 +1,6 @@
 <?php
 // First screen: it opens as an empty design canvas; a cursor draws the page frame and places each
-// part (the D.K. logo, the line, the headline, the buttons), then the canvas tools leave and smoke
+// part (the big "web designer" type, the line with the small D.K. mark, the headline, the buttons), then the canvas tools leave and smoke
 // drifts up the side (drawn by the page in WebGL, no photo or video). Without JavaScript, or with
 // reduced motion, the finished screen shows straight away.
 $name = (string) config('name');
@@ -9,9 +9,18 @@ $name = (string) config('name');
     <div class="hx-frame building">
       <canvas class="hx-cv" aria-hidden="true"></canvas>
       <div class="hx-in">
-        <p class="hx-logo" aria-hidden="true"><span>D</span><i>.</i><span>K</span><i>.</i></p>
+        <p class="hx-logo" aria-hidden="true"><?php
+          // each letter in its own span, so the intro can type them one by one; the full stop is orange
+          $words = preg_split('/\s+/u', trim((string) (texts()['hx_role'] ?? '')));
+          foreach ($words as $wi => $word) {
+              echo '<span class="w">';
+              foreach (preg_split('//u', $word, -1, PREG_SPLIT_NO_EMPTY) as $ch) echo '<span class="c">' . e($ch) . '</span>';
+              if ($wi === count($words) - 1) echo '<i class="c">.</i>';
+              echo '</span>', $wi < count($words) - 1 ? ' ' : '';
+          }
+        ?></p>
         <div class="hx-cap">
-          <span><?= e($name) ?> — <span data-i="hx_role"><?= t('hx_role') ?></span></span>
+          <span><b class="hx-mk" aria-hidden="true">D<i>.</i>K<i>.</i></b><?= e($name) ?><span class="sr"> — <span data-i="hx_role"><?= t('hx_role') ?></span></span></span>
           <span data-i="hx_where"><?= t('hx_where') ?></span>
         </div>
         <div class="hx-bot">
@@ -39,6 +48,6 @@ $name = (string) config('name');
         </div>
         <div class="hx-cur"><svg viewBox="0 0 24 24"><path d="M3 2l18 8-8 2.6L10 21z" fill="#FF6B2D" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span><?= e(explode(' ', $name)[0]) ?></span></div>
       </div>
-      <noscript><style>.hx-frame.building .hx-logo>*,.hx-frame.building .hx-cap,.hx-frame.building .hx-cap>span,.hx-frame.building .hx-txt p,.hx-frame.building .hero-cta .btn,.hx-frame.building .hx-pill{visibility:visible;opacity:1;transform:none}.hx-frame.building .hx-h1{clip-path:none}.hx-frame.building .hx-cap::before{transform:none}.hx-ui{display:none}header.top{opacity:1!important}</style></noscript>
+      <noscript><style>.hx-frame.building .hx-logo .c,.hx-frame.building .hx-cap,.hx-frame.building .hx-cap>span,.hx-frame.building .hx-txt p,.hx-frame.building .hero-cta .btn,.hx-frame.building .hx-pill{visibility:visible;opacity:1;transform:none}.hx-frame.building .hx-h1{clip-path:none}.hx-frame.building .hx-cap::before{transform:none}.hx-ui{display:none}header.top{opacity:1!important}</style></noscript>
     </div>
   </section>
