@@ -223,7 +223,7 @@ function legacyCopy(v){var ta=document.createElement("textarea"),ok=false,act=do
 function copyText(v,done){if(legacyCopy(v)){done(true);return}try{navigator.clipboard.writeText(v).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}}
 function selectVal(row){try{var r=document.createRange();r.selectNodeContents($(".val",row));var sel=getSelection();sel.removeAllRanges();sel.addRange(r)}catch(e){}}
 $$(".cp").forEach(function(b){b.addEventListener("click",function(){var v=b.dataset.copy,row=b.closest(".way");
- copyText(v,function(ok){if(ok){b.textContent=T[lang].copied;setTimeout(function(){b.textContent=T[lang].copy},1600);toast(T[lang].cp_ok+v)}else{selectVal(row);toast(T[lang].cp_fail,true)}})})});
+ copyText(v,function(ok){if(ok){var tl=$(".cp-t",b)||b;tl.textContent=T[lang].copied;b.classList.add("ok");setTimeout(function(){tl.textContent=T[lang].copy;b.classList.remove("ok")},1600);toast(T[lang].cp_ok+v)}else{selectVal(row);toast(T[lang].cp_fail,true)}})})});
 $$(".go").forEach(function(a){a.addEventListener("click",function(){var row=a.closest(".way"),v=$(".cp",row).dataset.copy,mail=a.getAttribute("href").indexOf("mailto:")===0;
  track(mail?"contact_email_click":"contact_phone_click");copyText(v,function(ok){if(ok)toast(mail?T[lang].go_mail:T[lang].go_tel);else{selectVal(row);toast(T[lang].cp_fail,true)}})})});
 

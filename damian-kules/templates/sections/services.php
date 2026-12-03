@@ -14,10 +14,12 @@ $cards = [
 <?php foreach ($cards as $i => [$k, $tint, $image]): ?>
         <article class="scard" style="--i:<?= $i ?>;--tint:<?= $tint ?>">
           <div class="scard-l">
-            <div class="scard-top"><span><?= sprintf('%02d / %02d', $i + 1, count($cards)) ?></span><span data-i="<?= $k ?>k"><?= t($k . 'k') ?></span></div>
+            <span class="scard-num" aria-hidden="true"><?= sprintf('%02d', $i + 1) ?></span>
+            <div class="scard-top"><span class="scard-n"><b><?= sprintf('%02d', $i + 1) ?></b> / <?= sprintf('%02d', count($cards)) ?></span><span class="scard-bars" aria-hidden="true"><?php for ($j = 0; $j < count($cards); $j++) echo $j === $i ? '<i class="on"></i>' : '<i></i>'; ?></span><span class="scard-k"><i aria-hidden="true"></i><span data-i="<?= $k ?>k"><?= t($k . 'k') ?></span></span></div>
             <h3 data-i="<?= $k ?>t"><?= t($k . 't') ?></h3>
             <p data-i="<?= $k ?>p"><?= t($k . 'p') ?></p>
             <ul><li data-i="<?= $k ?>a"><?= t($k . 'a') ?></li><li data-i="<?= $k ?>b"><?= t($k . 'b') ?></li><li data-i="<?= $k ?>c"><?= t($k . 'c') ?></li></ul>
+            <a class="scard-cta" href="#contact"><span data-i="sv_cta"><?= t('sv_cta') ?></span><span class="ar" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5"/></svg></span></a>
           </div>
           <div class="scard-r"><picture>
             <source type="image/avif" srcset="<?= e(img($image . '-600.avif')) ?> 600w, <?= e(img($image . '.avif')) ?> 900w" sizes="(max-width: 900px) 92vw, 520px">
