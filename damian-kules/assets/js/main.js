@@ -373,7 +373,14 @@ $("#toTop").addEventListener("click",function(){if(lenis)lenis.scrollTo(0);else 
    .then(function(){btn.disabled=false;lbl.textContent=T[lang].f_send});
  });
  $$("input,textarea",form).forEach(function(f){f.addEventListener("input",function(){f.removeAttribute("aria-invalid")})});
+ form.addEventListener("reset",function(){$$(".cf-chip",form).forEach(function(c){c.setAttribute("aria-pressed","false")})});
 })();
+// topic chips: each one adds or removes its topic in "[…] " at the start of the message (works before the fetch above too)
+(function(){var form=$("#cform");if(!form)return;var ta=form.elements.message,chips=$$(".cf-chip",form);
+ chips.forEach(function(c){c.addEventListener("click",function(){
+  c.setAttribute("aria-pressed",String(c.getAttribute("aria-pressed")!=="true"));
+  var on=chips.filter(function(x){return x.getAttribute("aria-pressed")==="true"}).map(function(x){return x.textContent.trim()});
+  var rest=ta.value.replace(/^\[[^\]\n]*\]\s?/,"");ta.value=(on.length?"["+on.join(", ")+"] ":"")+rest;ta.removeAttribute("aria-invalid")})})})();
 
 setLang(lang);
 })();

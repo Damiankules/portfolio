@@ -15,21 +15,28 @@ $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
       </div>
       <div class="reach">
         <form class="cform" id="cform" action="<?= e(base_path()) ?>contact.php" method="post" novalidate>
-          <h3><?= t('f_title') ?></h3>
+          <div class="cf-bar" aria-hidden="true"><span class="cf-dots"><i></i><i></i><i></i></span><span class="cf-new" data-i="f_new"><?= t('f_new') ?></span><span class="cf-av"><i></i><span data-i="status"><?= t('status') ?></span></span></div>
+          <div class="cf-body">
+          <div class="cf-head"><h3><?= t('f_title') ?></h3><span class="cf-to" data-i="f_to"><?= t('f_to') ?></span></div>
           <input type="hidden" name="lang" value="<?= e($lang) ?>">
           <input type="hidden" name="token" value="<?= e(form_token()) ?>">
           <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <div class="f-row">
-            <label class="fld" for="f-name"><span><?= t('f_name') ?></span><input id="f-name" name="name" type="text" required maxlength="80" autocomplete="name"></label>
-            <label class="fld" for="f-biz"><span><?= t('f_biz') ?></span><input id="f-biz" name="business" type="text" maxlength="120" autocomplete="organization"></label>
+            <label class="fld" for="f-name"><span><b>01</b><?= t('f_name') ?></span><input id="f-name" name="name" type="text" required maxlength="80" autocomplete="name"></label>
+            <label class="fld" for="f-biz"><span><b>02</b><?= t('f_biz') ?></span><input id="f-biz" name="business" type="text" maxlength="120" autocomplete="organization"></label>
           </div>
-          <label class="fld" for="f-contact"><span><?= t('f_contact') ?></span><input id="f-contact" name="contact" type="text" required maxlength="120" autocomplete="email"></label>
-          <label class="fld" for="f-msg"><span><?= t('f_msg') ?></span><textarea id="f-msg" name="message" rows="5" required maxlength="3000" placeholder="<?= t('f_ph') ?>"></textarea></label>
+          <label class="fld" for="f-contact"><span><b>03</b><?= t('f_contact') ?></span><input id="f-contact" name="contact" type="text" required maxlength="120" autocomplete="email"></label>
+          <div class="cf-chips" role="group" aria-label="<?= t('f_pick') ?>">
+            <span class="cf-pick" data-i="f_pick"><?= t('f_pick') ?></span>
+            <?php foreach (['f_c1', 'f_c2', 'f_c3', 'f_c4'] as $c): ?><button type="button" class="cf-chip" aria-pressed="false" data-i="<?= $c ?>"><?= t($c) ?></button><?php endforeach; ?>
+          </div>
+          <label class="fld" for="f-msg"><span><b>04</b><?= t('f_msg') ?></span><textarea id="f-msg" name="message" rows="5" required maxlength="3000" placeholder="<?= t('f_ph') ?>"></textarea></label>
           <div class="f-foot">
             <button class="btn" type="submit"><span class="f-send"><?= t('f_send') ?></span><span class="ar" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span></button>
             <p class="f-status<?= $statusClass ?>" id="fStatus" role="status" aria-live="polite"><?= e($formMessage) ?></p>
           </div>
           <p class="f-note"><?= t('f_note') ?> <a href="<?= e(page_url('privacy', $lang)) ?>"><?= t('privacy') ?></a></p>
+          </div>
         </form>
         <div class="lens-tile" id="lensTile">
           <canvas id="lens" aria-hidden="true"></canvas>
