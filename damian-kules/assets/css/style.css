@@ -207,7 +207,7 @@ html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .burger i{back
 body:has(.hx-frame.building) header.top{opacity:0;pointer-events:none}
 header.top{transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s,opacity .8s}
 .hx-frame.building .hx-logo .c:not(.in){visibility:hidden}
-.hx-frame.building .hx-cap::before{transform:scaleX(0)}
+.hx-frame.building .hx-cap::before{transform:scaleX(var(--cl,0));transition:none}
 .hx-frame.building .hx-cap.in::before{transform:none}
 .hx-frame.building .hx-cap>span{opacity:0;transition:opacity .5s .25s}
 .hx-frame.building .hx-cap.in>span{opacity:1}

@@ -145,20 +145,22 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
   // 1. the page frame (frame tool)
   at(300,function(){move(fx,fy,600,function(){click();fbox.style.opacity=1;
    tween(900,function(e){var w=(fx2-fx)*e,h=(fy2-fy)*e;box(fbox,{x:fx,y:fy,w:w,h:h});dim(fdim,w,h);put(fx+w,fy+h)},function(){fdim.textContent=""})})});
-  // 2. the logo, letter by letter (text tool)
+  // each step starts once the one before it has ended (the typing takes longer for longer words)
+  var nL=$$(".hx-logo .c",fr).length,st=Math.min(80,880/nL),T3=1900+420+nL*st+300,T4=T3+380+1300+450,T5=T4+1300,T6=T5+1200;
   // 2. the big type, letter by letter (text tool); the selection grows around what is typed
-  at(1900,function(){tool("t");var r=R(lg),letters=$$(".hx-logo .c",fr),st=Math.min(80,880/letters.length);move(r.x+4,r.y+r.h*.2,420,function(){click();var a=R(letters[0]),mx=0,my=0;
+  at(1900,function(){tool("t");var r=R(lg),letters=$$(".hx-logo .c",fr);move(r.x+4,r.y+r.h*.2,420,function(){click();var a=R(letters[0]),mx=0,my=0;
    letters.forEach(function(l,i){at(i*st,function(){l.classList.add("in");var z=R(l);mx=Math.max(mx,z.x+z.w);my=Math.max(my,z.y+z.h);selOn({x:a.x,y:r.y,w:mx-a.x,h:my-r.y});put(z.x+z.w,z.y+z.h*.55)})})})});
-  // 3. the line under it (pen)
-  at(2950,function(){tool("p");sel.style.opacity=0;var r=R(cap);move(r.x,r.y,320,function(){click();cap.classList.add("in");move(r.x+r.w,r.y,600)})});
+  // 3. the line under it (pen): the cursor lands on its start and draws it; the tip stays on the line's end
+  at(T3,function(){tool("p");sel.style.opacity=0;var r=R(cap);move(r.x,r.y,380,function(){click();
+   tween(1300,function(e){cap.style.setProperty("--cl",e.toFixed(4));put(r.x+r.w*e,r.y)},function(){cap.classList.add("in")})})});
   // 4. the headline, then the text under it (text tool)
-  at(3950,function(){tool("t");var r=R(h1);move(r.x,r.y+6,380,function(){click();h1.classList.add("in");selOn(r);move(r.x+r.w*.9,r.y+r.h-8,850);at(550,function(){pp.classList.add("in")})})});
+  at(T4,function(){tool("t");var r=R(h1);move(r.x,r.y+6,380,function(){click();h1.classList.add("in");selOn(r);move(r.x+r.w*.9,r.y+r.h-8,850);at(550,function(){pp.classList.add("in")})})});
   // 5. the buttons and the status (rectangle tool)
-  at(5250,function(){tool("r");sel.style.opacity=0;var b0=R(btns[0]);move(b0.x,b0.y,320,function(){click();
+  at(T5,function(){tool("r");sel.style.opacity=0;var b0=R(btns[0]);move(b0.x,b0.y,320,function(){click();
    btns.forEach(function(b,i){at(i*280,function(){var z=R(b);b.classList.add("drawn");move(z.x+z.w,z.y+z.h,240);at(320,function(){b.classList.add("filled")})})});
    at(650,function(){pill.classList.add("in")})})});
   // 6. select tool, a click on the empty canvas: the tools leave, the smoke comes in
-  at(6450,function(){tool("v");move(W*.7,H*.34,420,function(){click();at(180,finish)})});
+  at(T6,function(){tool("v");move(W*.7,H*.34,420,function(){click();at(180,finish)})});
  },120);
 })();
 
