@@ -160,11 +160,37 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  },120);
 })();
 
-/* ---------- the first screen leaves like a card: it shrinks a little and its content fades as the gallery comes up ---------- */
-(function(){var fr=$(".hx-frame");if(!fr||reduce)return;var inn=$(".hx-in",fr),tk=false;
- function upd(){tk=false;var p=Math.min(1,Math.max(0,scrollY/(fr.offsetHeight||1)));
-  fr.style.transform=p?"scale("+(1-.08*p)+")":"";fr.style.borderRadius=p?Math.round(40*p)+"px "+Math.round(40*p)+"px 40px 40px":"";inn.style.opacity=p?String(Math.max(0,1-p*1.15)):""}
- addEventListener("scroll",function(){if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});upd()})();
+/* ---------- leaving the first screen: it stays in place while the page zooms into the orange dot after the K;
+   the dot grows over the whole screen and turns into the light page the gallery title rises from ---------- */
+(function(){var hero=$(".hero"),fr=$(".hx-frame");if(!fr||reduce)return;
+ hero.classList.add("zoom");
+ var inn=$(".hx-in",fr),dot=$(".hx-logo i:last-child",fr),z=$(".hx-zoom",fr),cv=$(".hx-cv",fr),parts=$$(".hx-cap,.hx-bot",fr),tk=false,cx=0,cy=0,r0=1,R=1;
+ var A=[255,107,45],P=[244,243,239];
+ function ease(q){return q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2}
+ function band(p,a,b){return Math.min(1,Math.max(0,(p-a)/(b-a)))}
+ function measure(){inn.style.transform="";var d=dot.getBoundingClientRect(),f=fr.getBoundingClientRect();
+  cx=d.left-f.left+d.width/2;cy=d.top-f.top+d.height*.62;r0=d.width*.46;
+  // where the dot is drawn: the glyph's own bounds from the font, measured off the baseline
+  try{var cs=getComputedStyle(dot),c2=document.createElement("canvas").getContext("2d");c2.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;
+   var m=c2.measureText(".");if(m.fontBoundingBoxAscent&&m.actualBoundingBoxAscent){var base=d.top-f.top+(d.height-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent;
+    cx=d.left-f.left+(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2;cy=base-(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+    r0=(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/2}}catch(e){}
+  R=Math.max(Math.hypot(cx,cy),Math.hypot(fr.clientWidth-cx,cy),Math.hypot(cx,fr.clientHeight-cy),Math.hypot(fr.clientWidth-cx,fr.clientHeight-cy))+4;
+  z.style.left=(cx-r0)+"px";z.style.top=(cy-r0)+"px";z.style.width=z.style.height=2*r0+"px";inn.style.transformOrigin=cx+"px "+cy+"px"}
+ function upd(){tk=false;
+  var run=hero.offsetHeight-fr.offsetHeight,p=run>0?Math.min(1,Math.max(0,-hero.getBoundingClientRect().top/run)):0;
+  var out=band(p,0,.3),zm=ease(band(p,.08,.82)),col=band(p,.68,.95);
+  parts.forEach(function(e){e.style.opacity=p?String(1-out):"";e.style.transform=p?"translateY("+(-40*out)+"px)":""});
+  inn.style.transform=p?"scale("+(1+2.2*zm)+")":"";
+  z.style.transform="scale("+(1+(R/r0-1)*zm)+")";z.style.opacity=p?1:0;
+  var zc="rgb("+A.map(function(v,i){return Math.round(v+(P[i]-v)*col)}).join(",")+")";z.style.backgroundColor=zc;
+  // behind the frame too, so a phone whose browser bar slides away never shows a light strip under it
+  hero.style.backgroundColor=zm>.95?zc:"";
+  fr.classList.toggle("cov",zm>.7);fr.style.background=col>=1?"var(--paper)":"";fr.style.borderRadius=col>=1?"0":"";
+  document.documentElement.classList.toggle("top-dark",fr.getBoundingClientRect().bottom>40&&zm<.7)}
+ function req(){if(!tk){tk=true;requestAnimationFrame(upd)}}
+ measure();upd();addEventListener("scroll",req,{passive:true});
+ addEventListener("resize",function(){measure();upd()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){measure();upd()})})();
 
 /* ---------- word / char splitting ---------- */
 function splitWords(el,html){el.innerHTML="";var n=0;html.split(" ").filter(Boolean).forEach(function(w,wi){if(wi)el.appendChild(document.createTextNode(" "));var o=document.createElement("span");o.className="fx-w";var i=document.createElement("span");i.textContent=w;i.style.setProperty("--i",n++);o.appendChild(i);el.appendChild(o)})}
@@ -225,11 +251,14 @@ var G=[
  {src:IMG+"mock-salon.webp",w:900,h:588,v:"v2",x:-18,d:.5,z:40},
  {src:IMG+"crop-barber.webp",w:520,h:337,v:"v1",x:30,d:.58,z:-160}
 ];
-var gWrap=$("#gCards"),gallerySec=$("#gallery"),gp=0;
+var gWrap=$("#gCards"),gallerySec=$("#gallery"),gTitle=$(".g-title",gallerySec),gp=0;
 G.forEach(function(g){var f=document.createElement("figure");f.className="g-card";f.innerHTML='<img alt="" decoding="async" width="'+g.w+'" height="'+g.h+'" src="'+g.src+'"><figcaption></figcaption>';g.el=f;g.cap=f.querySelector("figcaption");gWrap.appendChild(f)});
 function galleryCaptions(l){G.forEach(function(g){g.cap.textContent=T[l].ex+" · "+T[l][g.v]})}
 function galleryFrame(){
  var r=gallerySec.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;
+ // the title surfaces in the middle of the light screen (it holds still while its stage comes up under it)
+ var q=clamp(1-r.top/innerHeight,0,1),qe=1-Math.pow(1-clamp((q-.42)/.58,0,1),3);
+ gTitle.style.transform=q<1?"translate3d(0,"+(-r.top)+"px,0) scale("+(.86+.14*qe)+")":"";gTitle.style.opacity=q<1?String(qe):"";gTitle.style.filter=q<1&&qe<1?"blur("+((1-qe)*10).toFixed(1)+"px)":"";
  var p=clamp(-r.top/(r.height-innerHeight),0,1);gp+=(p-gp)*.12;if(Math.abs(p-gp)<.0004)gp=p;
  var vw=innerWidth/100,vh=innerHeight/100,narrow=innerWidth<760,cw=gWrap.clientWidth/2,ch=gWrap.clientHeight/2;
  /* the stage arrives as a clean screen with the title only; the first card enters from the bottom edge as soon as
@@ -247,7 +276,7 @@ if(reduce){gallerySec.style.height="auto";gallerySec.querySelector(".g-sticky").
 
 /* ---------- header: light on dark while over the black first screen ---------- */
 (function(){var hf=$(".hx-frame");if(!hf)return;
- function topDark(){document.documentElement.classList.toggle("top-dark",hf.getBoundingClientRect().bottom>40)}
+ function topDark(){document.documentElement.classList.toggle("top-dark",hf.getBoundingClientRect().bottom>40&&!hf.classList.contains("cov"))}
  topDark();addEventListener("scroll",topDark,{passive:true});addEventListener("resize",topDark)})();
 
 /* ---------- scroll loop: header, marquee, stacking cards, reveal text ---------- */
