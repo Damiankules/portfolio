@@ -25,7 +25,7 @@ $jsonLd = [
     'email' => config('email'),
     'telephone' => preg_replace('/[^\d+]/', '', (string) config('phone')),
     'address' => ['@type' => 'PostalAddress', 'addressCountry' => 'LT'],
-    'areaServed' => ['Lithuania', 'Poland', 'Latvia', 'Estonia'],
+    'areaServed' => 'Worldwide',
     'knowsLanguage' => languages(),
 ];
 $fonts = ['mona-sans-latin-800-normal.woff2', 'mona-sans-latin-400-normal.woff2'];

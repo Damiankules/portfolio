@@ -211,8 +211,7 @@ header.top{transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s,opa
 .hx-frame.building .hx-cap.in::before{transform:none}
 .hx-frame.building .hx-cap>span{opacity:0;transition:opacity .5s .25s}
 .hx-frame.building .hx-cap.in>span{opacity:1}
-.hx-frame.building .hx-h1{clip-path:inset(-12% 100% -12% 0)}
-.hx-frame.building .hx-h1.in{clip-path:inset(-12% 0 -12% 0);transition:clip-path .9s cubic-bezier(.6,0,.3,1)}
+.hx-frame.building .hx-h1{clip-path:inset(-12% calc(100% - var(--hr,0) * 100%) -12% -2%)}
 .hx-frame.building .hx-txt p{opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
 .hx-frame.building .hx-txt p.in{opacity:1;transform:none}
 .hx-frame.building .hero-cta .btn{opacity:0}

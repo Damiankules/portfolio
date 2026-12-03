@@ -127,8 +127,10 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  if(reduce){finish();return}
  function at(ms,fn){timers.push(setTimeout(function(){if(!dead)fn()},ms))}
  function R(el){var a=el.getBoundingClientRect(),b=fr.getBoundingClientRect();return {x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}}
+ // where an element will stand once shown (its hidden state may be moved or scaled)
+ function Rn(el){var t=el.style.transform,tr=el.style.transition;el.style.transition="none";el.style.transform="none";var r=R(el);el.style.transform=t;void el.offsetWidth;el.style.transition=tr;return r}
  function tool(k){tools.forEach(function(t){t.classList.toggle("on",t.dataset.t===k)})}
- function put(x,y){cx=x;cy=y;cur.style.transform="translate("+x+"px,"+y+"px)"}
+ function put(x,y){cx=x;cy=y;cur.style.transform="translate("+(x-3)+"px,"+(y-2)+"px)"}
  function tween(ms,fn,done){var t0=performance.now();(function f(now){if(dead)return;var q=Math.min(1,Math.max(0,(now-t0)/ms)),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;fn(e);if(q<1)requestAnimationFrame(f);else if(done)done()})(t0)}
  function move(x,y,ms,done){var x0=cx,y0=cy;tween(ms,function(e){put(x0+(x-x0)*e,y0+(y-y0)*e)},done)}
  function box(el,r){el.style.left=r.x+"px";el.style.top=r.y+"px";el.style.width=r.w+"px";el.style.height=r.h+"px"}
@@ -139,30 +141,37 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  addEventListener("scroll",function(){if(scrollY>40)finish()},{passive:true});
  // starts after the language and the logo size are set
  setTimeout(function(){if(dead)return;
-  var W=fr.clientWidth,H=fr.clientHeight,ps=getComputedStyle(inn),pl=parseFloat(ps.paddingLeft),ir=R(inn),rl=R(lg),rb=R(bot);
-  var fx=ir.x+pl-12,fy=rl.y-16,fx2=ir.x+ir.w-parseFloat(ps.paddingRight)+12,fy2=rb.y+rb.h+12;
+  var W=fr.clientWidth,H=fr.clientHeight;
   put(W*.55,H*.62);tool("f");cur.classList.add("on");
   // on a phone the tools sit in the empty space between the line and the headline, clear of the buttons
-  if(W<640){var tb=$(".hx-tools",ui),rc=R(cap),y=(rc.y+rc.h+rb.y)/2;tb.style.bottom="auto";tb.style.top=(y-tb.offsetHeight/2)+"px"}
+  if(W<640){var tb=$(".hx-tools",ui),rc=R(cap),y=(rc.y+rc.h+R(bot).y)/2;tb.style.bottom="auto";tb.style.top=(y-tb.offsetHeight/2)+"px"}
+  // each step starts when the one before it has ended, and measures its part at that moment (fonts may have changed sizes)
+  // rectangle tool: the cursor goes to the top left corner, clicks and drags to the bottom right while the box grows with it
+  function rect(el,done){var z=Rn(el);move(z.x,z.y,290,function(){click();
+   tween(380,function(e){selOn({x:z.x,y:z.y,w:z.w*e,h:z.h*e});put(z.x+z.w*e,z.y+z.h*e)},function(){sel.style.opacity=0;done()})})}
   // 1. the page frame (frame tool)
-  at(300,function(){move(fx,fy,600,function(){click();fbox.style.opacity=1;
-   tween(900,function(e){var w=(fx2-fx)*e,h=(fy2-fy)*e;box(fbox,{x:fx,y:fy,w:w,h:h});dim(fdim,w,h);put(fx+w,fy+h)},function(){fdim.textContent=""})})});
-  // each step starts once the one before it has ended (the typing takes longer for longer words)
-  var nL=$$(".hx-logo .c",fr).length,st=Math.min(80,880/nL),T3=1900+420+nL*st+300,T4=T3+380+1300+450,T5=T4+1300,T6=T5+1200;
+  function s1(next){var ps=getComputedStyle(inn),ir=R(inn),rl=R(lg),rb=R(bot);
+   var fx=ir.x+parseFloat(ps.paddingLeft)-12,fy=rl.y-16,fx2=ir.x+ir.w-parseFloat(ps.paddingRight)+12,fy2=rb.y+rb.h+12;
+   move(fx,fy,500,function(){click();fbox.style.opacity=1;
+    tween(800,function(e){var w=(fx2-fx)*e,h=(fy2-fy)*e;box(fbox,{x:fx,y:fy,w:w,h:h});dim(fdim,w,h);put(fx+w,fy+h)},function(){fdim.textContent="";at(150,next)})})}
   // 2. the big type, letter by letter (text tool); the selection grows around what is typed
-  at(1900,function(){tool("t");var r=R(lg),letters=$$(".hx-logo .c",fr);move(r.x+4,r.y+r.h*.2,420,function(){click();var a=R(letters[0]),mx=0,my=0;
-   letters.forEach(function(l,i){at(i*st,function(){l.classList.add("in");var z=R(l);mx=Math.max(mx,z.x+z.w);my=Math.max(my,z.y+z.h);selOn({x:a.x,y:r.y,w:mx-a.x,h:my-r.y});put(z.x+z.w,z.y+z.h*.55)})})})});
+  function s2(next){tool("t");var r=R(lg),letters=$$(".hx-logo .c",fr),st=Math.min(70,720/letters.length);move(r.x+4,r.y+r.h*.2,360,function(){click();var a=R(letters[0]),mx=0,my=0;
+   letters.forEach(function(l,i){at(i*st,function(){l.classList.add("in");var z=R(l);mx=Math.max(mx,z.x+z.w);my=Math.max(my,z.y+z.h);selOn({x:a.x,y:r.y,w:mx-a.x,h:my-r.y});put(z.x+z.w,z.y+z.h*.55)})});
+   at(letters.length*st+200,next)})}
   // 3. the line under it (pen): the cursor lands on its start and draws it; the tip stays on the line's end
-  at(T3,function(){tool("p");sel.style.opacity=0;var r=R(cap);move(r.x,r.y,380,function(){click();
-   tween(1300,function(e){cap.style.setProperty("--cl",e.toFixed(4));put(r.x+r.w*e,r.y)},function(){cap.classList.add("in")})})});
-  // 4. the headline, then the text under it (text tool)
-  at(T4,function(){tool("t");var r=R(h1);move(r.x,r.y+6,380,function(){click();h1.classList.add("in");selOn(r);move(r.x+r.w*.9,r.y+r.h-8,850);at(550,function(){pp.classList.add("in")})})});
-  // 5. the buttons and the status (rectangle tool)
-  at(T5,function(){tool("r");sel.style.opacity=0;var b0=R(btns[0]);move(b0.x,b0.y,320,function(){click();
-   btns.forEach(function(b,i){at(i*280,function(){var z=R(b);b.classList.add("drawn");move(z.x+z.w,z.y+z.h,240);at(320,function(){b.classList.add("filled")})})});
-   at(650,function(){pill.classList.add("in")})})});
+  function s3(next){tool("p");sel.style.opacity=0;var r=R(cap);move(r.x,r.y,330,function(){click();
+   tween(1100,function(e){cap.style.setProperty("--cl",e.toFixed(4));put(r.x+r.w*e,r.y)},function(){cap.classList.add("in");at(250,next)})})}
+  // 4. the headline, revealed right under the cursor, then a click on the text under it (text tool)
+  function s4(next){tool("t");var r=R(h1);move(r.x,r.y+r.h*.5,350,function(){click();h1.classList.add("in");selOn(r);
+   tween(850,function(e){h1.style.setProperty("--hr",e.toFixed(4));put(r.x+r.w*e,r.y+r.h*.5)},function(){
+    var p=Rn(pp);move(p.x,p.y+p.h*.3,320,function(){click();pp.classList.add("in");selOn(p);move(p.x+p.w*.9,p.y+p.h*.75,480,function(){at(150,next)})})})})}
+  // 5. the buttons, then the status (rectangle tool)
+  function s5(next){tool("r");sel.style.opacity=0;var i=0;
+   (function one(){if(i<btns.length){var b=btns[i++];b.classList.add("drawn");rect(b,function(){b.classList.add("filled");at(100,one)})}
+    else rect(pill,function(){pill.classList.add("in");at(300,next)})})()}
   // 6. select tool, a click on the empty canvas: the tools leave, the smoke comes in
-  at(T6,function(){tool("v");move(W*.7,H*.34,420,function(){click();at(180,finish)})});
+  function s6(){tool("v");move(W*.7,H*.34,420,function(){click();at(180,finish)})}
+  at(300,function(){s1(function(){s2(function(){s3(function(){s4(function(){s5(s6)})})})})});
  },120);
 })();
 
