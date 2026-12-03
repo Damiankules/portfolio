@@ -20,6 +20,7 @@ return [
     'hx_who' => 'kawiarni, restauracji, barberów i salonów beauty.',
     'hx_role' => 'Projektant stron',
     'hx_where' => 'Litwa · Polska · Łotwa · Estonia',
+    'hx_fr' => 'Damian Kules — Strona główna',
     'hx_p' => 'Szybkie na telefonie, widoczne w Google i gotowe na rezerwacje. Projektuję i buduję je sam, od pierwszej rozmowy do startu.',
     'hx_b2' => 'Zobacz przykłady',
     'lead' => 'Projektuję i buduję strony dla kawiarni, restauracji, barberów i salonów beauty. Szybkie na telefonie, łatwe do znalezienia w Google i gotowe na rezerwacje. Każda strona robiona na zamówienie.',

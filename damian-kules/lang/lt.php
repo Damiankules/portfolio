@@ -20,6 +20,7 @@ return [
     'hx_who' => 'kavinėms, restoranams, barberiams ir grožio salonams.',
     'hx_role' => 'Svetainių kūrėjas',
     'hx_where' => 'Lietuva · Lenkija · Latvija · Estija',
+    'hx_fr' => 'Damian Kules — Pradinis',
     'hx_p' => 'Greitos telefone, lengvai randamos „Google“ ir paruoštos registracijai. Kiekvieną kuriu pats, nuo pirmo pokalbio iki paleidimo.',
     'hx_b2' => 'Peržiūrėti pavyzdžius',
     'lead' => 'Kuriu svetaines kavinėms, restoranams, barberiams ir grožio salonams. Greitos telefone, lengvai randamos „Google“ ir paruoštos registracijai. Kiekviena svetainė kuriama pagal užsakymą.',

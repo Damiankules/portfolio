@@ -20,6 +20,7 @@ return [
     'hx_who' => 'cafés, restaurants, barbers and beauty salons.',
     'hx_role' => 'Web designer',
     'hx_where' => 'Lithuania · Poland · Latvia · Estonia',
+    'hx_fr' => 'Damian Kules — Home',
     'hx_p' => 'Fast on a phone, easy to find on Google and ready to take bookings. I design and build each one myself, from the first call to launch.',
     'hx_b2' => 'See examples',
     'lead' => 'I design and build websites for cafés, restaurants, barbers and beauty salons. Fast on a phone, easy to find on Google and ready to take bookings. Every site is made to order.',

@@ -94,7 +94,7 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  function run(dt){t+=dt;emit(dt);while(queue.length){var m=queue.shift();splat(m[0],m[1],m[2],m[3],[.08,.08,.075],.0013)}step(dt)}
 
  init();if(!ok)return;
- for(var i=0;i<240;i++)run(1/60);   // start with smoke already in the air
+ for(var i=0;i<(reduce?240:30);i++)run(1/60);   // with the intro, the smoke builds up behind it while the page is drawn
  show();fr.classList.add("gl");
  var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){init();for(var i=0;i<90;i++)run(1/60);show()},200)});
  if(reduce)return;
@@ -110,6 +110,61 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
   requestAnimationFrame(frame)}
  requestAnimationFrame(frame);
 })();
+
+/* ---------- hero intro: an empty design canvas; a cursor draws the page frame and places each part of the
+   first screen, then the canvas tools leave and the smoke comes in. Any scroll, key or tap finishes it at once. ---------- */
+(function(){
+ var fr=$(".hx-frame");if(!fr)return;
+ var ui=$(".hx-ui",fr),cur=$(".hx-cur",ui),fbox=$(".hx-fbox",ui),sel=$(".hx-sel",ui),tools=$$(".hx-tools i",ui),
+  fdim=$(".hx-dim",fbox),sdim=$(".hx-dim",sel),inn=$(".hx-in",fr),lg=$(".hx-logo",fr),letters=$$(".hx-logo>*",fr),cap=$(".hx-cap",fr),
+  h1=$(".hx-h1",fr),pp=$(".hx-txt p",fr),btns=$$(".hero-cta .btn",fr),pill=$(".hx-pill",fr),bot=$(".hx-bot",fr),timers=[],dead=false,cx=0,cy=0;
+ function finish(){if(dead)return;dead=true;timers.forEach(clearTimeout);
+  letters.concat([cap,h1,pp,pill]).forEach(function(e){e.classList.add("in")});btns.forEach(function(b){b.classList.add("drawn","filled")});
+  fbox.style.opacity=0;sel.style.opacity=0;fr.classList.remove("building")}
+ if(reduce){finish();return}
+ function at(ms,fn){timers.push(setTimeout(function(){if(!dead)fn()},ms))}
+ function R(el){var a=el.getBoundingClientRect(),b=fr.getBoundingClientRect();return {x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}}
+ function tool(k){tools.forEach(function(t){t.classList.toggle("on",t.dataset.t===k)})}
+ function put(x,y){cx=x;cy=y;cur.style.transform="translate("+x+"px,"+y+"px)"}
+ function tween(ms,fn,done){var t0=performance.now();(function f(now){if(dead)return;var q=Math.min(1,Math.max(0,(now-t0)/ms)),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;fn(e);if(q<1)requestAnimationFrame(f);else if(done)done()})(t0)}
+ function move(x,y,ms,done){var x0=cx,y0=cy;tween(ms,function(e){put(x0+(x-x0)*e,y0+(y-y0)*e)},done)}
+ function box(el,r){el.style.left=r.x+"px";el.style.top=r.y+"px";el.style.width=r.w+"px";el.style.height=r.h+"px"}
+ function dim(el,w,h){el.textContent=Math.round(w)+" × "+Math.round(h)}
+ function click(){cur.classList.add("click");at(160,function(){cur.classList.remove("click")})}
+ function selOn(r){box(sel,r);dim(sdim,r.w,r.h);sel.style.opacity=1}
+ ["wheel","touchstart","keydown","pointerdown"].forEach(function(ev){addEventListener(ev,finish,{passive:true,once:true})});
+ addEventListener("scroll",function(){if(scrollY>40)finish()},{passive:true});
+ // starts after the language and the logo size are set
+ setTimeout(function(){if(dead)return;
+  var W=fr.clientWidth,H=fr.clientHeight,ps=getComputedStyle(inn),pl=parseFloat(ps.paddingLeft),ir=R(inn),rl=R(lg),rb=R(bot);
+  var fx=ir.x+pl-12,fy=rl.y-16,fx2=ir.x+ir.w-parseFloat(ps.paddingRight)+12,fy2=rb.y+rb.h+12;
+  put(W*.55,H*.62);tool("f");cur.classList.add("on");
+  // on a phone the tools sit in the empty space between the line and the headline, clear of the buttons
+  if(W<640){var tb=$(".hx-tools",ui),rc=R(cap),y=(rc.y+rc.h+rb.y)/2;tb.style.bottom="auto";tb.style.top=(y-tb.offsetHeight/2)+"px"}
+  // 1. the page frame (frame tool)
+  at(300,function(){move(fx,fy,600,function(){click();fbox.style.opacity=1;
+   tween(900,function(e){var w=(fx2-fx)*e,h=(fy2-fy)*e;box(fbox,{x:fx,y:fy,w:w,h:h});dim(fdim,w,h);put(fx+w,fy+h)},function(){fdim.textContent=""})})});
+  // 2. the logo, letter by letter (text tool)
+  at(1900,function(){tool("t");var r=R(lg);move(r.x+4,r.y+r.h*.2,420,function(){click();var a=R(letters[0]);
+   letters.forEach(function(l,i){at(i*120,function(){l.classList.add("in");var z=R(l);selOn({x:a.x,y:r.y,w:z.x+z.w-a.x,h:r.h});put(z.x+z.w,r.y+r.h*.55)})})})});
+  // 3. the line under it (pen)
+  at(2950,function(){tool("p");sel.style.opacity=0;var r=R(cap);move(r.x,r.y,320,function(){click();cap.classList.add("in");move(r.x+r.w,r.y,600)})});
+  // 4. the headline, then the text under it (text tool)
+  at(3950,function(){tool("t");var r=R(h1);move(r.x,r.y+6,380,function(){click();h1.classList.add("in");selOn(r);move(r.x+r.w*.9,r.y+r.h-8,850);at(550,function(){pp.classList.add("in")})})});
+  // 5. the buttons and the status (rectangle tool)
+  at(5250,function(){tool("r");sel.style.opacity=0;var b0=R(btns[0]);move(b0.x,b0.y,320,function(){click();
+   btns.forEach(function(b,i){at(i*280,function(){var z=R(b);b.classList.add("drawn");move(z.x+z.w,z.y+z.h,240);at(320,function(){b.classList.add("filled")})})});
+   at(650,function(){pill.classList.add("in")})})});
+  // 6. select tool, a click on the empty canvas: the tools leave, the smoke comes in
+  at(6450,function(){tool("v");move(W*.7,H*.34,420,function(){click();at(180,finish)})});
+ },120);
+})();
+
+/* ---------- the first screen leaves like a card: it shrinks a little and its content fades as the gallery comes up ---------- */
+(function(){var fr=$(".hx-frame");if(!fr||reduce)return;var inn=$(".hx-in",fr),tk=false;
+ function upd(){tk=false;var p=Math.min(1,Math.max(0,scrollY/(fr.offsetHeight||1)));
+  fr.style.transform=p?"scale("+(1-.08*p)+")":"";fr.style.borderRadius=p?Math.round(40*p)+"px "+Math.round(40*p)+"px 40px 40px":"";inn.style.opacity=p?String(Math.max(0,1-p*1.15)):""}
+ addEventListener("scroll",function(){if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});upd()})();
 
 /* ---------- word / char splitting ---------- */
 function splitWords(el,html){el.innerHTML="";var n=0;html.split(" ").filter(Boolean).forEach(function(w,wi){if(wi)el.appendChild(document.createTextNode(" "));var o=document.createElement("span");o.className="fx-w";var i=document.createElement("span");i.textContent=w;i.style.setProperty("--i",n++);o.appendChild(i);el.appendChild(o)})}
