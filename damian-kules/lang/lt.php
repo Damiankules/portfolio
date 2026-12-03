@@ -106,7 +106,6 @@ return [
     'w_tel' => 'Skambinti',
     'copy' => 'Kopijuoti',
     'copied' => 'Nukopijuota',
-    'lens_cap' => 'Pajudinkite pelę ar pirštą per tinklelį',
     'where' => 'Lietuva',
     'top' => 'Į viršų',
     'mot_on' => 'Animacijos: įj.',

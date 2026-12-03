@@ -286,35 +286,6 @@ function loop(){
 }
 if(!reduce)requestAnimationFrame(loop);
 
-/* ---------- lens grid (ink dots on paper) ---------- */
-(function(){
- var tile=$("#lensTile"),cv=$("#lens"),ctx=cv.getContext("2d"),W=0,H=0,mode="lens",inside=false,run=true,pos={x:0,y:0},tgt={x:0,y:0};
- function size(){var dpr=Math.min(2,devicePixelRatio||1);W=tile.clientWidth;H=tile.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);if(!pos.x){pos.x=tgt.x=W*.35;pos.y=tgt.y=H*.5}draw()}
- function local(e){var r=tile.getBoundingClientRect();tgt.x=e.clientX-r.left;tgt.y=e.clientY-r.top}
- tile.addEventListener("pointermove",function(e){inside=true;local(e);if(reduce){pos.x=tgt.x;pos.y=tgt.y;draw()}});
- tile.addEventListener("pointerdown",function(e){inside=true;local(e)});
- tile.addEventListener("pointerleave",function(){inside=false});
- $$(".lens-ui button").forEach(function(b){b.addEventListener("click",function(){mode=b.dataset.m;$$(".lens-ui button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});draw()})});
- function draw(){if(!W)return;ctx.clearRect(0,0,W,H);
-  var gap=W<640?22:28,R=Math.max(110,Math.min(240,Math.min(W,H)*.42)),cols=Math.ceil(W/gap)+2,rows=Math.ceil(H/gap)+2,P=[],r,c;
-  for(r=0;r<rows;r++){P[r]=[];for(c=0;c<cols;c++){var x=(c-.5)*gap,y=(r-.5)*gap,dx=x-pos.x,dy=y-pos.y,d=Math.sqrt(dx*dx+dy*dy),f=d<R?1-(d*d)/(R*R):0,nx=x,ny=y,s=1.2;
-   if(f>0){if(mode==="lens"){var k=1+f*.6;nx=pos.x+dx*k;ny=pos.y+dy*k;s=1.2+f*f*4.2}else{var a=f*f*2.2,ca=Math.cos(a),sa=Math.sin(a);nx=pos.x+dx*ca-dy*sa;ny=pos.y+dx*sa+dy*ca;s=1.2+f*2.2}}
-   P[r][c]=[nx,ny,s,f]}}
-  ctx.strokeStyle="rgba(18,18,17,.08)";ctx.lineWidth=1;ctx.beginPath();
-  for(r=0;r<rows;r++){ctx.moveTo(P[r][0][0],P[r][0][1]);for(c=1;c<cols;c++)ctx.lineTo(P[r][c][0],P[r][c][1])}
-  for(c=0;c<cols;c++){ctx.moveTo(P[0][c][0],P[0][c][1]);for(r=1;r<rows;r++)ctx.lineTo(P[r][c][0],P[r][c][1])}
-  ctx.stroke();
-  ctx.fillStyle="rgba(18,18,17,.28)";ctx.beginPath();for(r=0;r<rows;r++)for(c=0;c<cols;c++){var p=P[r][c];if(p[3]>0)continue;ctx.moveTo(p[0]+p[2],p[1]);ctx.arc(p[0],p[1],p[2],0,6.2832)}ctx.fill();
-  ctx.fillStyle="#FF6B2D";ctx.beginPath();for(r=0;r<rows;r++)for(c=0;c<cols;c++){var q=P[r][c];if(!(q[3]>.55))continue;ctx.moveTo(q[0]+q[2],q[1]);ctx.arc(q[0],q[1],q[2],0,6.2832)}ctx.fill();
-  ctx.fillStyle="#121211";ctx.beginPath();for(r=0;r<rows;r++)for(c=0;c<cols;c++){var u=P[r][c];if(!(u[3]>0&&u[3]<=.55))continue;ctx.moveTo(u[0]+u[2],u[1]);ctx.arc(u[0],u[1],u[2],0,6.2832)}ctx.fill();
- }
- size();if(window.ResizeObserver)new ResizeObserver(size).observe(tile);
- if(reduce)return;
- function lp(t){if(!inside){tgt.x=W*(.5+.34*Math.sin(t*.00045));tgt.y=H*(.5+.25*Math.sin(t*.0007+1.3))}pos.x+=(tgt.x-pos.x)*.09;pos.y+=(tgt.y-pos.y)*.09;draw();if(run)requestAnimationFrame(lp)}
- if("IntersectionObserver" in window)new IntersectionObserver(function(es){var was=run;run=es[0].isIntersecting;if(run&&!was)requestAnimationFrame(lp)}).observe(tile);
- requestAnimationFrame(lp);
-})();
-
 /* ---------- custom cursor dot (desktop) ---------- */
 (function(){
  if(!finePointer||reduce){$("#cring").hidden=true;return}

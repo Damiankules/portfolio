@@ -106,7 +106,6 @@ return [
     'w_tel' => 'Call',
     'copy' => 'Copy',
     'copied' => 'Copied',
-    'lens_cap' => 'Move your cursor or finger over the grid',
     'where' => 'Lithuania',
     'top' => 'Top',
     'mot_on' => 'Animations: on',

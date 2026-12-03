@@ -106,7 +106,6 @@ return [
     'w_tel' => 'Zadzwoń',
     'copy' => 'Kopiuj',
     'copied' => 'Skopiowano',
-    'lens_cap' => 'Przesuń kursor albo palec po siatce',
     'where' => 'Litwa',
     'top' => 'Do góry',
     'mot_on' => 'Animacje: wł.',

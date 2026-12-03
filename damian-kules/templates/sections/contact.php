@@ -1,5 +1,5 @@
 <?php
-// (05) Contact: e-mail and phone rows, the contact form (sent to contact.php) and the grid effect.
+// (05) Contact: the e-mail and phone tiles and the contact form (sent to contact.php).
 $email = (string) config('email');
 $phone = (string) config('phone');
 $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
@@ -46,11 +46,6 @@ $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
           <p class="f-note"><?= t('f_note') ?> <a href="<?= e(page_url('privacy', $lang)) ?>"><?= t('privacy') ?></a></p>
           </div>
         </form>
-        <div class="lens-tile" id="lensTile">
-          <canvas id="lens" aria-hidden="true"></canvas>
-          <div class="lens-ui" role="group" aria-label="Lens / Twist"><button type="button" data-m="lens" aria-pressed="true">Lens</button><button type="button" data-m="twist" aria-pressed="false">Twist</button></div>
-          <span class="lens-cap" data-i="lens_cap"><?= t('lens_cap') ?></span>
-        </div>
       </div>
     </div>
   </section>
