@@ -233,14 +233,14 @@ function countUp(b){var n=+b.dataset.n,t0=performance.now();(function f(t){var p
 
 /* ---------- angled gallery ---------- */
 var G=[
- {src:IMG+"mock-cafe.webp",w:900,h:588,v:"v0",x:-30,d:0,z:-120},
- {src:IMG+"crop-restaurant.webp",w:520,h:350,v:"v3",x:27,d:.07,z:90},
- {src:IMG+"mock-barber.webp",w:900,h:588,v:"v1",x:-6,d:.16,z:-340},
- {src:IMG+"crop-salon.webp",w:520,h:337,v:"v2",x:34,d:.24,z:-40},
- {src:IMG+"mock-restaurant.webp",w:900,h:588,v:"v3",x:-35,d:.32,z:130},
- {src:IMG+"crop-cafe.webp",w:520,h:350,v:"v0",x:16,d:.41,z:-220},
- {src:IMG+"mock-salon.webp",w:900,h:588,v:"v2",x:-18,d:.5,z:40},
- {src:IMG+"crop-barber.webp",w:520,h:337,v:"v1",x:30,d:.58,z:-160}
+ {src:IMG+"show-cafe.webp",w:900,h:593,v:"v0",x:-30,d:0,z:-120},
+ {src:IMG+"show-gym.webp",w:900,h:593,v:"v4",x:27,d:.07,z:90},
+ {src:IMG+"show-barber.webp",w:900,h:593,v:"v1",x:-6,d:.16,z:-340},
+ {src:IMG+"show-dental.webp",w:900,h:593,v:"v5",x:34,d:.24,z:-40},
+ {src:IMG+"show-restaurant.webp",w:900,h:593,v:"v3",x:-35,d:.32,z:130},
+ {src:IMG+"show-auto.webp",w:900,h:593,v:"v6",x:16,d:.41,z:-220},
+ {src:IMG+"show-salon.webp",w:900,h:593,v:"v2",x:-18,d:.5,z:40},
+ {src:IMG+"show-arch.webp",w:900,h:593,v:"v7",x:30,d:.58,z:-160}
 ];
 var gWrap=$("#gCards"),gallerySec=$("#gallery"),gTitle=$(".g-title",gallerySec),gp=0;
 G.forEach(function(g){var f=document.createElement("figure");f.className="g-card";f.innerHTML='<img alt="" decoding="async" width="'+g.w+'" height="'+g.h+'" src="'+g.src+'"><figcaption></figcaption>';g.el=f;g.cap=f.querySelector("figcaption");gWrap.appendChild(f)});
