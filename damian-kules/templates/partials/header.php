@@ -14,7 +14,7 @@ $home = $page === 'home' ? '' : lang_url($lang);
     </nav>
 <?php endif; ?>
     <?php require APP_DIR . '/templates/partials/lang-switch.php'; ?>
-    <a class="btn" href="<?= e($home) ?>#contact"><span data-i="cta"><?= t('cta') ?></span><span class="ar" aria-hidden="true">↗</span></a>
+    <a class="btn" href="<?= e($home) ?>#contact"><span data-i="cta"><?= t('cta') ?></span><span class="ar" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span></a>
 <?php if ($page === 'home'): ?>
     <button class="burger" type="button" id="burger" aria-expanded="false" aria-controls="menu" aria-label="<?= t('menu') ?>"><i></i><i></i><i></i></button>
 <?php endif; ?>

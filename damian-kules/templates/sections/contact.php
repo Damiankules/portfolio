@@ -26,7 +26,7 @@ $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
           <label class="fld" for="f-contact"><span><?= t('f_contact') ?></span><input id="f-contact" name="contact" type="text" required maxlength="120" autocomplete="email"></label>
           <label class="fld" for="f-msg"><span><?= t('f_msg') ?></span><textarea id="f-msg" name="message" rows="5" required maxlength="3000" placeholder="<?= t('f_ph') ?>"></textarea></label>
           <div class="f-foot">
-            <button class="btn" type="submit"><span class="f-send"><?= t('f_send') ?></span><span class="ar" aria-hidden="true">↗</span></button>
+            <button class="btn" type="submit"><span class="f-send"><?= t('f_send') ?></span><span class="ar" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span></button>
             <p class="f-status<?= $statusClass ?>" id="fStatus" role="status" aria-live="polite"><?= e($formMessage) ?></p>
           </div>
           <p class="f-note"><?= t('f_note') ?> <a href="<?= e(page_url('privacy', $lang)) ?>"><?= t('privacy') ?></a></p>

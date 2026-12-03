@@ -80,7 +80,7 @@ $fonts = ['mona-sans-latin-800-normal.woff2', 'mona-sans-latin-400-normal.woff2'
       <span class="lbl">404</span>
       <h1><?= t('nf_t') ?></h1>
       <p><?= t('nf_p') ?></p>
-      <p style="margin-top:20px"><a class="btn" href="<?= e(lang_url($lang)) ?>"><span><?= t('nf_b') ?></span><span class="ar" aria-hidden="true">↗</span></a></p>
+      <p style="margin-top:20px"><a class="btn" href="<?= e(lang_url($lang)) ?>"><span><?= t('nf_b') ?></span><span class="ar" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span></a></p>
     </div>
   </section>
 </main>

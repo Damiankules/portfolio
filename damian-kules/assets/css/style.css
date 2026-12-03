@@ -154,6 +154,9 @@ nav.links a:hover{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:.93rem;border-radius:999px;padding:11px 18px;background:var(--ink);color:var(--paper);transition:transform .2s,background .2s}
 .btn:hover{background:#2A2A28}
 .btn .ar{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px}
+.ar svg{display:block;width:12px;height:12px}
+.m-list .ar svg{width:20px;height:20px}
+@media (max-width:520px){.m-list .ar svg{width:17px;height:17px}}
 @media (max-width:900px){nav.links{display:none}.lang{margin-left:auto}}
 .btn{white-space:nowrap}
 @media (max-width:520px){header.top .wrap{gap:10px}.logo{font-size:.9rem}header.top .lang{display:none}header.top .btn{margin-left:auto;padding:8px 12px;font-size:.8rem}header.top .btn .ar{display:none}}

@@ -20,7 +20,7 @@ $name = (string) config('name');
             <h1 class="hx-h1" id="heroH1"><span data-i="hx"><?= t('hx') ?></span> <strong data-i="hx_who"><?= t('hx_who') ?></strong></h1>
             <p data-i="hx_p"><?= t('hx_p') ?></p>
             <div class="hero-cta">
-              <a class="btn" href="#contact"><span data-i="cta"><?= t('cta') ?></span><span class="ar" aria-hidden="true">↗</span></a>
+              <a class="btn" href="#contact"><span data-i="cta"><?= t('cta') ?></span><span class="ar" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span></a>
               <a class="btn ghost" href="#gallery" data-i="hx_b2"><?= t('hx_b2') ?></a>
             </div>
           </div>
