@@ -299,17 +299,6 @@ header.top{transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s,opa
 .g-card figcaption{position:absolute;left:10px;bottom:9px;font-size:10px;font-weight:600;color:#fff;background:rgba(18,18,17,.72);padding:2px 8px;border-radius:999px}
 @media (max-width:759px){.gallery{height:340vh}.g-card{box-shadow:0 18px 36px -18px rgba(18,18,17,.4)}}
 
-/* marquee: two rows of chips moving in opposite directions (speed follows the scroll, see main.js), fading at the edges */
-.marquee{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(10px,1.2vw,14px);padding-block:clamp(44px,6vw,84px);overflow:hidden;
- -webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.mq-row{white-space:nowrap;overflow:hidden;padding-block:4px}
-.mq-in{display:inline-flex;align-items:center;will-change:transform}
-.mq-c{display:inline-flex;align-items:center;gap:clamp(10px,1vw,14px);margin-right:clamp(10px,1.2vw,14px);padding:clamp(7px,.7vw,10px) clamp(18px,1.8vw,26px) clamp(7px,.7vw,10px) clamp(7px,.7vw,10px);border-radius:999px;
- background:var(--card);border:1px solid var(--line);font-weight:700;font-size:clamp(1rem,1.7vw,1.45rem);letter-spacing:-.025em;line-height:1;box-shadow:0 10px 24px -18px rgba(18,18,17,.35)}
-.mq-c b{display:grid;place-items:center;flex:none;width:clamp(36px,3.4vw,50px);height:clamp(36px,3.4vw,50px);border-radius:50%;background:rgba(var(--t,255,107,45),.13);color:rgb(var(--t,255,107,45))}
-.mq-c svg{width:46%;height:46%}
-.mq-mq2 .mq-c{background:#121211;border-color:#121211;color:#F4F3EF;box-shadow:0 14px 28px -18px rgba(18,18,17,.6)}
-.mq-mq2 .mq-c b{background:var(--accent);color:#121211}
 
 /* services */
 .stack{display:grid}

@@ -111,8 +111,6 @@ return [
     'top' => 'Į viršų',
     'mot_on' => 'Animacijos: įj.',
     'mot_off' => 'Animacijos: išj.',
-    'mq1' => ['Kavinės', 'Restoranai', 'Barberiai', 'Grožio salonai', 'Sporto klubai', 'Odontologai', 'Autoservisai', 'Architektai'],
-    'mq2' => ['Techninis SEO', 'Pirmiausia telefonas', 'Registracija internetu', 'Google Maps', 'Greitas įkėlimas'],
     'act' => [
         'nav' => 'navigacija',
         'h1' => 'rašo antraštę',
