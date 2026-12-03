@@ -97,7 +97,13 @@ $fonts = ['mona-sans-latin-800-normal.woff2', 'mona-sans-latin-400-normal.woff2'
 
 <main id="top">
 <?php
-foreach (['hero', 'gallery', 'marquee', 'services', 'process', 'statement', 'about', 'contact'] as $section) {
+// the first screen stays in place while the gallery slides up over it, so the two share one wrapper
+echo '<div class="hg">';
+foreach (['hero', 'gallery'] as $section) {
+    require APP_DIR . '/templates/sections/' . $section . '.php';
+}
+echo "</div>\n";
+foreach (['marquee', 'services', 'process', 'statement', 'about', 'contact'] as $section) {
     require APP_DIR . '/templates/sections/' . $section . '.php';
 }
 ?>

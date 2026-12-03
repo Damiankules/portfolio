@@ -8,7 +8,6 @@ $name = (string) config('name');
   <section class="hero">
     <div class="hx-frame building">
       <canvas class="hx-cv" aria-hidden="true"></canvas>
-      <i class="hx-zoom" aria-hidden="true"></i>
       <div class="hx-in">
         <p class="hx-logo" aria-hidden="true"><span>D</span><i>.</i><span>K</span><i>.</i></p>
         <div class="hx-cap">
