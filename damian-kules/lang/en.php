@@ -16,8 +16,8 @@ return [
     'close' => 'Close menu',
     'who' => 'Client',
     'cta' => 'Start a project',
-    'hx' => 'Websites',
-    'hx_who' => 'that work *for your business.*',
+    // " / " ends a line on wide screens, [1] and [2] are the two windows with example sites, ~words~ are grey
+    'hx_h' => 'Websites [1] ~that~ / ~work for~ [2] / your business.',
     'hx_role' => 'Web designer',
     'hx_where' => 'Remote · clients worldwide',
     'hx_fr' => 'Damian Kules — Home',

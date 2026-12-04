@@ -16,8 +16,8 @@ return [
     'close' => 'Uždaryti meniu',
     'who' => 'Klientas',
     'cta' => 'Pradėti projektą',
-    'hx' => 'Svetainės,',
-    'hx_who' => 'kurios dirba *jūsų verslui.*',
+    // " / " ends a line on wide screens, [1] and [2] are the two windows with example sites, ~words~ are grey
+    'hx_h' => 'Svetainės, [1] / ~kurios dirba~ [2] / jūsų verslui.',
     'hx_role' => 'Svetainių kūrėjas',
     'hx_where' => 'Nuotoliniu būdu · klientams visame pasaulyje',
     'hx_fr' => 'Damian Kules — Pradinis',

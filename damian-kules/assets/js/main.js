@@ -13,46 +13,64 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 var CFG={};try{CFG=JSON.parse($("#dk-data").textContent)}catch(e){}
 var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
 
-/* ---------- first screen: on the first visit my orange cursor selects the headline, underlines who the sites
-   are for and goes to "Start a project", presses it and stays there. About 4 s; later visits, reduced motion, and
-   any scroll, key or tap go straight to the finished screen. ---------- */
+/* ---------- first screen: on the first visit my orange cursor takes two example sites from the stack beside
+   "Start a project", drops them into the empty places in the headline, then presses the button and stays beside it
+   (about 4 s). Later visits, reduced motion and any scroll, key or tap go straight to the finished screen. After that
+   the two windows in the headline show my example sites one after another. ---------- */
 (function(){
  var fr=$(".hx-frame");if(!fr)return;
- var cur=$(".hx-cur",fr),sel=$(".hx-sel",fr),sdim=sel&&$(".hx-dim",sel),h1=$(".hx-h1",fr),mk=$(".hx-mk",fr),b1=$(".hx-c1 .btn",fr),
-  timers=[],dead=false,cx=0,cy=0,tx=0,ty=0;
+ var box=$(".hx-in",fr),cur=$(".hx-cur",fr),drag=$(".hx-drag",fr),b1=$(".hx-c1 .btn",fr),stack=$(".hx-stack",fr),
+  timers=[],dead=false,rolling=false,cx=0,cy=0,tx=0,ty=0;
  var S=.9,seen=false;try{seen=localStorage.getItem("dk-intro")==="1"}catch(e){}
+ var still=reduce||matchMedia("(prefers-reduced-motion: reduce)").matches;
+ // looked up each time: the single-file preview rebuilds the headline when the language changes
+ function tiles(){return $$(".hx-tile",fr)}
+ // the windows show the next example site, first one window, then the other
+ function roll(){if(rolling||still)return;rolling=true;var k=0;
+  setInterval(function(){if(document.hidden||scrollY>innerHeight)return;
+   var t=tiles()[k++%2];if(!t)return;var im=$$(".hx-img",t),i=-1;
+   im.forEach(function(x,j){if(x.classList.contains("on"))i=j});
+   if(i>=0){var o=im[i];o.classList.remove("on");o.classList.add("out");
+    // back below, without being seen, ready for its next turn
+    setTimeout(function(){o.style.transition="none";o.classList.remove("out");void o.offsetWidth;o.style.transition=""},900)}
+   im[(i+1)%im.length].classList.add("on")},1800)}
  function finish(){if(dead)return;dead=true;timers.forEach(clearTimeout);try{localStorage.setItem("dk-intro","1")}catch(e){}
-  if(sel)sel.style.opacity=0;if(cur)cur.style.transform="";if(mk)mk.style.removeProperty("--ul");if(b1)b1.classList.remove("press");fr.classList.remove("building")}
- if(!cur||!sel||!mk||!b1||reduce||seen||matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return}
+  tiles().forEach(function(t){t.classList.add("in")});$$(".hx-th",fr).forEach(function(x){x.style.opacity=""});
+  if(drag)drag.classList.remove("on");if(cur){cur.style.transform="";cur.classList.remove("flip")}if(b1)b1.classList.remove("press");fr.classList.remove("building");roll()}
+ if(!box||!cur||!drag||!b1||!stack||seen||still){finish();return}
  function at(ms,fn){timers.push(setTimeout(function(){if(!dead)fn()},ms*S))}
- // places are measured from the first screen's top left corner
- function R(el){var a=el.getBoundingClientRect(),f=fr.getBoundingClientRect();return {x:a.left-f.left,y:a.top-f.top,w:a.width,h:a.height}}
- function textBox(el){var r=document.createRange();r.selectNodeContents(el);var a=r.getBoundingClientRect(),f=fr.getBoundingClientRect();return {x:a.left-f.left,y:a.top-f.top,w:a.width,h:a.height}}
+ // places are measured from the top left corner of the first screen's content
+ function R(el){var a=el.getBoundingClientRect(),f=box.getBoundingClientRect();return {x:a.left-f.left,y:a.top-f.top,w:a.width,h:a.height}}
  // the arrow rests beside the button (stylesheet); its tip is (tx, ty) there, and it is moved by the difference
- function put(x,y){cx=x;cy=y;cur.style.transform="translate("+(x-tx).toFixed(1)+"px,"+(y-ty).toFixed(1)+"px)"}
+ function put(x,y){cx=x;cy=y;cur.style.transform="translate("+(x-tx).toFixed(1)+"px,"+(y-ty).toFixed(1)+"px)";cur.classList.toggle("flip",x>box.clientWidth-96)}
  function tween(ms,fn,done){var t0=performance.now();(function f(now){if(dead)return;var q=Math.min(1,Math.max(0,(now-t0)/(ms*S))),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;fn(e);if(q<1)requestAnimationFrame(f);else if(done)done()})(t0)}
  function move(x,y,ms,done){var x0=cx,y0=cy;tween(ms,function(e){put(x0+(x-x0)*e,y0+(y-y0)*e)},done)}
  function click(){cur.classList.add("click");setTimeout(function(){cur.classList.remove("click")},160)}
- function selOn(r){sel.style.left=r.x+"px";sel.style.top=r.y+"px";sel.style.width=r.w+"px";sel.style.height=r.h+"px";sdim.textContent=Math.round(r.w)+" × "+Math.round(r.h);sel.style.opacity=1}
+ function card(x,y,w,h,r,b){var s=drag.style;s.width=w.toFixed(1)+"px";s.height=h.toFixed(1)+"px";s.borderRadius=r.toFixed(1)+"px";s.borderWidth=b.toFixed(1)+"px";
+  s.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px)"}
  ["wheel","touchstart","keydown","pointerdown"].forEach(function(ev){addEventListener(ev,finish,{passive:true,once:true})});
  addEventListener("scroll",function(){if(scrollY>40)finish()},{passive:true});
  var w0=innerWidth;addEventListener("resize",function(){if(innerWidth!==w0)finish()});
  function start(){if(dead)return;
   var c=R(cur);tx=c.x+3;ty=c.y+2;
-  var W=fr.clientWidth,h=textBox(h1);
-  put(Math.min(W*.86,W-70),h.y+h.h*.55);cur.classList.add("on");
-  // 1. selects the headline: a click at its top left corner, then a drag to the bottom right, the box grows with it
-  function s1(next){var x=h.x-8,y=h.y-6,w=h.w+16,hh=h.h+12;move(x,y,560,function(){click();
-   tween(640,function(e){selOn({x:x,y:y,w:w*e,h:hh*e});put(x+w*e,y+hh*e)},function(){at(280,next)})})}
-  // 2. underlines who the sites are for: the line follows the cursor
-  function s2(next){var m=R(mk),y=m.y+m.h*1.02;move(m.x,y,480,function(){click();
-   tween(760,function(e){mk.style.setProperty("--ul",e.toFixed(4));put(m.x+m.w*e,y)},function(){sel.style.opacity=0;at(220,next)})})}
-  // 3. goes to "Start a project", presses it and stays beside it
-  function s3(){move(tx,ty,720,function(){b1.classList.add("press");at(180,function(){b1.classList.remove("press");at(320,finish)})})}
-  s1(function(){s2(s3)});
+  var th=$$(".hx-th",stack),T=tiles(),st=R(stack);if(th.length<2||T.length<2){finish();return}
+  put(st.x+st.w+34,st.y+st.h+40);cur.classList.add("on");
+  // takes site k from the stack and drops it into window k: the site hangs under the arrow on the way
+  // and grows into the exact place
+  function carry(k,next){var from=th[k],t=T[k],a=R(from),gx=a.x+a.w*.55,gy=a.y+a.h*.6;
+   move(gx,gy,k?620:460,function(){click();
+    $("img",drag).src=from.currentSrc||from.src;drag.style.borderColor=k?"#1B1B19":"#fff";
+    from.style.opacity="0";card(a.x,a.y,a.w,a.h,7,2);drag.classList.add("on");
+    var b=R(t),fs=parseFloat(getComputedStyle(t).fontSize),ex=b.x+b.w*.55,ey=b.y+b.h*.6,x0=cx,y0=cy;
+    tween(780,function(e){put(x0+(ex-x0)*e,y0+(ey-y0)*e);var w=a.w+(b.w-a.w)*e,h=a.h+(b.h-a.h)*e;
+     card(cx-w*.55,cy-h*.6,w,h,7+(fs*.2-7)*e,2+(fs*.045-2)*e)},
+     function(){click();drag.classList.remove("on");t.classList.add("in","drop");from.style.opacity="";at(260,next)})})}
+  // then goes to "Start a project", presses it and stays beside it
+  function last(){move(tx,ty,700,function(){b1.classList.add("press");at(180,function(){b1.classList.remove("press");at(320,finish)})})}
+  carry(0,function(){carry(1,last)});
  }
- // after the text has come up
- setTimeout(start,1000);
+ // after the headline has come up
+ setTimeout(start,1300);
 })();
 
 /* ---------- leaving the first screen: it stays in place (sticky) while the gallery page slides up over it like a
@@ -155,6 +173,7 @@ var revealSec=$(".statement");
 function loop(){
  var y=scrollY;
  if(y>lastY+3&&y>240)header.classList.add("hide");else if(y<lastY-3)header.classList.remove("hide");
+ header.classList.toggle("clear",y<12);
  lastY=y;
  for(var i=0;i<scards.length;i++){var c=scards[i],r=c.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)continue;
   if(i<scards.length-1){var nr=scards[i+1].getBoundingClientRect(),tt=clamp(1-(nr.top-sTops[i+1])/c.offsetHeight,0,1);c.style.transform="scale("+(1-.06*tt)+")";c.style.filter="brightness("+(1-.12*tt)+")"}

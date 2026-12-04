@@ -16,8 +16,8 @@ return [
     'close' => 'Zamknij menu',
     'who' => 'Klient',
     'cta' => 'Zacznij projekt',
-    'hx' => 'Strony internetowe,',
-    'hx_who' => 'które pracują *na Twoją firmę.*',
+    // " / " ends a line on wide screens, [1] and [2] are the two windows with example sites, ~words~ are grey
+    'hx_h' => 'Strony [1] internetowe, / ~które pracują~ [2] / na Twoją firmę.',
     'hx_role' => 'Projektant stron',
     'hx_where' => 'Zdalnie · dla klientów z całego świata',
     'hx_fr' => 'Damian Kules — Strona główna',
