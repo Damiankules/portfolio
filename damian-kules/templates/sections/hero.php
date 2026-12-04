@@ -10,7 +10,7 @@ $name = (string) config('name');
       <canvas class="hx-cv" aria-hidden="true"></canvas>
       <div class="hx-in">
         <p class="hx-logo" aria-hidden="true"><?php
-          // each letter in its own span, so the intro can type them one by one; the full stop is orange
+          // each letter in its own span, so the intro can type them one by one; the full stop is in the accent colour
           $words = preg_split('/\s+/u', trim((string) (texts()['hx_role'] ?? '')));
           foreach ($words as $wi => $word) {
               echo '<span class="w">';

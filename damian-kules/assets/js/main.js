@@ -25,7 +25,9 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
 
  var cv=$(".hx-cv",fr),gl=null;
  try{gl=cv.getContext("webgl2",{alpha:false,depth:false,stencil:false,antialias:false})}catch(e){}
- if(!gl||!gl.getExtension("EXT_color_buffer_float"))return;   // no smoke: the frame stays plain black
+ if(!gl||!gl.getExtension("EXT_color_buffer_float"))return;   // no smoke: the frame stays plain (its background colour)
+ // the smoke's colour comes from the stylesheet (--hx-smoke: r g b)
+ var TINT=(getComputedStyle(fr).getPropertyValue("--hx-smoke").trim()||"1 1 1").split(/[\s,]+/).map(Number);if(TINT.length!==3||TINT.some(isNaN))TINT=[1,1,1];
  var CURL=30,UP=260,WIND=30,VDIS=.25,ITER=20,phone=innerWidth<640;
  // computers get about half the smoke of phones: the sources puff weaker and the smoke fades a little faster
  var DDIS=phone?.62:.78,AMT=phone?1:.55;
@@ -41,7 +43,7 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
   pres:"uniform sampler2D P,Dv;void main(){o=vec4((texture(P,uL).x+texture(P,uR).x+texture(P,uB).x+texture(P,uT).x-texture(Dv,u).x)*.25,0.,0.,1.);}",
   grad:"uniform sampler2D P,V;void main(){o=vec4(texture(V,u).xy-vec2(texture(P,uR).x-texture(P,uL).x,texture(P,uT).x-texture(P,uB).x),0.,1.);}",
   clr:"uniform sampler2D T;uniform float k;void main(){o=k*texture(T,u);}",
-  show:"uniform sampler2D D;void main(){vec3 c=texture(D,u).rgb;c=c/(1.+c*.5);o=vec4(c*1.5,1.);}"   // soft roll-off so thick smoke never turns flat white
+  show:"uniform sampler2D D;uniform vec3 tint;void main(){vec3 c=texture(D,u).rgb;c=c/(1.+c*.5);o=vec4(c*1.5*tint,1.);}"   // soft roll-off so thick smoke never turns flat white
  };
  function sh(k,src){var o=gl.createShader(k);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
  var P={};
@@ -87,7 +89,7 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
   u=use("adv");gl.uniform2fv(u.tx,tx);gl.uniform1f(u.dt,dt);
   tex(u.V,0,vel.r);tex(u.S,1,vel.r);gl.uniform1f(u.dis,VDIS);blit(vel.w);vel.swap();
   tex(u.V,0,vel.r);tex(u.S,1,dye.r);gl.uniform1f(u.dis,DDIS);blit(dye.w);dye.swap()}
- function show(){var u=use("show");tex(u.D,0,dye.r);blit(null)}
+ function show(){var u=use("show");tex(u.D,0,dye.r);gl.uniform3f(u.tint,TINT[0],TINT[1],TINT[2]);blit(null)}
  // three sources, each puffing on its own rhythm: below the lower right corner, the right edge, and a weaker one lower left
  // (x, y, push x, push y, strength, phase); x and y are shares of the frame from its lower left corner
  var t=0,SRC=[[phone?.8:.84,-.01,-20,420,1,0],[1.01,phone?.42:.5,-380,90,.75,2.1],[phone?.1:.06,-.01,40,380,.55,4.2]];
