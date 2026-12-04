@@ -46,7 +46,7 @@ $name = (string) config('name');
           <i data-t="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5h14M12 5v14"/></svg></i>
           <i data-t="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8z"/></svg></i>
         </div>
-        <div class="hx-cur"><svg viewBox="0 0 24 24"><path d="M3 2l18 8-8 2.6L10 21z" fill="#FF6B2D" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span><?= e(explode(' ', $name)[0]) ?></span></div>
+        <div class="hx-cur"><svg viewBox="0 0 24 24"><path d="M3 2l18 8-8 2.6L10 21z" fill="#E8B64C" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span><?= e(explode(' ', $name)[0]) ?></span></div>
       </div>
       <noscript><style>.hx-frame.building .hx-logo .c,.hx-frame.building .hx-cap,.hx-frame.building .hx-cap>span,.hx-frame.building .hx-txt p,.hx-frame.building .hero-cta .btn,.hx-frame.building .hx-pill{visibility:visible;opacity:1;transform:none}.hx-frame.building .hx-h1{clip-path:none}.hx-frame.building .hx-cap::before{transform:none}.hx-ui{display:none}header.top{opacity:1!important}</style></noscript>
     </div>
