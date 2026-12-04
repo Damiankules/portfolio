@@ -1,5 +1,5 @@
 <?php
-// (01) Live examples: the eight concept demo sites in demo/ (built by tools/build_demos.py in the repository).
+// (02) Live examples: the eight concept demo sites in demo/ (built by tools/build_demos.py in the repository).
 // Each pair is [file in demo/, number of the industry name v0…v7 and of its feature line wk_f0…wk_f7].
 $demos = [['cafe', 0], ['barber', 1], ['restaurant', 3], ['salon', 2], ['gym', 4], ['dental', 5], ['auto', 6], ['arch', 7]];
 $arrow = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5"/></svg>';

@@ -103,7 +103,7 @@ foreach (['hero', 'gallery'] as $section) {
     require APP_DIR . '/templates/sections/' . $section . '.php';
 }
 echo "</div>\n";
-foreach (['work', 'services', 'process', 'statement', 'about', 'contact'] as $section) {
+foreach (['real', 'work', 'services', 'process', 'statement', 'about', 'contact'] as $section) {
     require APP_DIR . '/templates/sections/' . $section . '.php';
 }
 ?>

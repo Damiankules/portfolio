@@ -1,5 +1,5 @@
 <?php
-// (05) Contact: the e-mail and phone tiles and the contact form (sent to contact.php).
+// (06) Contact: the two starting prices, the e-mail and phone tiles and the contact form (sent to contact.php).
 $email = (string) config('email');
 $phone = (string) config('phone');
 $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
@@ -9,6 +9,11 @@ $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
       <div class="sec-top" style="margin-bottom:24px"><span class="lbl" data-i="ct_l"><?= t('ct_l') ?></span><span></span></div>
       <h2 data-fx="words" data-i="ct_h"><?= t('ct_h') ?></h2>
       <p class="intro" data-i="ct_p"><?= t('ct_p') ?></p>
+      <div class="pz-list" role="group" aria-labelledby="pzL"><span class="lbl" id="pzL" data-i="pc_l"><?= t('pc_l') ?></span>
+<?php foreach ([1, 2] as $n): ?>
+        <div class="pz rv"><span class="pz-l" data-i="pc<?= $n ?>_l"><?= t('pc' . $n . '_l') ?></span><b data-i="pc<?= $n ?>_v"><?= t('pc' . $n . '_v') ?></b><p data-i="pc<?= $n ?>_p"><?= t('pc' . $n . '_p') ?></p></div>
+<?php endforeach; ?>
+      </div>
       <div class="ways">
         <div class="way way-mail rv">
           <span class="way-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg></span><span class="way-bg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg></span>

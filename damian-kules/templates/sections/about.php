@@ -1,6 +1,7 @@
 <?php
-// (04) About. The third number is the count of languages in config.php.
-$stats = [['st1', 13], ['st2', 8], ['st3', count(languages())], ['st4', 1]];
+// (05) About. The numbers: live client sites (templates/sections/real.php), the SEO score of uolos.lt in Google
+// Lighthouse (recorded in that project's CLAUDE.md), the count of languages in config.php, one point of contact.
+$stats = [['st1', 2], ['st2', 100], ['st3', count(languages())], ['st4', 1]];
 ?>
   <section id="about" style="padding-top:0">
     <div class="wrap">

@@ -523,6 +523,42 @@ html.lenis,html.lenis body{height:auto}
 .foot-legal a{color:inherit;text-underline-offset:3px}
 .foot-legal a:hover{color:var(--ink)}
 .foot-legal button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* (01) real work: one card per live client site; the desktop screenshot with the phone one over its corner, then the text */
+.rl-list{display:grid;gap:clamp(16px,2vw,24px)}
+.rl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(14px,2vw,22px);border-radius:28px;background:var(--card);border:1px solid var(--line)}
+.rl:nth-child(even) .rl-shots{order:2}
+.rl-shots{position:relative;display:block;padding:0 clamp(30px,5vw,64px) clamp(26px,3.4vw,44px) 0;text-decoration:none}
+.rl-desk{display:block;border-radius:16px;overflow:hidden;background:var(--paper-2);box-shadow:0 0 0 1px var(--line),0 30px 50px -30px rgba(11,26,48,.45)}
+.rl-desk .wk-bar{align-items:center}
+.rl-desk .wk-bar b{margin-left:8px;font-size:11px;font-weight:600;color:var(--muted)}
+.rl-desk img{display:block;width:100%;height:auto;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.rl:hover .rl-desk img{transform:scale(1.025)}
+.rl-phone{position:absolute;right:0;bottom:0;width:clamp(92px,23%,150px);border-radius:20px;overflow:hidden;border:5px solid var(--navy);background:var(--navy);box-shadow:0 24px 40px -18px rgba(11,26,48,.65);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.rl:hover .rl-phone{transform:translateY(-6px)}
+.rl-phone img{display:block;width:100%;height:auto}
+.rl-txt{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:clamp(2px,1vw,12px)}
+.rl-tag{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(232,182,76,.18);color:var(--gold-ink);font-size:12.5px;font-weight:700}
+.rl-tag i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:ping 2s infinite}
+.rl-txt h3{font-size:clamp(2rem,3.6vw,3.2rem);letter-spacing:-.05em;line-height:1}
+.rl-txt p{color:var(--muted);max-width:46ch}
+.rl-txt .rl-what{color:var(--ink);font-weight:700;font-size:1.06rem;margin-top:-4px}
+.rl-f{list-style:none;margin:2px 0 6px;padding:0;display:grid;gap:9px}
+.rl-f li{position:relative;padding-left:28px;font-size:.95rem;font-weight:600;line-height:1.35}
+.rl-f li::before{content:"";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:var(--accent)}
+.rl-f li::after{content:"";position:absolute;left:6.5px;top:3.5px;width:4px;height:8px;border:solid var(--navy);border-width:0 2px 2px 0;transform:rotate(45deg)}
+@media (max-width:900px){.rl{grid-template-columns:minmax(0,1fr)}.rl:nth-child(even) .rl-shots{order:0}.rl-txt{padding:4px 6px 8px}}
+
+/* (06) contact: the two starting prices above the e-mail and phone */
+.pz-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:clamp(28px,4vw,44px)}
+.pz-list>.lbl{grid-column:1/-1}
+.pz{display:grid;align-content:start;gap:8px;padding:clamp(20px,2.4vw,28px);border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.pz-l{display:inline-flex;align-items:center;gap:9px;font-weight:700}
+.pz-l::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.pz b{font-size:clamp(2.2rem,4vw,3.4rem);letter-spacing:-.05em;line-height:1}
+.pz p{color:var(--muted);max-width:46ch}
+.pz-list + .ways{margin-top:16px}
+@media (max-width:640px){.pz-list{grid-template-columns:minmax(0,1fr)}}
+
 /* the footer is navy like the first screen, so the page opens and closes in the same colour */
 footer{background:var(--navy);color:#F3F1EA;border-top:0;padding-top:40px}
 footer .foot,footer .foot-legal,footer #motionBtn{color:rgba(243,241,234,.62)}

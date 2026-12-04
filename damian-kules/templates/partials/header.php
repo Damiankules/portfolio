@@ -7,6 +7,7 @@ $home = $page === 'home' ? '' : lang_url($lang);
     <a class="logo" href="<?= e($home) ?>#top"><i>.</i><?= e(upper((string) config('name'))) ?></a>
 <?php if ($page === 'home'): ?>
     <nav class="links" aria-label="Menu">
+      <a href="#real" data-i="nav7"><?= t('nav7') ?></a>
       <a href="#work" data-i="nav5"><?= t('nav5') ?></a>
       <a href="#services" data-i="nav2"><?= t('nav2') ?></a>
       <a href="#process" data-i="nav3"><?= t('nav3') ?></a>
