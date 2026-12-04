@@ -173,131 +173,100 @@ nav.links a:hover{color:var(--ink)}
 @media (max-width:520px){.m-list .ar{width:38px;height:38px;font-size:16px}.m-foot .lang{margin-left:0}}
 .no-motion .menu,.no-motion .menu *{transition:none!important}
 
-/* header: always dark text on the light page */
+/* header over the black first screen (not while the menu is open) */
 header.top{transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s}
-.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.btn.ghost:hover{background:var(--paper-2)}
-.sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,107,45,.55)}70%{box-shadow:0 0 0 9px rgba(255,107,45,0)}100%{box-shadow:0 0 0 0 rgba(255,107,45,0)}}
-@keyframes hxping{0%{box-shadow:0 0 0 0 rgba(25,132,80,.5)}70%{box-shadow:0 0 0 8px rgba(25,132,80,0)}100%{box-shadow:0 0 0 0 rgba(25,132,80,0)}}
-
-/* first screen: soft daylight on a light page, one big headline with two small windows that show my example sites
-   one after another, and the way to start. On the first visit my orange cursor brings two sites from the stack beside
-   "Start a project" into the empty places in the headline. */
-.hero{margin-top:-68px;padding:0}
-.page-home header.top.clear{background:transparent}
-.hx-frame{position:relative;isolation:isolate;background:#E8E6E1;overflow:hidden}
-/* daylight through a window: soft light bands that drift very slowly */
-.hx-frame::before{content:"";position:absolute;inset:-30% -20%;z-index:0;pointer-events:none;
- background:linear-gradient(118deg,transparent 10%,rgba(255,255,255,.95) 16%,rgba(255,255,255,.2) 21%,transparent 24%),linear-gradient(118deg,transparent 27%,rgba(255,255,255,.75) 30%,transparent 33%),linear-gradient(118deg,transparent 37%,rgba(255,255,255,.55) 40%,transparent 45%),linear-gradient(118deg,transparent 55%,rgba(255,255,255,.4) 57%,transparent 60%),radial-gradient(52% 44% at 50% 44%,rgba(255,255,255,.62),transparent 76%),radial-gradient(90% 70% at 50% 100%,rgba(18,18,17,.07),transparent 70%);
- filter:blur(14px);animation:hxsun 20s ease-in-out infinite alternate}
-@keyframes hxsun{to{transform:translate3d(6%,2%,0)}}
-/* leaving: the first screen stays in place (sticky) and the gallery page slides up over it like a sheet */
-.hg{position:relative;background:var(--paper)}
+html.top-dark body::before{background:#000}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])){background:transparent}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .logo{color:#F4F3EF}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) nav.links a,html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .lang a{color:rgba(244,243,239,.6)}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) nav.links a:hover,html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .lang a:hover,html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .lang a[aria-current]{color:#F4F3EF}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .btn{background:#F4F3EF;color:#121211}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .burger{background:rgba(244,243,239,.08);box-shadow:inset 0 0 0 1px rgba(244,243,239,.22)}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .burger i{background:#F4F3EF}
+/* hero build intro: an empty design canvas, a cursor draws the page frame and places each part */
+.hx-cap::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(244,243,239,.16);transform-origin:left;transition:transform .6s cubic-bezier(.6,0,.3,1)}
+body:has(.hx-frame.building) header.top{opacity:0;pointer-events:none}
+header.top{transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s,opacity .8s}
+.hx-frame.building .hx-logo .c:not(.in){visibility:hidden}
+.hx-frame.building .hx-cap::before{transform:scaleX(var(--cl,0));transition:none}
+.hx-frame.building .hx-cap.in::before{transform:none}
+.hx-frame.building .hx-cap>span{opacity:0;transition:opacity .5s .25s}
+.hx-frame.building .hx-cap.in>span{opacity:1}
+.hx-frame.building .hx-h1{clip-path:inset(-12% calc(100% - var(--hr,0) * 100%) -12% -2%)}
+.hx-frame.building .hx-txt p{opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+.hx-frame.building .hx-txt p.in{opacity:1;transform:none}
+.hx-frame.building .hero-cta .btn{opacity:0}
+.hx-frame.building .hero-cta .btn.drawn{opacity:1;transition:background .45s,color .45s,box-shadow .45s}
+.hx-frame.building .hero-cta .btn.drawn:not(.filled){background:transparent;color:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.hx-frame.building .hero-cta .btn.drawn:not(.filled) .ar{opacity:0}
+.hx-frame.building .hx-pill{opacity:0;transform:scale(.85);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.hx-frame.building .hx-pill.in{opacity:1;transform:none}
+.hx-ui{position:absolute;inset:0;z-index:4;pointer-events:none}
+.hx-grid{position:absolute;inset:0;background-image:radial-gradient(rgba(244,243,239,.17) 1px,transparent 1.5px);background-size:28px 28px;background-position:14px 14px;opacity:0;transition:opacity .9s}
+.hx-fbox,.hx-sel{position:absolute;left:0;top:0;width:0;height:0;border:1.5px solid var(--accent);opacity:0;transition:opacity .35s}
+.hx-sel{border-width:1px}
+.hx-sel::before,.hx-sel::after{content:"";position:absolute;width:7px;height:7px;background:#fff;border:1px solid var(--accent)}
+.hx-sel::before{left:-4px;top:-4px}.hx-sel::after{right:-4px;bottom:-4px}
+.hx-flbl{position:absolute;left:-1px;bottom:calc(100% + 8px);font-size:12.5px;font-weight:600;color:var(--accent);white-space:nowrap}
+.hx-dim{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);padding:3px 7px;border-radius:5px;background:var(--accent);color:#121211;font-size:11px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hx-dim:empty{display:none}
+.hx-tools{position:absolute;left:50%;bottom:clamp(18px,3.4vh,34px);display:flex;gap:2px;padding:4px;border-radius:12px;background:rgba(22,22,21,.9);box-shadow:inset 0 0 0 1px rgba(244,243,239,.14),0 20px 40px -20px #000;transform:translate(-50%,24px);opacity:0;transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.hx-tools i{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:rgba(244,243,239,.72);transition:background .25s,color .25s}
+.hx-tools i.on{background:var(--accent);color:#121211}
+.hx-tools svg{width:16px;height:16px}
+.hx-cur{position:absolute;left:0;top:0;opacity:0;transition:opacity .45s;will-change:transform}
+.hx-cur svg{display:block;width:24px;height:24px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45));transform-origin:3px 2px;transition:transform .15s}
+.hx-cur.click svg{transform:scale(.8)}
+.hx-cur span{position:absolute;left:18px;top:22px;padding:4px 10px;border-radius:999px;background:var(--accent);color:#121211;font-size:12px;font-weight:600;white-space:nowrap}
+.hx-frame.building .hx-grid,.hx-frame.building .hx-cur.on{opacity:1}
+.hx-frame.building .hx-tools{opacity:1;transform:translate(-50%,0)}
+.hx-frame.gl.building .hx-cv{opacity:0}
+@media (max-width:640px){.hx-tools{padding:3px;border-radius:10px}.hx-tools i{width:27px;height:27px;border-radius:7px}.hx-tools svg{width:14px;height:14px}}
+/* hero: the D.K. logo across a black frame, smoke drifting up its side, who the sites are for */
+.hero{margin-top:-68px;padding:0 0 clamp(56px,7vw,104px)}
+.hx-frame{position:relative;isolation:isolate;height:100svh;min-height:640px;max-height:1100px;border-radius:0 0 clamp(22px,2.6vw,40px) clamp(22px,2.6vw,40px);overflow:hidden;background:#000;color:#F4F3EF}
+.hx-cv{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity 2s}
+.hx-frame.gl .hx-cv{opacity:1}
+/* leaving: the first screen stays in place and the light gallery page slides up over it */
+.hg{position:relative;background:#000}
 .hg>.hero{position:sticky;top:0;z-index:0;padding-bottom:0}
 .hg>.gallery{z-index:1}
 .hg .g-sticky{border-radius:32px 32px 0 0}
-.hg .g-sticky.lift{box-shadow:0 -1px 0 rgba(18,18,17,.05),0 -34px 70px -34px rgba(18,18,17,.3)}
 .hg .g-sticky.flat{border-radius:0}
-.hx-frame::after{content:"";position:absolute;inset:0;z-index:7;background:#121211;opacity:var(--dim,0);pointer-events:none}
-/* a little shorter than the window, so the top of the next page shows below and invites to scroll */
-.hx-in{position:relative;max-width:1320px;margin:0 auto;min-height:600px;min-height:max(600px,min(calc(100vh - 36px),940px));min-height:max(600px,min(calc(100svh - 36px),940px));
- display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
- padding:calc(68px + clamp(20px,4vh,48px)) max(16px, env(safe-area-inset-right, 0px)) clamp(30px,6vh,64px) max(16px, env(safe-area-inset-left, 0px));will-change:transform}
-.hx-pill{display:inline-flex;align-items:center;gap:9px;padding:8px 15px 8px 13px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink);background:rgba(255,255,255,.85);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 10px 24px -16px rgba(18,18,17,.4)}
-.hx-pill i{width:7px;height:7px;border-radius:50%;background:var(--green);animation:hxping 2.2s infinite}
-.hx-h1{margin-top:clamp(22px,3.6vh,38px);font-size:clamp(2.6rem,6.2vw,6.3rem);font-weight:600;letter-spacing:-.055em;line-height:1.04;color:var(--ink)}
-.hx-l{display:block}
-.hx-w{display:inline-block}
-.hx-w.g{color:#85837C}
-/* the windows in the headline: a small browser with an example site; the sites roll past one after another */
-.hx-tile{position:relative;display:inline-block;width:1.44em;height:.9em;margin:0 .03em;vertical-align:-.12em}
-.hx-tile::before{content:"";position:absolute;inset:0;border-radius:.2em;border:.035em dashed rgba(18,18,17,.28);background:rgba(255,255,255,.3);opacity:0;transition:opacity .3s}
-.hx-shots{position:absolute;inset:0;overflow:hidden;border-radius:.2em;background:#fff;border:.045em solid #fff;
- box-shadow:0 .16em .34em -.1em rgba(18,18,17,.45),0 .02em .05em rgba(18,18,17,.18),0 0 0 1px rgba(18,18,17,.06)}
-.hx-tile[data-t="2"] .hx-shots{background:#1B1B19;border-color:#1B1B19}
-/* the browser bar with three dots */
-.hx-shots::after{content:"";position:absolute;left:0;right:0;top:0;z-index:2;height:.12em;background:inherit;
- background-image:radial-gradient(circle,#FF6B2D .024em,transparent .03em),radial-gradient(circle,#D9D6CF .024em,transparent .03em),radial-gradient(circle,#D9D6CF .024em,transparent .03em);
- background-size:.08em .12em;background-repeat:no-repeat;background-position:.03em 0,.1em 0,.17em 0}
-.hx-img{position:absolute;left:0;top:.12em;width:100%;height:calc(100% - .12em);object-fit:cover;object-position:top center;transform:translateY(102%);transition:transform .8s cubic-bezier(.7,0,.2,1)}
-.hx-img.on{transform:none}
-.hx-img.out{transform:translateY(-102%)}
-.hx-p{margin-top:clamp(18px,2.8vh,30px);max-width:42ch;font-size:clamp(1.03rem,1.25vw,1.2rem);line-height:1.55;color:var(--muted)}
-.hero-cta{margin-top:clamp(26px,4.2vh,42px);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px 34px}
-.hero-cta .btn{padding:16px 26px;font-size:1rem;box-shadow:0 0 0 6px rgba(255,255,255,.6),0 16px 30px -14px rgba(18,18,17,.55)}
-.hero-cta .btn .ar{width:24px;height:24px}
-.hero-cta .btn.press{transform:scale(.95)}
-.hx-c1{position:relative;display:inline-flex}
-/* the stack of example sites: my cursor takes the sites for the headline from here */
-.hx-ex{display:inline-flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);font-weight:600;font-size:.97rem}
-.hx-stack{display:flex;padding-left:14px}
-.hx-th{width:48px;height:31px;margin-left:-14px;object-fit:cover;object-position:top;border-radius:7px;border:2px solid #fff;background:#fff;box-shadow:0 6px 12px -6px rgba(18,18,17,.45);transition:margin .3s,transform .3s}
-.hx-th:nth-child(odd){transform:rotate(-4deg)}.hx-th:nth-child(even){transform:rotate(3deg)}
-.hx-ex:hover .hx-th{margin-left:-6px;transform:none}
-.hx-ar{display:inline-block;transition:transform .25s}
-.hx-ex:hover .hx-ar{transform:translateX(4px)}
-.hx-ex:focus-visible{outline:2px solid var(--select);outline-offset:6px;border-radius:8px}
-.hx-trust{list-style:none;margin:clamp(46px,7vh,76px) 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px}
-.hx-trust li{display:flex;align-items:center;gap:8px;font-size:.93rem;font-weight:500;line-height:1.3;color:#4A4945}
-.hx-trust svg{flex:none;width:20px;height:20px;padding:3px;border-radius:50%;background:rgba(255,107,45,.15);color:#D4520F}
-/* the site my cursor carries */
-.hx-drag{position:absolute;left:0;top:0;z-index:5;width:48px;height:31px;border-radius:7px;overflow:hidden;background:#fff;border:2px solid #fff;opacity:0;pointer-events:none;
- box-shadow:0 22px 40px -16px rgba(18,18,17,.55);transform-origin:0 0;will-change:transform}
-.hx-drag.on{opacity:1}
-.hx-drag img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
-/* my cursor: it rests on the lower right corner of "Start a project"; while it works it is moved away from there and back */
-.hx-cur{position:absolute;left:calc(100% - 25px);top:calc(100% - 13px);z-index:6;pointer-events:none;transition:opacity .5s;will-change:transform}
-.hx-cur svg{display:block;width:24px;height:24px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.28));transform-origin:3px 2px;transition:transform .15s}
-.hx-cur.click svg{transform:scale(.8)}
-.hx-cur span{position:absolute;left:18px;top:22px;padding:4px 10px;border-radius:999px;background:var(--accent);color:#121211;font-size:12px;font-weight:600;white-space:nowrap}
-/* near the right edge the name hangs on the other side, so it stays on the screen */
-.hx-cur.flip span{left:auto;right:14px}
-.hx-frame:not(.building) .hx-cur{animation:hxidle 7s ease-in-out infinite}
-@keyframes hxidle{0%,100%{translate:0 0}50%{translate:6px -4px}}
-/* before my cursor brings the sites: the places in the headline are empty */
-.hx-frame.building .hx-cur:not(.on){opacity:0}
-.hx-frame.building .hx-tile:not(.in)::before{opacity:1}
-.hx-frame.building .hx-tile:not(.in) .hx-shots{opacity:0;transform:scale(.4)}
-.hx-tile.in .hx-shots{animation:hxpop .6s cubic-bezier(.3,1.45,.5,1) both}
-.hx-tile.in.drop .hx-shots{animation:hxsettle .5s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes hxpop{from{opacity:0;transform:scale(.4) rotate(-8deg)}}
-@keyframes hxsettle{from{transform:scale(1.08)}}
-/* the text comes up softly, word after word */
-.hx-pill,.hx-p,.hero-cta,.hx-trust{animation:hxup .9s cubic-bezier(.2,.7,.2,1) both}
-.hx-p{animation-delay:.45s}.hero-cta{animation-delay:.55s}.hx-trust{animation-delay:.65s}
-.hx-w{animation:hxword .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.12s + var(--i,0) * .06s)}
-@keyframes hxup{from{opacity:0;transform:translateY(16px)}}
-.hx-tile{animation:hxfade .8s .3s both}
-@keyframes hxfade{from{opacity:0}}
-@keyframes hxword{from{opacity:0;filter:blur(12px);transform:translateY(.2em)}}
-.no-motion .hx-tile,.no-motion .hx-pill,.no-motion .hx-p,.no-motion .hero-cta,.no-motion .hx-trust,.no-motion .hx-w,.no-motion .hx-cur,.no-motion .hx-pill i,.no-motion .hx-frame::before,.no-motion .hx-tile .hx-shots{animation:none}
-.no-motion .hx-img{transition:none}
-@media (prefers-reduced-motion:reduce){.hx-tile,.hx-pill,.hx-p,.hero-cta,.hx-trust,.hx-w,.hx-cur,.hx-pill i,.hx-frame::before,.hx-tile .hx-shots{animation:none}.hx-img{transition:none}}
+.hx-in{will-change:transform}
+.hx-in{position:relative;height:100%;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;padding:calc(68px + clamp(10px,1.6vw,24px)) max(16px, env(safe-area-inset-right, 0px)) clamp(22px,2.8vw,40px) max(16px, env(safe-area-inset-left, 0px))}
+.hx-logo{position:relative;z-index:1;width:max-content;max-width:100%;font-weight:800;font-size:12vw;line-height:.9;letter-spacing:-.055em;white-space:nowrap;padding:.02em .02em .08em 0;
+ background:linear-gradient(180deg,#F4F3EF 35%,rgba(244,243,239,.22) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hx-logo i{font-style:normal;color:var(--accent);-webkit-text-fill-color:var(--accent);letter-spacing:0}
+.hx-logo .w{display:block}
+.hx-mk{display:inline-block;margin-right:12px;font-size:17px;font-weight:800;letter-spacing:-.04em;color:#F4F3EF;text-transform:none;vertical-align:-1px}
+.hx-mk i{font-style:normal;color:var(--accent)}
+.hx-cap{position:relative;z-index:3;display:flex;justify-content:space-between;gap:16px;margin-top:clamp(14px,1.6vw,22px);padding-top:12px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,243,239,.62)}
+.hx-bot{position:relative;z-index:3;margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.hx-txt{max-width:min(640px,60%)}
+.hx-h1{font-size:clamp(1.7rem,2.8vw,2.9rem);font-weight:600;letter-spacing:-.04em;line-height:1.05}
+.hx-h1>span{color:rgba(244,243,239,.55)}
+.hx-h1 strong{font-weight:600;color:#F4F3EF}
+.hx-txt p{margin-top:16px;max-width:46ch;font-size:clamp(.95rem,1.1vw,1.05rem);color:rgba(244,243,239,.62)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:hover{background:var(--paper-2)}
+.hx-frame .btn{background:#F4F3EF;color:#121211}
+.hx-frame .btn:hover{background:#fff}
+.hx-frame .btn.ghost{background:rgba(244,243,239,.06);color:#F4F3EF;box-shadow:inset 0 0 0 1px rgba(244,243,239,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hx-frame .btn.ghost:hover{background:rgba(244,243,239,.14)}
+.hx-pill{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;background:rgba(244,243,239,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(244,243,239,.2)}
+.hx-pill i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,107,45,.55)}70%{box-shadow:0 0 0 9px rgba(255,107,45,0)}100%{box-shadow:0 0 0 0 rgba(255,107,45,0)}}
+.sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:900px){.hx-txt{max-width:none}.hx-bot{flex-direction:column;align-items:flex-start}.hx-pill{order:-1}}
 @media (max-width:640px){
- .hx-in{min-height:0;min-height:calc(100svh - 28px);padding-top:calc(68px + 14px);padding-bottom:28px}
- .hx-pill{font-size:12px;padding:7px 13px 7px 11px}
- /* the lines flow freely on a phone */
- .hx-l{display:inline}
- .hx-h1{margin-top:18px;font-size:clamp(2.3rem,10.9vw,3.2rem);line-height:1.06}
- .hx-p{margin-top:16px;font-size:1rem;line-height:1.5;max-width:34ch}
- /* the button stands over the stack; my cursor rests on the right end of the button, its name beside it */
- .hero-cta{margin-top:22px;flex-direction:column;gap:18px}
- .hero-cta .btn{padding:15px 22px}
- .hx-cur{left:calc(100% - 12px);top:calc(50% - 6px)}
- .hx-cur span{left:22px;top:4px}
- .hx-trust{flex-direction:column;align-items:center;gap:8px;margin-top:auto;padding-top:26px}
- .hx-trust li{font-size:.9rem}
-}
-@media (max-width:640px) and (max-height:700px){.hx-trust{margin-top:34px;padding-top:0}}
-/* tall screens held upright (tablets): the first screen fills the window and the headline is bigger */
-@media (orientation:portrait) and (min-width:641px){.hx-in{min-height:calc(100svh - 36px)}.hx-h1{font-size:min(7.3vw,6.3rem)}.hx-p{font-size:1.2rem}}
-/* very narrow phones: smaller stack, and my name stays on the screen */
-@media (max-width:360px){
- .hx-ex{gap:10px;font-size:.92rem;white-space:nowrap}
- .hx-th{width:40px;height:26px}
- .hx-cur{left:calc(100% - 24px)}
- .hx-cur span{left:20px;top:6px;font-size:11px;padding:3px 8px}
+ .hx-frame{min-height:660px}
+ .hx-cap>:last-child{display:none}
+ .hx-h1{font-size:1.75rem}
+ .hx-txt p{font-size:.92rem;margin-top:12px}
+ .hero-cta{margin-top:18px}
+ .hx-frame .btn{padding:10px 15px;font-size:.88rem}
 }
 
 /* angled gallery */
