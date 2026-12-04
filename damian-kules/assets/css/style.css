@@ -175,13 +175,13 @@ nav.links a:hover{color:var(--ink)}
 
 /* header over the black first screen (not while the menu is open) */
 header.top{transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s}
-/* the first screen's colours: deep navy with gold and blue-white smoke (background, text, the small dots, the design tools and cursor of the intro, the tool panel, the smoke as r g b 0-1) */
-:root{--hx-bg:#0B1A30;--hx-ink:#F3F1EA;--hx-dot:#E8B64C;--hx-ui:var(--hx-dot);--hx-panel:rgba(11,26,48,.92);--hx-smoke:.74 .84 1}
+/* the first screen's colours: deep violet with lavender and lilac-white smoke (background, text, the small dots, the design tools and cursor of the intro, the tool panel, the smoke as r g b 0-1) */
+:root{--hx-bg:#16123A;--hx-ink:#F2F0FA;--hx-dot:#B6A4FF;--hx-ui:var(--hx-dot);--hx-panel:rgba(22,18,58,.92);--hx-smoke:.86 .8 1}
 html.top-dark body::before{background:var(--hx-bg)}
 html.top-dark header.top:not(:has(.burger[aria-expanded="true"])){background:transparent}
 html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .logo{color:#F4F3EF}
 html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .logo i{color:var(--hx-dot)}
-html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .btn .ar{background:var(--hx-dot)}
+html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .btn .ar{background:var(--hx-dot);color:var(--hx-bg)}
 html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) nav.links a,html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .lang a{color:rgba(244,243,239,.6)}
 html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) nav.links a:hover,html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .lang a:hover,html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .lang a[aria-current]{color:#F4F3EF}
 html.top-dark header.top:not(:has(.burger[aria-expanded="true"])) .btn{background:#F4F3EF;color:#121211}
@@ -258,7 +258,7 @@ header.top{transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s,opa
 .btn.ghost:hover{background:var(--paper-2)}
 .hx-frame .btn{background:#F4F3EF;color:#121211}
 .hx-frame .btn:hover{background:#fff}
-.hx-frame .btn .ar{background:var(--hx-dot)}
+.hx-frame .btn .ar{background:var(--hx-dot);color:var(--hx-bg)}
 .hx-frame .btn.ghost{background:rgba(244,243,239,.06);color:#F4F3EF;box-shadow:inset 0 0 0 1px rgba(244,243,239,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .hx-frame .btn.ghost:hover{background:rgba(244,243,239,.14)}
 .hx-pill{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;background:rgba(244,243,239,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(244,243,239,.2)}
