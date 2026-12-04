@@ -13,184 +13,63 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 var CFG={};try{CFG=JSON.parse($("#dk-data").textContent)}catch(e){}
 var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
 
-/* ---------- hero: the D.K. logo fills the frame; smoke from a small fluid simulation (WebGL2)
-   rises up its side on its own, curls and thins out, and the cursor pushes it around ---------- */
+/* ---------- first screen: on the first visit my orange cursor selects the headline, underlines who the sites
+   are for and goes to "Start a project", presses it and stays there. About 4 s; later visits, reduced motion, and
+   any scroll, key or tap go straight to the finished screen. ---------- */
 (function(){
  var fr=$(".hx-frame");if(!fr)return;
- var lg=$(".hx-logo",fr);
- // the big type: as wide as the page allows, two lines, and never taller than about half the screen
- function fit(){lg.style.fontSize="100px";lg.style.maxWidth="none";var w=lg.getBoundingClientRect().width,av=lg.parentElement.clientWidth-parseFloat(getComputedStyle(lg.parentElement).paddingLeft)-parseFloat(getComputedStyle(lg.parentElement).paddingRight),h=fr.clientHeight;
-  lg.style.maxWidth="";if(w&&av)lg.style.fontSize=Math.min(100*av/w*.97,h*(innerWidth<640?.2:.235))+"px"}
- fit();addEventListener("resize",fit);fr.addEventListener("hxfit",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
-
- var cv=$(".hx-cv",fr),gl=null;
- try{gl=cv.getContext("webgl2",{alpha:false,depth:false,stencil:false,antialias:false})}catch(e){}
- if(!gl||!gl.getExtension("EXT_color_buffer_float"))return;   // no smoke: the frame stays plain black
- var CURL=30,UP=260,WIND=30,VDIS=.25,ITER=20,phone=innerWidth<640;
- // computers get about half the smoke of phones: the sources puff weaker and the smoke fades a little faster
- var DDIS=phone?.62:.78,AMT=phone?1:.55;
- var VS="#version 300 es\nin vec2 a;out vec2 u,uL,uR,uT,uB;uniform vec2 tx;void main(){u=a*.5+.5;uL=u-vec2(tx.x,0.);uR=u+vec2(tx.x,0.);uT=u+vec2(0.,tx.y);uB=u-vec2(0.,tx.y);gl_Position=vec4(a,0.,1.);}";
- var HEAD="#version 300 es\nprecision highp float;precision highp sampler2D;in vec2 u,uL,uR,uT,uB;out vec4 o;\n";
- var SRC={
-  splat:"uniform sampler2D T;uniform float ar,rad;uniform vec2 pt;uniform vec3 col;void main(){vec2 p=u-pt;p.x*=ar;o=vec4(texture(T,u).xyz+exp(-dot(p,p)/rad)*col,1.);}",
-  adv:"uniform sampler2D V,S;uniform vec2 tx;uniform float dt,dis;void main(){vec2 c=u-dt*texture(V,u).xy*tx;o=texture(S,c)/(1.+dis*dt);}",
-  div:"uniform sampler2D V;void main(){float L=texture(V,uL).x,R=texture(V,uR).x,Tp=texture(V,uT).y,B=texture(V,uB).y;vec2 C=texture(V,u).xy;if(uL.x<0.)L=-C.x;if(uR.x>1.)R=-C.x;if(uT.y>1.)Tp=-C.y;if(uB.y<0.)B=-C.y;o=vec4(.5*(R-L+Tp-B),0.,0.,1.);}",
-  curl:"uniform sampler2D V;void main(){o=vec4(.5*(texture(V,uR).y-texture(V,uL).y-texture(V,uT).x+texture(V,uB).x),0.,0.,1.);}",
-  vort:"uniform sampler2D V,C;uniform float k,dt;void main(){float L=texture(C,uL).x,R=texture(C,uR).x,Tp=texture(C,uT).x,B=texture(C,uB).x,c=texture(C,u).x;vec2 f=.5*vec2(abs(Tp)-abs(B),abs(R)-abs(L));f/=length(f)+1e-4;f*=k*c;f.y*=-1.;o=vec4(clamp(texture(V,u).xy+f*dt,-1000.,1000.),0.,1.);}",
-  buoy:"uniform sampler2D V,D;uniform float dt,up,wind;void main(){float d=min(dot(texture(D,u).rgb,vec3(.333)),1.5);o=vec4(texture(V,u).xy+dt*d*vec2(-wind,up),0.,1.);}",
-  pres:"uniform sampler2D P,Dv;void main(){o=vec4((texture(P,uL).x+texture(P,uR).x+texture(P,uB).x+texture(P,uT).x-texture(Dv,u).x)*.25,0.,0.,1.);}",
-  grad:"uniform sampler2D P,V;void main(){o=vec4(texture(V,u).xy-vec2(texture(P,uR).x-texture(P,uL).x,texture(P,uT).x-texture(P,uB).x),0.,1.);}",
-  clr:"uniform sampler2D T;uniform float k;void main(){o=k*texture(T,u);}",
-  show:"uniform sampler2D D;void main(){vec3 c=texture(D,u).rgb;c=c/(1.+c*.5);o=vec4(c*1.5,1.);}"   // soft roll-off so thick smoke never turns flat white
- };
- function sh(k,src){var o=gl.createShader(k);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
- var P={};
- try{var vs=sh(gl.VERTEX_SHADER,VS);
-  Object.keys(SRC).forEach(function(n){var q=gl.createProgram();gl.attachShader(q,vs);gl.attachShader(q,sh(gl.FRAGMENT_SHADER,HEAD+SRC[n]));gl.bindAttribLocation(q,0,"a");gl.linkProgram(q);
-   if(!gl.getProgramParameter(q,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(q));
-   var U={},nu=gl.getProgramParameter(q,gl.ACTIVE_UNIFORMS);for(var i=0;i<nu;i++){var nm=gl.getActiveUniform(q,i).name;U[nm]=gl.getUniformLocation(q,nm)}P[n]={p:q,u:U}})}
- catch(e){return}
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
- gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-
- function fbo(w,h,ifmt,fmt,filt){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filt);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.texImage2D(gl.TEXTURE_2D,0,ifmt,w,h,0,fmt,gl.HALF_FLOAT,null);
-  var f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
-  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
-  return {t:t,f:f,w:w,h:h,tx:[1/w,1/h]}}
- function dbl(w,h,i,f,fl){return {r:fbo(w,h,i,f,fl),w:fbo(w,h,i,f,fl),swap:function(){var x=this.r;this.r=this.w;this.w=x}}}
- function grid(n){var ar=cv.width/cv.height;return ar>1?[Math.round(n*ar),n]:[n,Math.round(n/ar)]}
- var vel,dye,dv,cu,pr,ok=false;
- function init(){
-  var r=fr.getBoundingClientRect(),q=Math.min(window.devicePixelRatio||1,1.5);
-  cv.width=Math.max(2,Math.round(r.width*q));cv.height=Math.max(2,Math.round(r.height*q));
-  var s=grid(128),d=grid(phone?384:640);
-  vel=dbl(s[0],s[1],gl.RG16F,gl.RG,gl.LINEAR);dye=dbl(d[0],d[1],gl.RGBA16F,gl.RGBA,gl.LINEAR);
-  pr=dbl(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);dv=fbo(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);cu=fbo(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);
-  ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE}
- function blit(t){if(t){gl.bindFramebuffer(gl.FRAMEBUFFER,t.f);gl.viewport(0,0,t.w,t.h)}else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height)}gl.drawArrays(gl.TRIANGLES,0,3)}
- function use(n){gl.useProgram(P[n].p);return P[n].u}
- function tex(loc,unit,t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t.t);gl.uniform1i(loc,unit)}
- function splat(x,y,dx,dy,c,rad){var u=use("splat");gl.uniform1f(u.ar,cv.width/cv.height);gl.uniform2f(u.pt,x,y);gl.uniform1f(u.rad,rad);
-  tex(u.T,0,vel.r);gl.uniform3f(u.col,dx,dy,0);blit(vel.w);vel.swap();
-  if(c){tex(u.T,0,dye.r);gl.uniform3f(u.col,c[0],c[1],c[2]);blit(dye.w);dye.swap()}}
- function step(dt){var tx=vel.r.tx,u;
-  u=use("curl");gl.uniform2fv(u.tx,tx);tex(u.V,0,vel.r);blit(cu);
-  u=use("vort");gl.uniform2fv(u.tx,tx);tex(u.V,0,vel.r);tex(u.C,1,cu);gl.uniform1f(u.k,CURL);gl.uniform1f(u.dt,dt);blit(vel.w);vel.swap();
-  u=use("buoy");tex(u.V,0,vel.r);tex(u.D,1,dye.r);gl.uniform1f(u.dt,dt);gl.uniform1f(u.up,UP);gl.uniform1f(u.wind,WIND);blit(vel.w);vel.swap();
-  u=use("div");gl.uniform2fv(u.tx,tx);tex(u.V,0,vel.r);blit(dv);
-  u=use("clr");tex(u.T,0,pr.r);gl.uniform1f(u.k,.8);blit(pr.w);pr.swap();
-  u=use("pres");gl.uniform2fv(u.tx,tx);tex(u.Dv,1,dv);for(var i=0;i<ITER;i++){tex(u.P,0,pr.r);blit(pr.w);pr.swap()}
-  u=use("grad");gl.uniform2fv(u.tx,tx);tex(u.P,0,pr.r);tex(u.V,1,vel.r);blit(vel.w);vel.swap();
-  u=use("adv");gl.uniform2fv(u.tx,tx);gl.uniform1f(u.dt,dt);
-  tex(u.V,0,vel.r);tex(u.S,1,vel.r);gl.uniform1f(u.dis,VDIS);blit(vel.w);vel.swap();
-  tex(u.V,0,vel.r);tex(u.S,1,dye.r);gl.uniform1f(u.dis,DDIS);blit(dye.w);dye.swap()}
- function show(){var u=use("show");tex(u.D,0,dye.r);blit(null)}
- // three sources, each puffing on its own rhythm: below the lower right corner, the right edge, and a weaker one lower left
- // (x, y, push x, push y, strength, phase); x and y are shares of the frame from its lower left corner
- var t=0,SRC=[[phone?.8:.84,-.01,-20,420,1,0],[1.01,phone?.42:.5,-380,90,.75,2.1],[phone?.1:.06,-.01,40,380,.55,4.2]];
- function emit(dt){SRC.forEach(function(e){var ph=t+e[5],puff=e[4]*(.6+.4*Math.sin(ph*1.7)*Math.sin(ph*.6+1)),sw=.02*Math.sin(ph*.7);
-  splat(e[0]+(e[1]<0?sw:0),e[1]+(e[1]<0?0:sw),(e[2]+50*Math.sin(ph*1.3))*dt*8*puff,(e[3]+40*Math.sin(ph*1.1))*dt*8*puff,[1.9*dt*puff*AMT,1.82*dt*puff*AMT,1.68*dt*puff*AMT],.0008)})}
- var queue=[];
- function run(dt){t+=dt;emit(dt);while(queue.length){var m=queue.shift();splat(m[0],m[1],m[2],m[3],[.08,.08,.075],.0013)}step(dt)}
-
- init();if(!ok)return;
- for(var i=0;i<(reduce?240:30);i++)run(1/60);   // with the intro, the smoke builds up behind it while the page is drawn
- show();fr.classList.add("gl");
- var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){init();for(var i=0;i<90;i++)run(1/60);show()},200)});
- if(reduce)return;
- var vis=true;if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(fr);
- // the cursor (or a finger) pushes the smoke the way it moves
- var px=-1,py=-1;
- fr.addEventListener("pointermove",function(e){var r=fr.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=1-(e.clientY-r.top)/r.height;
-  if(px>=0&&(x!==px||y!==py)&&queue.length<8)queue.push([x,y,(x-px)*5200*(r.width/r.height),(y-py)*5200]);px=x;py=y});
- fr.addEventListener("pointerleave",function(){px=-1});
- var last=performance.now();
- function frame(now){var dt=Math.min((now-last)/1000,1/30);last=now;
-  if(vis&&!document.hidden&&dt>0&&!fr.classList.contains("off")){run(dt);show()}
-  requestAnimationFrame(frame)}
- requestAnimationFrame(frame);
-})();
-
-/* ---------- hero intro: an empty design canvas; a cursor draws the page frame and places each part of the
-   first screen, then the canvas tools leave and the smoke comes in. Any scroll, key or tap finishes it at once. ---------- */
-(function(){
- var fr=$(".hx-frame");if(!fr)return;
- var ui=$(".hx-ui",fr),cur=$(".hx-cur",ui),fbox=$(".hx-fbox",ui),sel=$(".hx-sel",ui),tools=$$(".hx-tools i",ui),
-  fdim=$(".hx-dim",fbox),sdim=$(".hx-dim",sel),inn=$(".hx-in",fr),lg=$(".hx-logo",fr),cap=$(".hx-cap",fr),
-  h1=$(".hx-h1",fr),pp=$(".hx-txt p",fr),btns=$$(".hero-cta .btn",fr),pill=$(".hx-pill",fr),bot=$(".hx-bot",fr),timers=[],dead=false,cx=0,cy=0;
- // the whole build takes about 5 s; once seen, later visits open on the finished page
- var S=.55,seen=false;try{seen=localStorage.getItem("dk-intro")==="1"}catch(e){}
+ var cur=$(".hx-cur",fr),sel=$(".hx-sel",fr),sdim=sel&&$(".hx-dim",sel),h1=$(".hx-h1",fr),mk=$(".hx-mk",fr),b1=$(".hx-c1 .btn",fr),
+  timers=[],dead=false,cx=0,cy=0,tx=0,ty=0;
+ var S=.9,seen=false;try{seen=localStorage.getItem("dk-intro")==="1"}catch(e){}
  function finish(){if(dead)return;dead=true;timers.forEach(clearTimeout);try{localStorage.setItem("dk-intro","1")}catch(e){}
-  $$(".hx-logo .c",fr).concat([cap,h1,pp,pill]).forEach(function(e){e.classList.add("in")});btns.forEach(function(b){b.classList.add("drawn","filled")});
-  fbox.style.opacity=0;sel.style.opacity=0;fr.classList.remove("building")}
- if(reduce||seen){finish();return}
+  if(sel)sel.style.opacity=0;if(cur)cur.style.transform="";if(mk)mk.style.removeProperty("--ul");if(b1)b1.classList.remove("press");fr.classList.remove("building")}
+ if(!cur||!sel||!mk||!b1||reduce||seen||matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return}
  function at(ms,fn){timers.push(setTimeout(function(){if(!dead)fn()},ms*S))}
- function R(el){var a=el.getBoundingClientRect(),b=fr.getBoundingClientRect();return {x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}}
- // where an element will stand once shown (its hidden state may be moved or scaled)
- function Rn(el){var t=el.style.transform,tr=el.style.transition;el.style.transition="none";el.style.transform="none";var r=R(el);el.style.transform=t;void el.offsetWidth;el.style.transition=tr;return r}
- function tool(k){tools.forEach(function(t){t.classList.toggle("on",t.dataset.t===k)})}
- function put(x,y){cx=x;cy=y;cur.style.transform="translate("+(x-3)+"px,"+(y-2)+"px)"}
+ // places are measured from the first screen's top left corner
+ function R(el){var a=el.getBoundingClientRect(),f=fr.getBoundingClientRect();return {x:a.left-f.left,y:a.top-f.top,w:a.width,h:a.height}}
+ function textBox(el){var r=document.createRange();r.selectNodeContents(el);var a=r.getBoundingClientRect(),f=fr.getBoundingClientRect();return {x:a.left-f.left,y:a.top-f.top,w:a.width,h:a.height}}
+ // the arrow rests beside the button (stylesheet); its tip is (tx, ty) there, and it is moved by the difference
+ function put(x,y){cx=x;cy=y;cur.style.transform="translate("+(x-tx).toFixed(1)+"px,"+(y-ty).toFixed(1)+"px)"}
  function tween(ms,fn,done){var t0=performance.now();(function f(now){if(dead)return;var q=Math.min(1,Math.max(0,(now-t0)/(ms*S))),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;fn(e);if(q<1)requestAnimationFrame(f);else if(done)done()})(t0)}
  function move(x,y,ms,done){var x0=cx,y0=cy;tween(ms,function(e){put(x0+(x-x0)*e,y0+(y-y0)*e)},done)}
- function box(el,r){el.style.left=r.x+"px";el.style.top=r.y+"px";el.style.width=r.w+"px";el.style.height=r.h+"px"}
- function dim(el,w,h){el.textContent=Math.round(w)+" × "+Math.round(h)}
- function click(){cur.classList.add("click");at(160,function(){cur.classList.remove("click")})}
- function selOn(r){box(sel,r);dim(sdim,r.w,r.h);sel.style.opacity=1}
+ function click(){cur.classList.add("click");setTimeout(function(){cur.classList.remove("click")},160)}
+ function selOn(r){sel.style.left=r.x+"px";sel.style.top=r.y+"px";sel.style.width=r.w+"px";sel.style.height=r.h+"px";sdim.textContent=Math.round(r.w)+" × "+Math.round(r.h);sel.style.opacity=1}
  ["wheel","touchstart","keydown","pointerdown"].forEach(function(ev){addEventListener(ev,finish,{passive:true,once:true})});
  addEventListener("scroll",function(){if(scrollY>40)finish()},{passive:true});
- // starts after the language and the logo size are set
- setTimeout(function(){if(dead)return;
-  var W=fr.clientWidth,H=fr.clientHeight;
-  put(W*.55,H*.62);tool("f");cur.classList.add("on");
-  // on a phone the tools sit in the empty space between the line and the headline, clear of the buttons
-  if(W<640){var tb=$(".hx-tools",ui),rc=R(cap),y=(rc.y+rc.h+R(bot).y)/2;tb.style.bottom="auto";tb.style.top=(y-tb.offsetHeight/2)+"px"}
-  // each step starts when the one before it has ended, and measures its part at that moment (fonts may have changed sizes)
-  // rectangle tool: the cursor goes to the top left corner, clicks and drags to the bottom right while the box grows with it
-  function rect(el,done){var z=Rn(el);move(z.x,z.y,290,function(){click();
-   tween(380,function(e){selOn({x:z.x,y:z.y,w:z.w*e,h:z.h*e});put(z.x+z.w*e,z.y+z.h*e)},function(){sel.style.opacity=0;done()})})}
-  // 1. the page frame (frame tool)
-  function s1(next){var ps=getComputedStyle(inn),ir=R(inn),rl=R(lg),rb=R(bot);
-   var fx=ir.x+parseFloat(ps.paddingLeft)-12,fy=rl.y-16,fx2=ir.x+ir.w-parseFloat(ps.paddingRight)+12,fy2=rb.y+rb.h+12;
-   move(fx,fy,500,function(){click();fbox.style.opacity=1;
-    tween(800,function(e){var w=(fx2-fx)*e,h=(fy2-fy)*e;box(fbox,{x:fx,y:fy,w:w,h:h});dim(fdim,w,h);put(fx+w,fy+h)},function(){fdim.textContent="";at(150,next)})})}
-  // 2. the big type, letter by letter (text tool); the selection grows around what is typed
-  function s2(next){tool("t");var r=R(lg),letters=$$(".hx-logo .c",fr),st=Math.min(70,720/letters.length);move(r.x+4,r.y+r.h*.2,360,function(){click();var a=R(letters[0]),mx=0,my=0;
-   letters.forEach(function(l,i){at(i*st,function(){l.classList.add("in");var z=R(l);mx=Math.max(mx,z.x+z.w);my=Math.max(my,z.y+z.h);selOn({x:a.x,y:r.y,w:mx-a.x,h:my-r.y});put(z.x+z.w,z.y+z.h*.55)})});
-   at(letters.length*st+200,next)})}
-  // 3. the line under it (pen): the cursor lands on its start and draws it; the tip stays on the line's end
-  function s3(next){tool("p");sel.style.opacity=0;var r=R(cap);move(r.x,r.y,330,function(){click();
-   tween(1100,function(e){cap.style.setProperty("--cl",e.toFixed(4));put(r.x+r.w*e,r.y)},function(){cap.classList.add("in");at(250,next)})})}
-  // 4. the headline, revealed right under the cursor, then a click on the text under it (text tool)
-  function s4(next){tool("t");var r=R(h1);move(r.x,r.y+r.h*.5,350,function(){click();h1.classList.add("in");selOn(r);
-   tween(850,function(e){h1.style.setProperty("--hr",e.toFixed(4));put(r.x+r.w*e,r.y+r.h*.5)},function(){
-    var p=Rn(pp);move(p.x,p.y+p.h*.3,320,function(){click();pp.classList.add("in");selOn(p);move(p.x+p.w*.9,p.y+p.h*.75,480,function(){at(150,next)})})})})}
-  // 5. the buttons, then the status (rectangle tool)
-  function s5(next){tool("r");sel.style.opacity=0;var i=0;
-   (function one(){if(i<btns.length){var b=btns[i++];b.classList.add("drawn");rect(b,function(){b.classList.add("filled");at(100,one)})}
-    else rect(pill,function(){pill.classList.add("in");at(300,next)})})()}
-  // 6. select tool, a click on the empty canvas: the tools leave, the smoke comes in
-  function s6(){tool("v");move(W*.7,H*.34,420,function(){click();at(180,finish)})}
-  at(300,function(){s1(function(){s2(function(){s3(function(){s4(function(){s5(s6)})})})})});
- },120);
+ var w0=innerWidth;addEventListener("resize",function(){if(innerWidth!==w0)finish()});
+ function start(){if(dead)return;
+  var c=R(cur);tx=c.x+3;ty=c.y+2;
+  var W=fr.clientWidth,h=textBox(h1);
+  put(Math.min(W*.86,W-70),h.y+h.h*.55);cur.classList.add("on");
+  // 1. selects the headline: a click at its top left corner, then a drag to the bottom right, the box grows with it
+  function s1(next){var x=h.x-8,y=h.y-6,w=h.w+16,hh=h.h+12;move(x,y,560,function(){click();
+   tween(640,function(e){selOn({x:x,y:y,w:w*e,h:hh*e});put(x+w*e,y+hh*e)},function(){at(280,next)})})}
+  // 2. underlines who the sites are for: the line follows the cursor
+  function s2(next){var m=R(mk),y=m.y+m.h*1.02;move(m.x,y,480,function(){click();
+   tween(760,function(e){mk.style.setProperty("--ul",e.toFixed(4));put(m.x+m.w*e,y)},function(){sel.style.opacity=0;at(220,next)})})}
+  // 3. goes to "Start a project", presses it and stays beside it
+  function s3(){move(tx,ty,720,function(){b1.classList.add("press");at(180,function(){b1.classList.remove("press");at(320,finish)})})}
+  s1(function(){s2(s3)});
+ }
+ // after the text has come up
+ setTimeout(start,1000);
 })();
 
-/* ---------- leaving the first screen: it stays in place (sticky) while the light gallery page slides up over it;
-   the screen underneath steps back a little. Only cheap properties change per frame (phones scroll it smoothly):
-   the smoke freezes as soon as the sheet comes in, and its rounded corners only flatten once it is pinned ---------- */
-(function(){var fr=$(".hx-frame"),gal=$("#gallery"),gs=gal&&$(".g-sticky",gal);if(!fr||!gs)return;
- // phones and tablets freeze the smoke as soon as the sheet comes in (smooth scrolling there); computers keep it moving until covered
- var inn=$(".hx-in",fr),tk=false,touch=matchMedia("(pointer:coarse)").matches||innerWidth<900;
+/* ---------- leaving the first screen: it stays in place (sticky) while the gallery page slides up over it like a
+   sheet; the screen underneath steps back and darkens a little. A first screen taller than the window (phones)
+   first scrolls to its end, then stays. ---------- */
+(function(){var hero=$(".hg>.hero"),fr=$(".hx-frame"),gal=$("#gallery"),gs=gal&&$(".g-sticky",gal);if(!hero||!fr||!gs)return;
+ var inn=$(".hx-in",fr),tk=false;
+ function fit(){hero.style.top=Math.min(0,innerHeight-hero.offsetHeight)+"px"}
  function upd(){tk=false;var t=gal.getBoundingClientRect().top,H=innerHeight,q=Math.min(1,Math.max(0,1-t/H));
-  fr.classList.toggle("off",touch?t<H*.92:t<=0);
   gs.classList.toggle("flat",t<=0);
+  gs.classList.toggle("lift",t>0&&t<H);
   if(reduce)return;
-  inn.style.transform=q>0&&q<1?"translate3d(0,"+(-70*q).toFixed(1)+"px,0)":"";
-  inn.style.opacity=q>0&&q<1?(1-.8*q).toFixed(3):""}
+  var mid=q>0&&q<1;
+  inn.style.transform=mid?"translate3d(0,"+(-56*q).toFixed(1)+"px,0) scale("+(1-.035*q).toFixed(4)+")":"";
+  fr.style.setProperty("--dim",mid?(.24*q).toFixed(3):"0")}
  function req(){if(!tk){tk=true;requestAnimationFrame(upd)}}
- upd();addEventListener("scroll",req,{passive:true});addEventListener("resize",req)})();
+ fit();upd();addEventListener("scroll",req,{passive:true});addEventListener("resize",function(){fit();req()})})();
 
 /* ---------- word / char splitting ---------- */
 function splitWords(el,html){el.innerHTML="";var n=0;html.split(" ").filter(Boolean).forEach(function(w,wi){if(wi)el.appendChild(document.createTextNode(" "));var o=document.createElement("span");o.className="fx-w";var i=document.createElement("span");i.textContent=w;i.style.setProperty("--i",n++);o.appendChild(i);el.appendChild(o)})}
@@ -209,19 +88,11 @@ function renderSteps(l){var ol=$("#steps");ol.innerHTML="";
 
 /* ---------- language ---------- */
 var motionBtn=$("#motionBtn");
-function heroBig(l){var lg=$(".hx-logo"),v=T[l]&&T[l].hx_role;if(!lg||typeof v!=="string")return;
- var words=v.trim().split(/\s+/),now=Array.from(lg.querySelectorAll(".c")).map(function(c){return c.textContent}).join("");
- if(now===words.join("")+".")return;
- lg.innerHTML="";words.forEach(function(w,wi){var sp=document.createElement("span");sp.className="w";
-  Array.from(w).forEach(function(ch){var c=document.createElement("span");c.className="c in";c.textContent=ch;sp.appendChild(c)});
-  if(wi===words.length-1){var d=document.createElement("i");d.className="c in";d.textContent=".";sp.appendChild(d)}
-  lg.appendChild(sp);if(wi<words.length-1)lg.appendChild(document.createTextNode(" "))});
- $(".hx-frame").dispatchEvent(new Event("hxfit"))}
 function setLang(l){
  lang=l;document.documentElement.lang=l;
  $$("[data-i]").forEach(function(e){var v=T[l][e.dataset.i];if(typeof v!=="string")return;if(e.hasAttribute("data-html"))e.innerHTML=v;else e.textContent=v});
  $$('[data-fx="words"]').forEach(function(el){splitWords(el,T[l][el.dataset.i])});
- heroBig(l);renderSteps(l);splitReveal(l);galleryCaptions(l);
+renderSteps(l);splitReveal(l);galleryCaptions(l);
  $$("a[data-demo]").forEach(function(a){a.href=a.href.replace(/\?l=[a-z]+/,"?l="+l)});
  motionBtn.textContent=reduce?T[l].mot_off:T[l].mot_on;
  observeReveal();
@@ -275,11 +146,6 @@ function galleryFrame(){
  });
 }
 if(reduce){gallerySec.style.height="auto";gallerySec.querySelector(".g-sticky").style.height="auto";gallerySec.querySelector(".g-sticky").style.padding="80px 16px";gWrap.style.display="none"}
-
-/* ---------- header: light on dark while over the black first screen ---------- */
-(function(){var hf=$(".hx-frame");if(!hf)return;
- var gl2=$("#gallery");function topDark(){document.documentElement.classList.toggle("top-dark",(gl2?gl2.getBoundingClientRect().top:hf.getBoundingClientRect().bottom)>40)}
- topDark();addEventListener("scroll",topDark,{passive:true});addEventListener("resize",topDark)})();
 
 /* ---------- scroll loop: header, stacking cards, reveal text ---------- */
 var header=$("header.top"),lastY=scrollY,scards=$$(".scard"),sTops=[];
