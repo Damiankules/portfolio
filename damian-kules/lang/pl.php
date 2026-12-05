@@ -59,7 +59,7 @@ return [
     'r2_f4' => 'Na telefonie: przyciski Zadzwoń i Napisz',
     'pc_l' => 'Ile kosztuje strona',
     'pc1_l' => 'Prosta strona',
-    'pc1_v' => 'od 300 €',
+    'pc1_v' => 'od 200 €',
     'pc1_p' => 'Wizytówka firmy: oferta, zdjęcia, godziny, kontakt i mapa. Szybka na telefonie i widoczna w Google.',
     'pc2_l' => 'Rozbudowana strona',
     'pc2_v' => 'od 1000 €',

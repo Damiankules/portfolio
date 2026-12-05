@@ -59,7 +59,7 @@ return [
     'r2_f4' => 'Telefone: mygtukai Skambinti ir Rašyti',
     'pc_l' => 'Kiek kainuoja svetainė',
     'pc1_l' => 'Paprasta svetainė',
-    'pc1_v' => 'nuo 300 €',
+    'pc1_v' => 'nuo 200 €',
     'pc1_p' => 'Verslo vizitinė svetainė: paslaugos, nuotraukos, darbo laikas, kontaktai ir žemėlapis. Greita telefone ir matoma „Google“.',
     'pc2_l' => 'Didesnė svetainė',
     'pc2_v' => 'nuo 1000 €',

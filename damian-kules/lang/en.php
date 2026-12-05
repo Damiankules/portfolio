@@ -59,7 +59,7 @@ return [
     'r2_f4' => 'On a phone: Call and Write buttons',
     'pc_l' => 'What a website costs',
     'pc1_l' => 'Simple website',
-    'pc1_v' => 'from €300',
+    'pc1_v' => 'from €200',
     'pc1_p' => 'A business card site: your offer, photos, opening hours, contact and map. Fast on a phone and visible on Google.',
     'pc2_l' => 'Larger website',
     'pc2_v' => 'from €1,000',
