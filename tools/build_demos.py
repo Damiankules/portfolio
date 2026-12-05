@@ -8,6 +8,9 @@ Shared layout and behaviour: demo/demo.css and demo/demo.js. Fonts are served fr
 """
 import html, json, os, shutil, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from demo_i18n import table  # noqa: E402  Polish and Lithuanian texts
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'damian-kules', 'demo')
 FS = sys.argv[1] if len(sys.argv) > 1 else None
@@ -18,17 +21,26 @@ DK_PHONE = '+370 600 686 22'
 DK_EMAIL = 'damiankules7@gmail.com'
 
 
+LATIN = ('U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,'
+         'U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD')
+# the Polish and Lithuanian letters (ą ę ė į ł ś ų ū ž ...) live in the latin-ext files; the browser fetches them only on pages that use them
+LATIN_EXT = ('U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,'
+             'U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF')
+
+
 def font_css(fonts):
     """fonts: [(family, package, [(weight, style), ...])] -> @font-face rules; copies the files when a source is given."""
     out = []
     for fam, pkg, faces in fonts:
         for w, s in faces:
-            fn = f'{pkg}-latin-{w}-{s}.woff2'
-            if FS:
-                os.makedirs(os.path.join(OUT, 'fonts'), exist_ok=True)
-                shutil.copy(os.path.join(FS, pkg, 'files', fn), os.path.join(OUT, 'fonts', fn))
-            assert os.path.exists(os.path.join(OUT, 'fonts', fn)), fn
-            out.append(f"@font-face{{font-family:'{fam}';font-style:{s};font-weight:{w};font-display:swap;src:url(fonts/{fn}) format('woff2')}}")
+            for sub, rng in (('latin-ext', LATIN_EXT), ('latin', LATIN)):
+                fn = f'{pkg}-{sub}-{w}-{s}.woff2'
+                if FS:
+                    os.makedirs(os.path.join(OUT, 'fonts'), exist_ok=True)
+                    shutil.copy(os.path.join(FS, pkg, 'files', fn), os.path.join(OUT, 'fonts', fn))
+                assert os.path.exists(os.path.join(OUT, 'fonts', fn)), fn
+                out.append(f"@font-face{{font-family:'{fam}';font-style:{s};font-weight:{w};font-display:swap;"
+                           f"src:url(fonts/{fn}) format('woff2');unicode-range:{rng}}}")
     return '\n'.join(out)
 
 
@@ -89,7 +101,7 @@ def visit(d):
 
 
 def page(key, d):
-    names = {'svc': d['book'].get('svc_name', 'a service'), 'day': 'a day', 'time': 'a time', 'guests': 'number of guests',
+    names = {'svc': d['book'].get('svc_name', 'a service'), 'barber': 'a barber', 'day': 'a day', 'time': 'a time', 'guests': 'number of guests',
              'type': 'a project type', 'size': 'a size', 'when': 'a start'}
     cfg = {'id': key, 'hours': [h or None for h in d['hours']], 'slots': d['book'].get('slots', []), 'need': d['book']['need'],
            'names': names, 'sum': d['book']['sum'], 'doneTitle': d['book'].get('done_title', 'Thank you')}
@@ -123,6 +135,7 @@ def page(key, d):
 </main>
 <footer class="foot"><div class="w"><span class="lg">{d['logo']}</span><span>© <span data-year>2026</span> {E(d['name'])} · {E(d['address'])}</span><span>Concept site · design and code: Damian Kules</span></div></footer>
 <script type="application/json" id="cfg">{json.dumps(cfg)}</script>
+<script type="application/json" id="i18n">{json.dumps(table(key), ensure_ascii=False).replace("</", "<\\/")}</script>
 <script src="demo.js" defer></script>
 </body>
 </html>
@@ -312,10 +325,10 @@ body{position:relative}
 .fx{position:absolute;left:0;right:0;top:0;height:1200px;overflow:hidden;pointer-events:none;z-index:-1}
 .glow{position:absolute;right:-180px;top:-140px;width:min(760px,90vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#C6FF3D 0%,rgba(198,255,61,.33) 35%,rgba(198,255,61,0) 68%);filter:blur(10px);pointer-events:none;z-index:-1}
 .str{position:absolute;right:6%;top:150px;width:min(520px,60vw);height:600px;background:repeating-linear-gradient(-55deg,rgba(243,243,238,.08) 0 2px,transparent 2px 22px);clip-path:polygon(20% 0,100% 0,80% 100%,0 100%);pointer-events:none;z-index:-1}
-.hero h1{font-family:"Archivo Black";font-size:clamp(4.4rem,14vw,12.4rem);line-height:.84;letter-spacing:-.05em;text-transform:uppercase;padding-top:clamp(16px,3vw,30px)}
+.hero h1{font-family:"Archivo Black";font-size:clamp(2.6rem,13vw,12.4rem);line-height:.84;letter-spacing:-.05em;text-transform:uppercase;padding-top:clamp(16px,3vw,30px)}
 .hero h1 .o{color:transparent;-webkit-text-stroke:2px var(--fg)}.hero h1 .l{color:var(--ac)}
 .hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-top:clamp(30px,5vw,56px)}
-.st{display:flex;gap:clamp(28px,5vw,64px)}
+.st{display:flex;flex-wrap:wrap;gap:clamp(20px,5vw,64px)}
 .st b{display:block;font-family:"Archivo Black";font-size:clamp(2.4rem,4.4vw,3.6rem);letter-spacing:-.04em;line-height:1.1}.st span{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}
 .cl{width:min(100%,400px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
 .cl h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin-bottom:8px}

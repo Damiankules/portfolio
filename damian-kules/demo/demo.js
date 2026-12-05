@@ -17,18 +17,43 @@ $(".cb-t b").textContent=l.t;$(".cb-t span").textContent="· "+l.s;
 var bk=$(".cb-back");$("span",bk).textContent=l.b;bk.href=home;
 var go=$(".cb-go");$("span",go).textContent=l.g;go.href=home+"#contact";
 
+/* ---- the whole page in Polish or Lithuanian: every text node, placeholder, alt and chip value has its
+   translation in #i18n (written by tools/build_demos.py from tools/demo_i18n.py); prices are reformatted here ---- */
+var J={en:{dn:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],mn:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+  td:"Today",tm:"Tomorrow",on:"Open now",off:"Closed now",ch:"Please choose: ",fi:"Please fill in: "},
+ pl:{dn:["Pon","Wt","Śr","Czw","Pt","Sob","Nd"],mn:["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"],
+  td:"Dziś",tm:"Jutro",on:"Teraz otwarte",off:"Teraz zamknięte",ch:"Wybierz: ",fi:"Uzupełnij: "},
+ lt:{dn:["Pr","An","Tr","Kt","Pn","Št","Sk"],mn:["sau","vas","kov","bal","geg","bir","lie","rgp","rgs","spa","lap","grd"],
+  td:"Šiandien",tm:"Rytoj",on:"Dabar atidaryta",off:"Dabar uždaryta",ch:"Pasirinkite: ",fi:"Užpildykite: "}}[q];
+function guests(n){n=+n;if(q==="pl")return n+(n===1?" gość":n<5?" goście":" gości");
+ if(q==="lt")return n+(n===1?" svečias":n<10?" svečiai":" svečių");return n+(n===1?" guest":" guests")}
+var TR=null;try{if(q!=="en")TR=JSON.parse(document.getElementById("i18n").textContent)[q]}catch(e){}
+function price(k){var m=k.match(/^(from )?€([\d,.]+)(\/mo)?$/);if(!m)return null;
+ return (m[1]?(q==="pl"?"od ":"nuo "):"")+m[2].replace(",","")+" €"+(m[3]?(q==="pl"?"/mies.":"/mėn."):"")}
+function tr(s){if(!TR||!s)return s;var k=s.trim();if(!k)return s;var v=TR.hasOwnProperty(k)?TR[k]:price(k);
+ return v==null?s:s.match(/^\s*/)[0]+v+s.match(/\s*$/)[0]}
+if(TR){document.documentElement.lang=q;
+ document.title=document.title.replace(": concept website by Damian Kules",q==="pl"?": przykładowa strona, Damian Kules":": svetainės pavyzdys, Damian Kules");
+ var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;
+  return p.closest("script,style,.cbar")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),tn=[];
+ while(w.nextNode())tn.push(w.currentNode);
+ tn.forEach(function(n){var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
+ ["placeholder","alt","aria-label","title","data-v","data-n"].forEach(function(a){
+  $$("["+a+"]").forEach(function(e){if(!e.closest(".cbar"))e.setAttribute(a,tr(e.getAttribute(a)))})});
+ Object.keys(C.names||{}).forEach(function(k){C.names[k]=tr(C.names[k])});C.doneTitle=tr(C.doneTitle||"Thank you")}
+
 /* ---- tabs ---- */
 $$(".tabs").forEach(function(tl){var tabs=$$(".tab",tl);
  tabs.forEach(function(t){t.addEventListener("click",function(){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on?"true":"false");
   var p=document.getElementById(x.getAttribute("aria-controls"));p.hidden=!on;if(on){p.style.animation="none";void p.offsetWidth;p.style.animation=""}})})})});
 
 /* ---- dates and opening hours ---- */
-var now=new Date(),DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var now=new Date(),DN=J.dn,MN=J.mn;
 function wd(d){return (d.getDay()+6)%7}
 function mins(s){var p=s.split(":");return (+p[0])*60+(+p[1])}
 function isOpen(d){var h=C.hours[wd(d)];if(!h)return false;var p=h.split("-"),m=d.getHours()*60+d.getMinutes();return m>=mins(p[0])&&m<mins(p[1])}
 $$(".hrs div").forEach(function(r,i){if(i===wd(now))r.classList.add("today")});
-$$(".now").forEach(function(e){var o=isOpen(now);e.classList.toggle("open",o);$("span",e).textContent=o?"Open now":"Closed now"});
+$$(".now").forEach(function(e){var o=isOpen(now);e.classList.toggle("open",o);$("span",e).textContent=o?J.on:J.off});
 $$("[data-year]").forEach(function(e){e.textContent=now.getFullYear()});
 
 /* free slots: a day is bookable when the place is open; some slots are already taken (always the same ones for
@@ -38,7 +63,7 @@ function key(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function days(){var out=[];for(var i=0;out.length<8&&i<14;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);out.push({d:d,off:!C.hours[wd(d)]||(i===0&&!slots(d).some(function(s){return !s.off}))})}return out}
 function slots(d){var today=key(d)===key(now),m=now.getHours()*60+now.getMinutes();
  return (C.slots||[]).map(function(s){return {t:s,off:(today&&mins(s)<=m+30)||hash(C.id+key(d)+s)%4===0}})}
-function dayLabel(d,i){return i===0?"Today":i===1?"Tomorrow":DN[wd(d)]+" "+d.getDate()}
+function dayLabel(d,i){return i===0?J.td:i===1?J.tm:DN[wd(d)]+" "+d.getDate()}
 
 /* ---- booking form ---- */
 var bw=$(".bw");
@@ -59,12 +84,12 @@ if(bw){var f=$("form",bw),st={},err=$(".err",bw),dayBox=$('[data-k="day"]',f),ti
  window.dkBook=function(di,t){pickDay(di,t);$("#book").scrollIntoView({behavior:"smooth"})};
  f.addEventListener("submit",function(e){e.preventDefault();
   var miss=(C.need||[]).filter(function(k){return !st[k]});
-  if(miss.length){err.textContent="Please choose: "+miss.map(function(k){return C.names[k]||k}).join(", ")+".";return}
+  if(miss.length){err.textContent=J.ch+miss.map(function(k){return C.names[k]||k}).join(", ")+".";return}
   var bad=$$("[required]",f).filter(function(i){return !i.value.trim()||!i.checkValidity()});
-  if(bad.length){err.textContent="Please fill in: "+bad.map(function(i){return i.getAttribute("data-n")}).join(", ")+".";bad[0].focus();return}
+  if(bad.length){err.textContent=J.fi+bad.map(function(i){return i.getAttribute("data-n")}).join(", ")+".";bad[0].focus();return}
   var nm=($('[name="name"]',f)||{value:""}).value.trim().split(" ")[0];
   var parts=(C.sum||[]).map(function(k){if(k==="plate"){var p=$('[name="plate"]',f);return p&&p.value.trim()?p.value.trim().toUpperCase():""}
-   if(k==="guests")return st.guests?st.guests+(st.guests==="1"?" guest":" guests"):"";return st[k]||""}).filter(Boolean);
+   if(k==="guests")return st.guests?guests(st.guests):"";return st[k]||""}).filter(Boolean);
   $(".done h3",bw).textContent=(C.doneTitle||"Thank you")+(nm?", "+nm:"")+"!";
   $(".done .sum",bw).textContent=parts.join(" · ");
   bw.classList.add("ok");bw.scrollIntoView({behavior:"smooth",block:"center"})});
