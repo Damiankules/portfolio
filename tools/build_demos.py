@@ -12,7 +12,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'damian-kules', 'demo')
 FS = sys.argv[1] if len(sys.argv) > 1 else None
 E = html.escape
-PHONE = '+44 20 7946 0{:03d}'      # numbers reserved for fiction
+# the Call and Write buttons of every demo reach Damian himself (same as config.php), so a visitor who tries
+# them gets a real answer; the businesses and their addresses stay fictional
+DK_PHONE = '+370 600 686 22'
+DK_EMAIL = 'damiankules7@gmail.com'
 
 
 def font_css(fonts):
@@ -170,7 +173,7 @@ D['cafe'] = dict(
               groups=[('guests', 'Guests', ['1', '2', '3', '4', '5', '6'])], slots=['08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30'],
               need=['guests', 'day', 'time'], sum=['guests', 'day', 'time'], button='Book a table', done='We will keep the table for 15 minutes.'),
     hours=['07:30-18:00', '07:30-18:00', '07:30-18:00', '07:30-18:00', '07:30-19:00', '08:30-19:00', '09:00-16:00'],
-    visit_head=('Find us', 'Two streets from <em>the square.</em>'), address='Linden Street 12, Old Town', phone=PHONE.format(112), email='hello@mila.example')
+    visit_head=('Find us', 'Two streets from <em>the square.</em>'), address='Linden Street 12, Old Town', phone=DK_PHONE, email=DK_EMAIL)
 
 # ---------------------------------------------------------------- 2. barber
 D['barber'] = dict(
@@ -212,7 +215,7 @@ D['barber'] = dict(
               slots=['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'],
               need=['svc', 'day', 'time'], sum=['svc', 'barber', 'day', 'time'], button='Book the chair', done='See you soon. Arrive five minutes early.'),
     hours=['10:00-20:00', '10:00-20:00', '10:00-20:00', '10:00-20:00', '10:00-20:00', '09:00-16:00', ''],
-    visit_head=('Visit', 'Corner of <em>Mill</em> Street.'), address='Mill Street 4, Riverside', phone=PHONE.format(204), email='book@northcut.example')
+    visit_head=('Visit', 'Corner of <em>Mill</em> Street.'), address='Mill Street 4, Riverside', phone=DK_PHONE, email=DK_EMAIL)
 
 # ---------------------------------------------------------------- 3. restaurant
 D['restaurant'] = dict(
@@ -257,7 +260,7 @@ D['restaurant'] = dict(
               need=['guests', 'day', 'time'], sum=['guests', 'day', 'time'], button='Reserve', message='Allergies or a special occasion? (optional)',
               done_title='Grazie', done='Your table will be waiting.'),
     hours=['', '17:00-23:00', '17:00-23:00', '17:00-23:00', '17:00-23:30', '17:00-23:30', '13:00-22:00'],
-    visit_head=('Find us', 'By the <em>old</em> harbour.'), address='Via Lanterna 9, old harbour', phone=PHONE.format(318), email='tavola@osterialuce.example')
+    visit_head=('Find us', 'By the <em>old</em> harbour.'), address='Via Lanterna 9, old harbour', phone=DK_PHONE, email=DK_EMAIL)
 
 # ---------------------------------------------------------------- 4. beauty salon
 D['salon'] = dict(
@@ -294,7 +297,7 @@ D['salon'] = dict(
               slots=['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'], svc_name='a treatment',
               need=['svc', 'day', 'time'], sum=['svc', 'day', 'time'], button='Book the treatment', done='We look forward to seeing you.'),
     hours=['', '09:00-19:00', '09:00-19:00', '09:00-19:00', '09:00-19:00', '09:00-15:00', ''],
-    visit_head=('Visit', 'A small door, <em>a calm</em> room.'), address='Garden Lane 3, first floor', phone=PHONE.format(427), email='hello@solstudio.example')
+    visit_head=('Visit', 'A small door, <em>a calm</em> room.'), address='Garden Lane 3, first floor', phone=DK_PHONE, email=DK_EMAIL)
 
 # ---------------------------------------------------------------- 5. gym
 D['gym'] = dict(
@@ -335,7 +338,7 @@ body{position:relative}
               slots=['07:00', '08:00', '12:15', '17:00', '18:30', '19:30'], svc_name='a class',
               need=['svc', 'day', 'time'], sum=['svc', 'day', 'time'], button='Book the class', done_title='You are in', done='Bring water and a towel.'),
     hours=['00:00-24:00'] * 7,
-    visit_head=('Visit', 'Open <em>every</em> hour of the year.'), address='Foundry Road 21, Dock Quarter', phone=PHONE.format(533), email='team@ironhouse.example')
+    visit_head=('Visit', 'Open <em>every</em> hour of the year.'), address='Foundry Road 21, Dock Quarter', phone=DK_PHONE, email=DK_EMAIL)
 
 # ---------------------------------------------------------------- 6. dentist
 D['dental'] = dict(
@@ -379,7 +382,7 @@ D['dental'] = dict(
               slots=['08:00', '09:00', '10:30', '12:00', '13:30', '15:00', '16:30', '18:00', '19:00'], svc_name='a reason for the visit',
               need=['svc', 'day', 'time'], sum=['svc', 'day', 'time'], button='Book the visit', done='We will text you a confirmation.'),
     hours=['08:00-20:00', '08:00-20:00', '08:00-20:00', '08:00-20:00', '08:00-18:00', '09:00-14:00', ''],
-    visit_head=('Visit', 'Right in the <em>centre.</em>'), address='Market Square 7, second floor', phone=PHONE.format(641), email='visit@dentia.example')
+    visit_head=('Visit', 'Right in the <em>centre.</em>'), address='Market Square 7, second floor', phone=DK_PHONE, email=DK_EMAIL)
 
 # ---------------------------------------------------------------- 7. car service
 D['auto'] = dict(
@@ -422,7 +425,7 @@ D['auto'] = dict(
               slots=['08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00'], time_label='Drop-off time',
               need=['svc', 'day', 'time'], sum=['plate', 'svc', 'day', 'time'], button='Book the service', done='Bring the car at the drop-off time.'),
     hours=['08:00-18:00', '08:00-18:00', '08:00-18:00', '08:00-18:00', '08:00-18:00', '09:00-14:00', ''],
-    visit_head=('// Visit', 'Easy to <em>find</em>, easy to park.'), address='Ring Road 88, Industrial Park', phone=PHONE.format(752), email='service@motora.example')
+    visit_head=('// Visit', 'Easy to <em>find</em>, easy to park.'), address='Ring Road 88, Industrial Park', phone=DK_PHONE, email=DK_EMAIL)
 
 # ---------------------------------------------------------------- 8. architecture studio
 D['arch'] = dict(
@@ -464,7 +467,7 @@ D['arch'] = dict(
               message='The site, the budget, anything you already know (optional)',
               need=['type', 'size', 'when'], sum=['type', 'size', 'when'], button='Send', done='We will reply within two working days.'),
     hours=['09:00-17:00', '09:00-17:00', '09:00-17:00', '09:00-17:00', '09:00-16:00', '', ''],
-    visit_head=('Studio', 'Visits by <em>appointment.</em>'), address='Harbour Lane 2, North Quay', phone=PHONE.format(866), email='studio@ateliernord.example')
+    visit_head=('Studio', 'Visits by <em>appointment.</em>'), address='Harbour Lane 2, North Quay', phone=DK_PHONE, email=DK_EMAIL)
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
