@@ -13,7 +13,7 @@ Strona portfolio (EN / PL / LT) w czystym PHP, bez bazy danych i bez frameworka.
 2. Folder `storage/` musi mieć prawo zapisu (zwykle ma; jeśli nie, ustaw 755).
 3. W panelu hostingu włącz darmowy certyfikat SSL (Let's Encrypt) dla domeny i dla `www`.
 4. Skopiuj `.env.example` jako `.env` i uzupełnij:
-   - `SITE_URL=https://twojadomena.lt`: od tej chwili `http://` i wariant z `www` (albo bez) przekierowują na ten adres (301), a przeglądarki dostają nagłówek HSTS. Ustaw dopiero wtedy, gdy `https://` już działa.
+   - `SITE_URL=https://vetro.lt`: od tej chwili `http://` i wariant z `www` (albo bez) przekierowują na ten adres (301), a przeglądarki dostają nagłówek HSTS. Ustaw dopiero wtedy, gdy `https://` już działa.
    - `MAIL_FROM` i dane SMTP z panelu hostingu (zakładka z kontami e-mail): `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_SECURE` (`tls`), `SMTP_USER`, `SMTP_PASS`. Bez SMTP strona użyje `mail()`, ale wtedy maile częściej trafiają do spamu.
    - `LEGAL_BUSINESS_ID` (np. `Individualios veiklos pažyma Nr. …`), a jeśli dotyczy, `LEGAL_VAT_ID` i `LEGAL_ADDRESS`. Pokazują się w stopce i w polityce prywatności.
 5. Wyślij sobie wiadomość z formularza. Jeśli nie przyjdzie, zajrzyj do `storage/mail-errors.log`.

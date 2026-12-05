@@ -6,8 +6,8 @@ $ogImage = site_origin() . img('og.jpg');
 $indexable = $page !== '404';
 $url = $indexable ? page_url($page, $lang, [], true) : '';
 $title = match ($page) {
-    'privacy' => t('privacy') . ' · ' . e(config('name')),
-    '404' => t('nf_t') . ' · ' . e(config('name')),
+    'privacy' => t('privacy') . ' · ' . e(config('brand', config('name'))),
+    '404' => t('nf_t') . ' · ' . e(config('brand', config('name'))),
     default => t('meta_title'),
 };
 $description = $page === 'privacy' ? t('pv_desc') : t('meta_desc');
@@ -18,7 +18,8 @@ $verify = array_filter([
 $jsonLd = [
     '@context' => 'https://schema.org',
     '@type' => 'ProfessionalService',
-    'name' => config('name'),
+    'name' => config('brand', config('name')),
+    'founder' => ['@type' => 'Person', 'name' => config('name')],
     'description' => $tx['meta_desc'] ?? '',
     'url' => lang_url($lang, [], true),
     'image' => $ogImage,
@@ -46,7 +47,7 @@ $fonts = ['mona-sans-latin-800-normal.woff2', 'mona-sans-latin-400-normal.woff2'
 <?php endforeach; ?>
 <link rel="alternate" hreflang="x-default" href="<?= e(page_url($page, default_lang(), [], true)) ?>">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="<?= e(config('name')) ?>">
+<meta property="og:site_name" content="<?= e(config('brand', config('name'))) ?>">
 <meta property="og:title" content="<?= $title ?>">
 <meta property="og:description" content="<?= $description ?>">
 <meta property="og:url" content="<?= e($url) ?>">

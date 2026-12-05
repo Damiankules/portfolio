@@ -163,7 +163,7 @@ return [
         'theme' => 'spalvos',
     ],
     'g_title' => 'Slinkite<br>ir žiūrėkite',
-    'meta_title' => 'Damian Kules · Svetainės bet kokiam verslui',
+    'meta_title' => 'Vetro · Svetainės bet kokiam verslui · Damian Kules',
     'meta_desc' => 'Svetainės verslui visame pasaulyje, mažam ir dideliam. Dizainas, programavimas ir SEO: Damian Kules.',
     'f_new' => 'Nauja žinutė',
     'f_to' => 'Kam: Damian Kules',

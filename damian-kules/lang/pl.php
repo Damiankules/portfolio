@@ -163,7 +163,7 @@ return [
         'theme' => 'kolory',
     ],
     'g_title' => 'Przewiń<br>i zobacz',
-    'meta_title' => 'Damian Kules · Strony internetowe dla każdej firmy',
+    'meta_title' => 'Vetro · Strony internetowe dla każdej firmy · Damian Kules',
     'meta_desc' => 'Strony internetowe dla firm z całego świata, małych i dużych. Projekt, kod i SEO: Damian Kules.',
     'f_new' => 'Nowa wiadomość',
     'f_to' => 'Do: Damian Kules',

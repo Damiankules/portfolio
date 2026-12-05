@@ -153,7 +153,7 @@ function request_host(): string
     return strtolower((string) preg_replace('/[^A-Za-z0-9.:\-\[\]]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost')));
 }
 
-/** Scheme and host, e.g. https://damiankules.lt (from config site_url when set). */
+/** Scheme and host, e.g. https://vetro.lt (from config site_url when set). */
 function site_origin(): string
 {
     $url = rtrim((string) config('site_url', ''), '/');

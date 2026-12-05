@@ -163,7 +163,7 @@ return [
         'theme' => 'colours',
     ],
     'g_title' => 'Scroll<br>to explore',
-    'meta_title' => 'Damian Kules · Websites for any business',
+    'meta_title' => 'Vetro · Websites for any business · Damian Kules',
     'meta_desc' => 'Websites for businesses all over the world, big or small. Design, code and SEO by Damian Kules.',
     'f_new' => 'New message',
     'f_to' => 'To: Damian Kules',

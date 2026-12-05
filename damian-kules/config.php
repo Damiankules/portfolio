@@ -2,11 +2,12 @@
 // Site settings. Values written as env('NAME', ...) can also be set in the .env file
 // (copy .env.example to .env). Passwords belong only in .env, never in this file.
 return [
-    'name'  => 'Damian Kules',
+    'brand' => 'Vetro',                    // studio name: logo, footer, page titles (the domain is vetro.lt)
+    'name'  => 'Damian Kules',             // the person behind it: shown next to the brand
     'email' => 'damiankules7@gmail.com',   // shown on the page; contact form messages are sent here
     'phone' => '+370 600 686 22',          // shown on the page exactly like this
 
-    // Full address of the site without a slash at the end, e.g. 'https://damiankules.lt'.
+    // Full address of the site without a slash at the end, e.g. 'https://vetro.lt'.
     // Set it once HTTPS works: every visit to http:// or to the other variant (www / no www)
     // is then sent to this address with a 301 redirect. Empty = no redirects.
     'site_url' => env('SITE_URL', ''),
@@ -36,7 +37,7 @@ return [
     // Contact form.
     'mail' => [
         'enabled' => true,                                 // send every message by e-mail
-        'from'    => env('MAIL_FROM', ''),                 // e.g. 'strona@damiankules.lt'; empty = no-reply@<your domain>
+        'from'    => env('MAIL_FROM', ''),                 // e.g. 'strona@vetro.lt'; empty = no-reply@<your domain>
         'subject' => 'Nowa wiadomość ze strony',           // subject of the e-mails you receive
     ],
     // SMTP (better delivery than PHP mail()). Empty host = PHP mail(). Set these in .env.

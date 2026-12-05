@@ -9,7 +9,7 @@ $en = texts('en');
 $names = ['en' => 'English', 'pl' => 'Polski', 'lt' => 'Lietuvių'];
 header('Content-Type: text/plain; charset=UTF-8');
 
-$out = '# ' . config('name') . "\n\n";
+$out = '# ' . config('brand', config('name')) . ' (' . config('name') . ")\n\n";
 $out .= '> ' . ($en['lead'] ?? '') . ' ' . ($en['ct_p'] ?? '') . "\n\n";
 $out .= ($en['ab_p'] ?? '') . "\n\n";
 $out .= "## Pages\n\n";

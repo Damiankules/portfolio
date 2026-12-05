@@ -4,7 +4,7 @@ $home = $page === 'home' ? '' : lang_url($lang);
 ?>
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="<?= e($home) ?>#top"><i>.</i><?= e(upper((string) config('name'))) ?></a>
+    <a class="logo" href="<?= e($home) ?>#top"><i>.</i><?= e(upper((string) config('brand', config('name')))) ?></a>
 <?php if ($page === 'home'): ?>
     <nav class="links" aria-label="Menu">
       <a href="#real" data-i="nav7"><?= t('nav7') ?></a>
