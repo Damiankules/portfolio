@@ -19,7 +19,7 @@ export default function PrivacyPage() {
 
           <h2>Duomenų valdytojas</h2>
           <p>
-            {site.owner}, vykdantis individualią veiklą (individualios veiklos pažymos Nr. {site.ivp}), toliau — „mes“.<br />
+            Svetainės {site.name} savininkas (toliau — „mes“).<br />
             El. paštas: <a href={`mailto:${site.email}`}>{site.email}</a>, telefonas: <a href={site.phoneHref}>{site.phone}</a>.
           </p>
 
