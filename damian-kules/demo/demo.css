@@ -9,14 +9,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .w{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
 
 /* the bar that says this is a concept */
-.cbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:16px;padding:9px clamp(14px,3vw,24px);background:#111;color:#F3F2EE;font:500 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;border-bottom:1px solid rgba(255,255,255,.08)}
+/* the concept bar: in the portfolio's own colours (navy and gold), with a clear way back on the left */
+.cbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:9px clamp(12px,3vw,24px);background:#0B1A30;color:#F3F1EA;font:500 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;border-bottom:1px solid rgba(232,182,76,.25);box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}
+.cbar svg{flex:none}
+.cb-back{display:inline-flex;align-items:center;gap:7px;padding:7px 14px 7px 10px;border-radius:99px;border:1px solid rgba(243,241,234,.35);color:#F3F1EA;font-weight:600;white-space:nowrap;text-decoration:none;transition:background .2s,border-color .2s}
+.cb-back svg{width:15px;height:15px}
+.cb-back:hover,.cb-back:focus-visible{background:rgba(243,241,234,.12);border-color:#F3F1EA}
 .cb-t{margin-right:auto;display:flex;align-items:center;gap:9px;min-width:0}
-.cb-t i{width:8px;height:8px;border-radius:50%;background:#FF6B2D;flex:none;box-shadow:0 0 0 4px rgba(255,107,45,.2)}
-.cb-t span{color:#B9B7B1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cb-back{color:#B9B7B1;white-space:nowrap}.cb-back:hover{color:#fff}
-.cb-go{background:#FF6B2D;color:#111;padding:7px 13px;border-radius:99px;font-weight:600;white-space:nowrap}
-@media (max-width:760px){.cb-t span{display:none}}
-@media (max-width:420px){.cb-back{display:none}}
+.cb-t i{width:8px;height:8px;border-radius:50%;background:#E8B64C;flex:none;box-shadow:0 0 0 4px rgba(232,182,76,.22)}
+.cb-t b{color:#E8B64C;font-weight:600}
+.cb-t span{color:rgba(243,241,234,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-go{display:inline-flex;align-items:center;gap:7px;background:#E8B64C;color:#0B1A30;padding:8px 15px;border-radius:99px;font-weight:700;white-space:nowrap;text-decoration:none;transition:background .2s}
+.cb-go svg{width:11px;height:11px}
+.cb-go:hover,.cb-go:focus-visible{background:#F2C76A}
+.cbar a:focus-visible{outline:2px solid #E8B64C;outline-offset:2px}
+@media (max-width:860px){.cb-t span{display:none}}
+@media (max-width:560px){.cb-t{display:none}.cb-back{margin-right:auto}.cbar{gap:8px}}
+@media (max-width:360px){.cbar{font-size:12px}.cb-back{padding:6px 11px 6px 8px}.cb-go{padding:7px 11px}}
 
 /* navigation */
 .nav{display:flex;align-items:center;gap:clamp(18px,3vw,38px);padding:22px clamp(20px,4vw,56px);position:relative;z-index:5}

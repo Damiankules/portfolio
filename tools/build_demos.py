@@ -112,7 +112,7 @@ def page(key, d):
 </style>
 </head>
 <body>
-<div class="cbar"><span class="cb-t"><i></i><b>Concept</b><span>· a fictional business, a sample design by Damian Kules</span></span><a class="cb-back" href="../">← Back to portfolio</a><a class="cb-go" href="../#contact">I want a site like this ↗</a></div>
+<div class="cbar"><a class="cb-back" href="../"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span>Back to portfolio</span></a><span class="cb-t"><i></i><b>Concept</b><span>· a fictional business, a sample design by Damian Kules</span></span><a class="cb-go" href="../#contact"><span>I want a site like this</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5"/></svg></a></div>
 <header class="nav"><a class="lg" href="#">{d['logo']}</a><nav class="ln">{links}</nav><a class="btn cta" href="#book">{E(d['cta'])}</a></header>
 <main>
 {d['hero']}
