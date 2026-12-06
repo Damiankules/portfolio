@@ -28,7 +28,9 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  if(!gl||!gl.getExtension("EXT_color_buffer_float"))return;   // no smoke: the frame stays plain (its background colour)
  // the smoke's colour comes from the stylesheet (--hx-smoke: r g b)
  var TINT=(getComputedStyle(fr).getPropertyValue("--hx-smoke").trim()||"1 1 1").split(/[\s,]+/).map(Number);if(TINT.length!==3||TINT.some(isNaN))TINT=[1,1,1];
- var CURL=30,UP=260,WIND=30,VDIS=.25,ITER=20,phone=innerWidth<640;
+ var CURL=30,UP=260,WIND=30,VDIS=.25,ITER=12,phone=innerWidth<640;
+ // weak devices (little memory or few cores) get no smoke at all: the frame stays plain and the page stays smooth
+ if((navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2))return;
  // computers get about half the smoke of phones: the sources puff weaker and the smoke fades a little faster
  var DDIS=phone?.62:.78,AMT=phone?1:.55;
  var VS="#version 300 es\nin vec2 a;out vec2 u,uL,uR,uT,uB;uniform vec2 tx;void main(){u=a*.5+.5;uL=u-vec2(tx.x,0.);uR=u+vec2(tx.x,0.);uT=u+vec2(0.,tx.y);uB=u-vec2(0.,tx.y);gl_Position=vec4(a,0.,1.);}";
@@ -66,9 +68,9 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  function grid(n){var ar=cv.width/cv.height;return ar>1?[Math.round(n*ar),n]:[n,Math.round(n/ar)]}
  var vel,dye,dv,cu,pr,ok=false;
  function init(){
-  var r=fr.getBoundingClientRect(),q=Math.min(window.devicePixelRatio||1,1.5);
+  var r=fr.getBoundingClientRect(),q=phone?.75:1;
   cv.width=Math.max(2,Math.round(r.width*q));cv.height=Math.max(2,Math.round(r.height*q));
-  var s=grid(128),d=grid(phone?384:640);
+  var s=grid(phone?80:112),d=grid(phone?256:400);
   vel=dbl(s[0],s[1],gl.RG16F,gl.RG,gl.LINEAR);dye=dbl(d[0],d[1],gl.RGBA16F,gl.RGBA,gl.LINEAR);
   pr=dbl(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);dv=fbo(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);cu=fbo(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);
   ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE}
@@ -103,17 +105,25 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  show();fr.classList.add("gl");
  var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){init();for(var i=0;i<90;i++)run(1/60);show()},200)});
  if(reduce)return;
- var vis=true;if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(fr);
+ var vis=true,raf=0;if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting;wake()}).observe(fr);
+ document.addEventListener("visibilitychange",wake);
  // the cursor (or a finger) pushes the smoke the way it moves
  var px=-1,py=-1;
  fr.addEventListener("pointermove",function(e){var r=fr.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=1-(e.clientY-r.top)/r.height;
   if(px>=0&&(x!==px||y!==py)&&queue.length<8)queue.push([x,y,(x-px)*5200*(r.width/r.height),(y-py)*5200]);px=x;py=y});
  fr.addEventListener("pointerleave",function(){px=-1});
- var last=performance.now();
- function frame(now){var dt=Math.min((now-last)/1000,1/30);last=now;
-  if(vis&&!document.hidden&&dt>0&&!fr.classList.contains("off")){run(dt);show()}
-  requestAnimationFrame(frame)}
- requestAnimationFrame(frame);
+ // self-check: the first 45 frames (under a second on a normal device) set the pace by their average time decides the pace. Slow devices simulate every
+ // other frame; very slow ones keep the smoke as a still picture, so scrolling and clicks never stutter
+ var last=performance.now(),skip=1,tick=0,stopped=false,samp=[];
+ function live(){return vis&&!document.hidden&&!stopped&&!fr.classList.contains("off")}
+ function wake(){if(!raf&&live()){last=performance.now();raf=requestAnimationFrame(frame)}}
+ function frame(now){raf=0;if(!live())return;var gap=now-last;last=now;
+  if(samp.length<45){if(gap>0&&gap<500)samp.push(gap);if(samp.length===45){var avg=samp.reduce(function(a,b){return a+b},0)/45;
+   if(avg>40){stopped=true;return}if(avg>24)skip=2}}
+  if(++tick%skip===0){run(Math.min(gap*skip/1000,1/30));show()}
+  raf=requestAnimationFrame(frame)}
+ new MutationObserver(wake).observe(fr,{attributes:true,attributeFilter:["class"]});
+ wake();
 })();
 
 /* ---------- hero intro: an empty design canvas; a cursor draws the page frame and places each part of the
@@ -288,30 +298,35 @@ var header=$("header.top"),lastY=scrollY,scards=$$(".scard"),sTops=[];
 function stackTops(){sTops=scards.map(function(c){return parseFloat(getComputedStyle(c).top)||0})}
 stackTops();addEventListener("resize",stackTops);
 var revealSec=$(".statement");
+var loopOn=false,still=0;
+function kick(){still=0;if(!loopOn&&!reduce){loopOn=true;requestAnimationFrame(loop)}}
+addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);
 function loop(){
- var y=scrollY;
+ var y=scrollY;if(y===lastY&&gp===gpDone)still++;else still=0;gpDone=gp;
  if(y>lastY+3&&y>240)header.classList.add("hide");else if(y<lastY-3)header.classList.remove("hide");
  lastY=y;
  for(var i=0;i<scards.length;i++){var c=scards[i],r=c.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)continue;
-  if(i<scards.length-1){var nr=scards[i+1].getBoundingClientRect(),tt=clamp(1-(nr.top-sTops[i+1])/c.offsetHeight,0,1);c.style.transform="scale("+(1-.06*tt)+")";c.style.filter="brightness("+(1-.12*tt)+")"}
+  if(i<scards.length-1){var nr=scards[i+1].getBoundingClientRect(),tt=clamp(1-(nr.top-sTops[i+1])/c.offsetHeight,0,1);c.style.transform="scale("+(1-.06*tt)+")";if(c._dim)c._dim.style.opacity=(.12*tt).toFixed(3)}
   var img=c.querySelector(".scard-r img");if(img)img.style.transform="translate3d(0,"+(clamp(r.top/innerHeight,-1,1)*-36)+"px,0) scale(1.06)"}
  var rr=revealSec.getBoundingClientRect();
  if(rr.top<innerHeight&&rr.bottom>0&&rChars.length){var p=clamp((innerHeight*.85-rr.top)/(rr.height+innerHeight*.35),0,1),lit=Math.round(p*rChars.length);
   if(lit!==lastLit){for(var j=0;j<rChars.length;j++)rChars[j].classList.toggle("on",j<lit);lastLit=lit}}
  galleryFrame();
- requestAnimationFrame(loop);
+ if(still<20)requestAnimationFrame(loop);else loopOn=false;
 }
-if(!reduce)requestAnimationFrame(loop);
+var gpDone=-1;scards.forEach(function(c){var d=document.createElement("i");d.className="scard-dim";d.setAttribute("aria-hidden","true");c.appendChild(d);c._dim=d});
+kick();
 
 /* ---------- custom cursor dot (desktop) ---------- */
 (function(){
  if(!finePointer||reduce){$("#cring").hidden=true;return}
  var ring=$("#cring"),x=-100,y=-100,tx=-100,ty=-100;
+ var run=false;
  addEventListener("pointermove",function(e){tx=e.clientX;ty=e.clientY;ring.classList.add("on");
-  ring.classList.toggle("hov",!!(e.target.closest&&e.target.closest("a,button")))});
+  ring.classList.toggle("hov",!!(e.target.closest&&e.target.closest("a,button")));if(!run){run=true;requestAnimationFrame(f)}},{passive:true});
  document.addEventListener("pointerleave",function(){ring.classList.remove("on")});
- (function f(){x+=(tx-x)*.22;y+=(ty-y)*.22;ring.style.transform="translate3d("+x+"px,"+y+"px,0)";
-  requestAnimationFrame(f)})();
+ function f(){x+=(tx-x)*.22;y+=(ty-y)*.22;if(Math.abs(tx-x)<.3&&Math.abs(ty-y)<.3){x=tx;y=ty;run=false}
+  ring.style.transform="translate3d("+x+"px,"+y+"px,0)";if(run)requestAnimationFrame(f)}
 })();
 
 /* ---------- footer wordmark fits the width ---------- */
