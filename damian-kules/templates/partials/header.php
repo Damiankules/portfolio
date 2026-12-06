@@ -11,6 +11,7 @@ $home = $page === 'home' ? '' : lang_url($lang);
       <a href="#work" data-i="nav5"><?= t('nav5') ?></a>
       <a href="#services" data-i="nav2"><?= t('nav2') ?></a>
       <a href="#process" data-i="nav3"><?= t('nav3') ?></a>
+      <a href="#pricing" data-i="nav8"><?= t('nav8') ?></a>
       <a href="#about" data-i="nav4"><?= t('nav4') ?></a>
     </nav>
 <?php endif; ?>

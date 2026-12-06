@@ -381,5 +381,8 @@ $("#toTop").addEventListener("click",function(){if(lenis)lenis.scrollTo(0);else 
   var on=chips.filter(function(x){return x.getAttribute("aria-pressed")==="true"}).map(function(x){return x.textContent.trim()});
   var rest=ta.value.replace(/^\[[^\]\n]*\]\s?/,"");ta.value=(on.length?"["+on.join(", ")+"] ":"")+rest;ta.removeAttribute("aria-invalid")})})})();
 
+/* ---------- "Ask about this package" writes the package into the message box ---------- */
+$$("[data-pick]").forEach(function(a){a.addEventListener("click",function(){var m=$("#f-msg"),p=a.getAttribute("data-pick");if(!m||!p||m.value.indexOf(p)>=0)return;m.value=(m.value?m.value.replace(/\s+$/,"")+"\n":"")+p+" "})});
+
 setLang(lang);
 })();

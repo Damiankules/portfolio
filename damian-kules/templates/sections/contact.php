@@ -1,5 +1,5 @@
 <?php
-// (06) Contact: the two starting prices, the e-mail and phone tiles and the contact form (sent to contact.php).
+// (08) Contact: the e-mail and phone tiles (with WhatsApp) and the contact form (sent to contact.php).
 $email = (string) config('email');
 $phone = (string) config('phone');
 $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
@@ -9,11 +9,6 @@ $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
       <div class="sec-top" style="margin-bottom:24px"><span class="lbl" data-i="ct_l"><?= t('ct_l') ?></span><span></span></div>
       <h2 data-fx="words" data-i="ct_h"><?= t('ct_h') ?></h2>
       <p class="intro" data-i="ct_p"><?= t('ct_p') ?></p>
-      <div class="pz-list" role="group" aria-labelledby="pzL"><span class="lbl" id="pzL" data-i="pc_l"><?= t('pc_l') ?></span>
-<?php foreach ([1, 2] as $n): ?>
-        <div class="pz rv"><span class="pz-l" data-i="pc<?= $n ?>_l"><?= t('pc' . $n . '_l') ?></span><b data-i="pc<?= $n ?>_v"><?= t('pc' . $n . '_v') ?></b><p data-i="pc<?= $n ?>_p"><?= t('pc' . $n . '_p') ?></p></div>
-<?php endforeach; ?>
-      </div>
       <div class="ways">
         <div class="way way-mail rv">
           <span class="way-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg></span><span class="way-bg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg></span>
@@ -23,7 +18,7 @@ $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
         <div class="way way-tel rv">
           <span class="way-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 3.8h3.1l1.6 4-2 1.3a11 11 0 0 0 5 5l1.3-2 4 1.6v3.1a2 2 0 0 1-2.1 2A15.6 15.6 0 0 1 3.2 5.9a2 2 0 0 1 2-2.1z"/></svg></span><span class="way-bg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 3.8h3.1l1.6 4-2 1.3a11 11 0 0 0 5 5l1.3-2 4 1.6v3.1a2 2 0 0 1-2.1 2A15.6 15.6 0 0 1 3.2 5.9a2 2 0 0 1 2-2.1z"/></svg></span>
           <div class="way-main"><span class="lbl" data-i="phone"><?= t('phone') ?></span><a class="val" href="<?= e(tel_href($phone)) ?>"><?= e($phone) ?></a></div>
-          <div class="acts"><button class="cp" type="button" data-copy="<?= e($phone) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg><span class="cp-t" data-i="copy"><?= t('copy') ?></span></button><a class="go" href="<?= e(tel_href($phone)) ?>"><span data-i="w_tel"><?= t('w_tel') ?></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5"/></svg></a></div>
+          <div class="acts"><button class="cp" type="button" data-copy="<?= e($phone) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg><span class="cp-t" data-i="copy"><?= t('copy') ?></span></button><a class="go go-wa" href="<?= e(wa_href($phone, (string) (texts()['wa_msg'] ?? ''))) ?>" target="_blank" rel="noopener"><span>WhatsApp</span></a><a class="go" href="<?= e(tel_href($phone)) ?>"><span data-i="w_tel"><?= t('w_tel') ?></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5"/></svg></a></div>
         </div>
       </div>
       <div class="reach">

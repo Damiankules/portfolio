@@ -431,3 +431,10 @@ function tel_href(string $phone): string
 {
     return 'tel:' . preg_replace('/[^\d+]/', '', $phone);
 }
+
+/** WhatsApp chat link for the phone number in config.php, with a first message already typed. */
+function wa_href(string $phone, string $text = ''): string
+{
+    $url = 'https://wa.me/' . preg_replace('/\D/', '', $phone);
+    return $text === '' ? $url : $url . '?text=' . rawurlencode($text);
+}

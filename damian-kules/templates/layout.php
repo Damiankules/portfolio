@@ -104,7 +104,7 @@ foreach (['hero', 'gallery'] as $section) {
     require APP_DIR . '/templates/sections/' . $section . '.php';
 }
 echo "</div>\n";
-foreach (['real', 'work', 'services', 'process', 'statement', 'about', 'contact'] as $section) {
+foreach (['real', 'work', 'services', 'process', 'pricing', 'statement', 'about', 'faq', 'contact'] as $section) {
     require APP_DIR . '/templates/sections/' . $section . '.php';
 }
 ?>
@@ -117,6 +117,7 @@ foreach (['real', 'work', 'services', 'process', 'statement', 'about', 'contact'
 <?php require APP_DIR . '/templates/partials/consent.php'; ?>
 <?php endif; ?>
 <?php if ($page === 'home'): ?>
+<a class="wa-fab" href="<?= e(wa_href((string) config('phone'), (string) ($tx['wa_msg'] ?? ''))) ?>" target="_blank" rel="noopener" aria-label="<?= t('wa_a') ?>" title="<?= t('wa_a') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.3 11.3 0 0 0 4.3 3.8c1.6.7 2.3.8 3.1.6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg></a>
 <div class="toast" id="toast" role="status" aria-live="polite"><i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.4l2.6 2.5L10 3.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span></span></div>
 <div class="cring" id="cring" aria-hidden="true"></div>
 
