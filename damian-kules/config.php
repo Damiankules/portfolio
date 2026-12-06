@@ -4,7 +4,7 @@
 return [
     'brand' => 'Vetro',                    // studio name: logo, footer, page titles (the domain is vetro.lt)
     'name'  => 'Damian Kules',             // the person behind it: shown next to the brand
-    'email' => 'damiankules7@gmail.com',   // shown on the page; contact form messages are sent here
+    'email' => 'info@vetro.lt',            // shown on the page (mailbox at Hostinger)
     'phone' => '+370 600 686 22',          // shown on the page exactly like this
 
     // Full address of the site without a slash at the end, e.g. 'https://vetro.lt'.
@@ -39,6 +39,7 @@ return [
         'enabled' => true,                                 // send every message by e-mail
         'from'    => env('MAIL_FROM', ''),                 // e.g. 'strona@vetro.lt'; empty = no-reply@<your domain>
         'subject' => 'Nowa wiadomość ze strony',           // subject of the e-mails you receive
+        'to'      => env('MAIL_TO', 'damiankules7@gmail.com'), // where contact form messages are delivered
     ],
     // SMTP (better delivery than PHP mail()). Empty host = PHP mail(). Set these in .env.
     'smtp' => [

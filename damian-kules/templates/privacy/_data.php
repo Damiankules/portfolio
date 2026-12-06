@@ -12,7 +12,8 @@ $pvPhone = (string) config('phone');
 $pvMonths = (int) config('keep_messages_months', 12);
 $pvTools = analytics();
 $pvGoogle = isset($pvTools['ga4']) || isset($pvTools['gtm']);
-$pvGmail = (bool) preg_match('/@(gmail|googlemail)\.com$/i', $pvEmail);
+// Gmail is named when the shown address or the address that receives the form is a Gmail one.
+$pvGmail = (bool) preg_match('/@(gmail|googlemail)\.com$/i', $pvEmail . ' ' . (string) config('mail.to', ''));
 $pvMail = '<a href="mailto:' . e($pvEmail) . '">' . e($pvEmail) . '</a>';
 $pvTel = '<a href="' . e(tel_href($pvPhone)) . '">' . e($pvPhone) . '</a>';
 // Cookies set by the analytics tools: [name, provider, purpose key, lifetime key]

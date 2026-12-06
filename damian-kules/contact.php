@@ -137,7 +137,7 @@ function send_contact_mail(array $m, bool $replyToVisitor): bool
         . 'Data: ' . date('d.m.Y H:i', (int) strtotime($m['date'])) . "\n\n"
         . "Wiadomość:\n{$m['message']}\n";
     return send_mail(
-        (string) config('email'),
+        (string) config('mail.to', config('email')),
         (string) config('mail.subject', 'Nowa wiadomość ze strony') . ': ' . $m['name'],
         $body,
         $from,
