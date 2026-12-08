@@ -12,7 +12,7 @@ $wantsJson = str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application
 function finish(string $code, int $status): never
 {
     global $lang, $wantsJson;
-    $keys = ['ok' => 'f_ok', 'invalid' => 'f_invalid', 'wait' => 'f_wait', 'expired' => 'f_expired', 'error' => 'f_err'];
+    $keys = ['ok' => 'f_ok', 'invalid' => 'f_invalid', 'privacy' => 'f_privacy', 'wait' => 'f_wait', 'expired' => 'f_expired', 'error' => 'f_err'];
     if ($wantsJson) {
         http_response_code($status);
         header('Content-Type: application/json; charset=UTF-8');
@@ -66,6 +66,10 @@ $isPhone = (bool) preg_match('/^\+?[\d\s().\-]{6,24}$/', $contact) && preg_match
 if (text_length($name) < 2 || (!$isEmail && !$isPhone) || text_length($message) < 5) {
     finish('invalid', 422);
 }
+// The box "I have read and accept the privacy policy" must be ticked.
+if (($_POST['privacy'] ?? '') !== '1') {
+    finish('privacy', 422);
+}
 
 // 3. One message per visitor per minute (the IP is stored only as a keyed hash).
 function rate_limited(int $seconds): bool
@@ -107,6 +111,7 @@ $entry = [
     'business' => $business,
     'contact' => $contact,
     'message' => $message,
+    'privacy' => true, // the privacy policy box was ticked
 ];
 $saved = false;
 if (config('save_messages', true) && ($dir = storage_dir('messages')) !== null) {
@@ -134,7 +139,8 @@ function send_contact_mail(array $m, bool $replyToVisitor): bool
         . 'Firma: ' . ($m['business'] !== '' ? $m['business'] : '-') . "\n"
         . "Kontakt: {$m['contact']}\n"
         . 'Język strony: ' . strtoupper($m['lang']) . "\n"
-        . 'Data: ' . date('d.m.Y H:i', (int) strtotime($m['date'])) . "\n\n"
+        . 'Data: ' . date('d.m.Y H:i', (int) strtotime($m['date'])) . "\n"
+        . "Polityka prywatności: zaakceptowana\n\n"
         . "Wiadomość:\n{$m['message']}\n";
     return send_mail(
         (string) config('mail.to', config('email')),

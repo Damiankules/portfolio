@@ -1,5 +1,6 @@
 <?php
 // (08) Contact: the e-mail and phone tiles (with WhatsApp) and the contact form (sent to contact.php).
+// The form is sent only with the privacy policy box ticked (checked again in contact.php).
 $email = (string) config('email');
 $phone = (string) config('phone');
 $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
@@ -39,11 +40,12 @@ $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
             <?php foreach (['f_c1', 'f_c2', 'f_c3', 'f_c4'] as $c): ?><button type="button" class="cf-chip" aria-pressed="false" data-i="<?= $c ?>"><?= t($c) ?></button><?php endforeach; ?>
           </div>
           <label class="fld" for="f-msg"><span><b>04</b><?= t('f_msg') ?></span><textarea id="f-msg" name="message" rows="5" required maxlength="3000" placeholder="<?= t('f_ph') ?>"></textarea></label>
+          <label class="f-check" for="f-privacy"><input id="f-privacy" name="privacy" type="checkbox" value="1" required><span><?= str_replace('{link}', '<a href="' . e(page_url('privacy', $lang)) . '" target="_blank" rel="noopener">' . t('f_agree_l') . '</a>', t('f_agree')) ?></span></label>
           <div class="f-foot">
             <button class="btn" type="submit"><span class="f-send"><?= t('f_send') ?></span><span class="ar" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span></button>
             <p class="f-status<?= $statusClass ?>" id="fStatus" role="status" aria-live="polite"><?= e($formMessage) ?></p>
           </div>
-          <p class="f-note"><?= t('f_note') ?> <a href="<?= e(page_url('privacy', $lang)) ?>"><?= t('privacy') ?></a></p>
+          <p class="f-note"><?= t('f_note') ?></p>
           </div>
         </form>
       </div>

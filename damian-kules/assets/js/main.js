@@ -358,11 +358,12 @@ $("#toTop").addEventListener("click",function(){if(lenis)lenis.scrollTo(0);else 
  var form=$("#cform");if(!form||!window.fetch||!window.FormData)return;
  var st=$("#fStatus"),btn=$(".btn",form),lbl=$(".f-send",form);
  function say(msg,kind){st.textContent=msg||"";st.className="f-status"+(kind?" "+kind:"")}
- function msgFor(code){var k={ok:"f_ok",invalid:"f_invalid",wait:"f_wait",expired:"f_expired"}[code]||"f_err";return (T[lang][k]||"").replace("{email}",CFG.email||"")}
+ function msgFor(code){var k={ok:"f_ok",invalid:"f_invalid",privacy:"f_privacy",wait:"f_wait",expired:"f_expired"}[code]||"f_err";return (T[lang][k]||"").replace("{email}",CFG.email||"")}
  form.addEventListener("submit",function(e){
   e.preventDefault();var bad=null;
   ["name","contact","message"].forEach(function(n){var f=form.elements[n],ok=f.value.trim().length>=(n==="message"?5:2);f.setAttribute("aria-invalid",String(!ok));if(!ok&&!bad)bad=f});
   if(bad){say(msgFor("invalid"),"err");bad.focus();return}
+  var pv=form.elements.privacy;if(pv&&!pv.checked){pv.setAttribute("aria-invalid","true");say(msgFor("privacy"),"err");pv.focus();return}
   btn.disabled=true;lbl.textContent=T[lang].f_sending;say("");
   fetch(form.action,{method:"POST",body:new FormData(form),headers:{"Accept":"application/json"},credentials:"same-origin"})
    .then(function(r){return r.json().catch(function(){return {ok:false,code:"error"}})})
@@ -371,6 +372,7 @@ $("#toTop").addEventListener("click",function(){if(lenis)lenis.scrollTo(0);else 
    .then(function(){btn.disabled=false;lbl.textContent=T[lang].f_send});
  });
  $$("input,textarea",form).forEach(function(f){f.addEventListener("input",function(){f.removeAttribute("aria-invalid")})});
+ var pvBox=form.elements.privacy;if(pvBox)pvBox.addEventListener("change",function(){pvBox.removeAttribute("aria-invalid");if(pvBox.checked&&st.textContent===msgFor("privacy"))say("")});
  form.addEventListener("reset",function(){$$(".cf-chip",form).forEach(function(c){c.setAttribute("aria-pressed","false")})});
 })();
 // topic chips: each one adds or removes its topic in "[…] " at the start of the message (works before the fetch above too)

@@ -28,7 +28,7 @@ prune_messages();
 
 // Result of a contact form sent without JavaScript (contact.php sends the visitor back with ?form=...).
 $formCode = is_string($_GET['form'] ?? null) ? $_GET['form'] : '';
-$formKeys = ['ok' => 'f_ok', 'invalid' => 'f_invalid', 'wait' => 'f_wait', 'expired' => 'f_expired', 'error' => 'f_err'];
+$formKeys = ['ok' => 'f_ok', 'invalid' => 'f_invalid', 'privacy' => 'f_privacy', 'wait' => 'f_wait', 'expired' => 'f_expired', 'error' => 'f_err'];
 $formMessage = isset($formKeys[$formCode]) ? str_replace('{email}', (string) config('email'), (string) (texts()[$formKeys[$formCode]] ?? '')) : '';
 
 require APP_DIR . '/templates/layout.php';
