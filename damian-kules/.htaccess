@@ -25,6 +25,7 @@ AddType image/svg+xml .svg
 
   # Old demo addresses (demo/cafe.html?l=lt) are sent to the new ones (/lt/pavyzdziai/kavine) by index.php.
   RewriteRule ^demo/[a-z]+\.html$ index.php [L,QSA]
+  RewriteRule ^demo/?$ index.php [L,QSA]
 
   # /en, /pl and /lt (with or without the slash) are served by index.php.
   RewriteCond %{REQUEST_FILENAME} !-f

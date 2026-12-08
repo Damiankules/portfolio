@@ -22,7 +22,7 @@ if ($path === '/robots.txt') {
     require __DIR__ . '/robots.php';
     return true;
 }
-if (preg_match('#^/demo/[a-z]+\.html$#', $path)) {
+if (preg_match('#^/demo(/[a-z]+\.html|/?)$#', $path)) {
     require __DIR__ . '/index.php';
     return true;
 }

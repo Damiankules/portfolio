@@ -14,7 +14,7 @@ $out .= '> ' . ($en['lead'] ?? '') . ' ' . ($en['ct_p'] ?? '') . "\n\n";
 $out .= ($en['ab_p'] ?? '') . "\n\n";
 $out .= "## Pages\n\n";
 foreach (languages() as $l) {
-    $out .= '- [Home page, ' . ($names[$l] ?? $l) . '](' . page_url('home', $l, [], true) . ')' . ($l === 'en' ? ': services, process, examples, contact form' : '') . "\n";
+    $out .= '- [Home page, ' . ($names[$l] ?? $l) . '](' . page_url('home', $l, [], true) . ')' . ($l === 'en' ? ': services, examples, process, prices, questions, contact form' : '') . "\n";
 }
 $out .= '- [Privacy policy](' . page_url('privacy', 'en', [], true) . ")\n\n";
 $out .= "## Services\n\n";
@@ -25,5 +25,11 @@ $out .= "\n## Process\n\n";
 foreach ((array) ($en['steps'] ?? []) as $i => $step) {
     $out .= ($i + 1) . '. ' . $step[0] . ': ' . $step[1] . "\n";
 }
+$out .= "\n## Prices\n\n";
+foreach ((array) ($en['pk'] ?? []) as $pack) {
+    $out .= '- ' . $pack[0] . ', ' . $pack[1] . ': ' . $pack[2] . ' (' . implode(', ', (array) $pack[3]) . ")\n";
+}
+$out .= '- ' . ($en['cr_l'] ?? '') . ', ' . ($en['cr_v'] ?? '') . ': ' . implode(', ', (array) ($en['cr_f'] ?? [])) . "\n";
+$out .= "\n" . ($en['pk_note'] ?? '') . "\n";
 $out .= "\n## Contact\n\n- E-mail: " . config('email') . "\n- Phone: " . config('phone') . "\n- Languages: English, Polish, Lithuanian\n";
 echo $out;

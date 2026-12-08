@@ -57,13 +57,6 @@ return [
     'r2_f2' => 'Galerija ir kiekvienos erdvės aprašymas',
     'r2_f3' => 'Maršrutas tiesiai į „Google Maps“',
     'r2_f4' => 'Telefone: mygtukai Skambinti ir Rašyti',
-    'pc_l' => 'Kiek kainuoja svetainė',
-    'pc1_l' => 'Paprasta svetainė',
-    'pc1_v' => 'nuo 200 €',
-    'pc1_p' => 'Verslo vizitinė svetainė: paslaugos, nuotraukos, darbo laikas, kontaktai ir žemėlapis. Greita telefone ir matoma „Google“.',
-    'pc2_l' => 'Didesnė svetainė',
-    'pc2_v' => 'Individuali kaina',
-    'pc2_p' => 'Daugiau puslapių, rezervacija internetu, parduotuvė arba kelios kalbos. Tikslią kainą sužinote prieš pradedant, po trumpo pokalbio.',
     'wk_l' => '(02) Pavyzdžiai gyvai',
     'wk_h' => 'Atidarykite. Jie tikrai veikia.',
     'wk_p' => 'Aštuonios svetainės aštuonioms verslo sritims. Meniu, laisvi laikai, rezervacija ir darbo laikas veikia kaip tikroje svetainėje.',
@@ -213,7 +206,7 @@ return [
         [
             'Start',
             'nuo 200 €',
-            'Mažam verslui, kuriam reikia būti „Google“.',
+            'Mažam verslui, kurį klientai turi rasti „Google“ paieškoje.',
             [
                 'Vienas puslapis, iki 6 skilčių',
                 'Kontaktų forma, žemėlapis ir darbo laikas',
@@ -231,7 +224,7 @@ return [
                 'Galerija ir „Google“ atsiliepimai',
                 'Registracijos mygtukas (Booksy, Fresha ar savas)',
                 '2 kalbos',
-                'Pilnas SEO ir lankomumo statistika',
+                'Išsami SEO optimizacija ir lankomumo statistika',
                 'Paruošta per maždaug 2 savaites',
             ],
         ],
@@ -283,8 +276,8 @@ return [
             'Taip. Su mėnesine priežiūra smulkūs pakeitimai įskaičiuoti, o be jos juos atlieku už nedidelį fiksuotą mokestį.',
         ],
         [
-            'Ar mano svetainė bus „Google“?',
-            'Taip. Kiekviena svetainė paruošta „Google“ ir pridėta prie „Search Console“. Niekas sąžiningai negali pažadėti pirmos vietos, bet pradedate su viskuo, ko „Google“ reikia.',
+            'Ar mano svetainė bus matoma „Google“ paieškoje?',
+            'Taip. Kiekviena svetainė pritaikyta „Google“ paieškai ir pridėta prie „Search Console“. Niekas sąžiningai negali pažadėti pirmos vietos, bet pradedate su viskuo, ko „Google“ reikia.',
         ],
         [
             'Ar dirbate su verslais ne Lietuvoje?',

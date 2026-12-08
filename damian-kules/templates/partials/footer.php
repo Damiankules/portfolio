@@ -17,9 +17,9 @@ $legal = array_filter([
 <?php foreach ([['#real', 'nav7'], ['#work', 'nav5'], ['#services', 'nav2'], ['#process', 'nav3'], ['#pricing', 'nav8'], ['#about', 'nav4'], ['#faq', 'nav9'], ['#contact', 'nav6']] as [$href, $key]): ?>
       <a href="<?= e($fHome . $href) ?>" data-i="<?= e($key) ?>"><?= t($key) ?></a>
 <?php endforeach; ?>
-      <span class="foot-langs">
 <?php $fPage = in_array($page, ['home', 'privacy'], true) ? $page : 'home'; ?>
-<?php foreach (languages() as $l): ?>
+      <span class="foot-langs" role="group" aria-label="<?= t('lang_label') ?>">
+<?php foreach (array_reverse(languages()) as $l): ?>
         <a href="<?= e(page_url($fPage, $l)) ?>" hreflang="<?= e($l) ?>" lang="<?= e($l) ?>"<?= $l === $lang ? ' aria-current="true"' : '' ?>><?= e(strtoupper($l)) ?></a>
 <?php endforeach; ?>
       </span>

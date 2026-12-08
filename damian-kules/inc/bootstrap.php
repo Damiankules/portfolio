@@ -295,6 +295,10 @@ function resolve_request(): array
         }
         return ['redirect' => demo_url($m[1], $l), 'status' => 301];
     }
+    // The demo folder itself (/demo) shows the examples on the home page.
+    if ($rest === 'demo') {
+        return ['redirect' => page_url('home', preferred_lang()) . '#work', 'status' => 302, 'vary' => true];
+    }
     $segs = $rest === '' ? [] : explode('/', $rest);
     $lang = default_lang();
     $langInPath = false;
@@ -305,9 +309,12 @@ function resolve_request(): array
     $slug = implode('/', $segs);
 
     // Concept demo sites: /lt/pavyzdziai/kavine (any language's folder or slug is sent to the right one).
+    if ($langInPath && count($segs) === 1 && in_array($segs[0], DEMO_DIR, true)) {
+        return ['redirect' => page_url('home', $lang) . '#work', 'status' => 302];
+    }
     if ($langInPath && count($segs) === 2 && in_array($segs[0], DEMO_DIR, true)) {
         foreach (DEMOS as $key => $slugs) {
-            if (in_array($segs[1], $slugs, true)) {
+            if (in_array($segs[1], $slugs, true) && is_file(APP_DIR . '/demo/' . $key . '.html')) {
                 $want = demo_url($key, $lang);
                 if ($path !== $want) {
                     return ['redirect' => $want, 'status' => 301];
