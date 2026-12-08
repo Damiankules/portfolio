@@ -2,7 +2,7 @@
 
 Strona portfolio (EN / PL / LT) w czystym PHP, bez bazy danych i bez frameworka. Działa na zwykłym hostingu z PHP 8.1+ (Apache lub LiteSpeed, czyli większość hostingów w PL i LT).
 
-- Każdy język ma własny adres: `/` (EN), `/pl/`, `/lt/`, a polityka prywatności: `/privacy/`, `/pl/prywatnosc/`, `/lt/privatumas/`.
+- Każdy język ma własny adres: `/en`, `/pl`, `/lt` (sam `/` kieruje do języka przeglądarki), polityka prywatności: `/en/privacy`, `/pl/prywatnosc`, `/lt/privatumas`, a przykładowe strony np. `/lt/pavyzdziai/kavine`, `/pl/przyklady/kawiarnia`, `/en/examples/cafe` (stare `demo/cafe.html?l=lt` przekierowują).
 - Formularz kontaktowy wysyła e-mail (SMTP albo PHP `mail()`) i zapisuje kopię wiadomości.
 - Czcionki, skrypty i zdjęcia są na Twoim serwerze. Bez zgody odwiedzającego strona nie łączy się z Google, Microsoftem ani z nikim innym.
 - Status 13 punktów (od pomysłu do utrzymania strony) jest w pliku [LISTA-KONTROLNA.md](LISTA-KONTROLNA.md).
@@ -61,9 +61,9 @@ Kody weryfikacyjne Google Search Console i Bing Webmaster Tools wpisz do `GOOGLE
 
 ## Adresy, SEO
 
-- `/en/` przekierowuje na `/`, `/pl` na `/pl/`, `/index.php` na `/`, a `/pl/privacy/` na `/pl/prywatnosc/` (301). Nieznane adresy pokazują stronę 404.
+- `/pl/` przekierowuje na `/pl`, `/privacy/` na `/en/privacy`, a `/pl/privacy` na `/pl/prywatnosc` (301); `/` → `/lt`, `/pl` albo `/en` według języka przeglądarki (302). Nieznane adresy pokazują stronę 404.
 - Strona sama tworzy `sitemap.xml`, `robots.txt`, `llms.txt`, linki `canonical` i `hreflang`, Open Graph oraz dane strukturalne JSON-LD.
-- Jeśli `/pl/` daje 404, serwer nie czyta `.htaccess` (np. nginx). Wtedy ustaw `'pretty_urls' => false` w `config.php` albo dodaj konfigurację z sekcji „nginx”.
+- Jeśli `/pl` daje 404, serwer nie czyta `.htaccess` (np. nginx). Wtedy ustaw `'pretty_urls' => false` w `config.php` albo dodaj konfigurację z sekcji „nginx”.
 
 ## Podgląd na własnym komputerze
 

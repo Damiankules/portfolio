@@ -234,7 +234,6 @@ function setLang(l){
  $$("[data-i]").forEach(function(e){var v=T[l][e.dataset.i];if(typeof v!=="string")return;if(e.hasAttribute("data-html"))e.innerHTML=v;else e.textContent=v});
  $$('[data-fx="words"]').forEach(function(el){splitWords(el,T[l][el.dataset.i])});
  heroBig(l);renderSteps(l);splitReveal(l);galleryCaptions(l);
- $$("a[data-demo]").forEach(function(a){a.href=a.href.replace(/\?l=[a-z]+/,"?l="+l)});
  motionBtn.textContent=reduce?T[l].mot_off:T[l].mot_on;
  observeReveal();
 }

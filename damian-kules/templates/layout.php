@@ -45,7 +45,7 @@ $fonts = ['mona-sans-latin-800-normal.woff2', 'mona-sans-latin-400-normal.woff2'
 <?php foreach (languages() as $l): ?>
 <link rel="alternate" hreflang="<?= e($l) ?>" href="<?= e(page_url($page, $l, [], true)) ?>">
 <?php endforeach; ?>
-<link rel="alternate" hreflang="x-default" href="<?= e(page_url($page, default_lang(), [], true)) ?>">
+<link rel="alternate" hreflang="x-default" href="<?= e(xdefault_url($page)) ?>">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="<?= e(config('brand', config('name'))) ?>">
 <meta property="og:title" content="<?= $title ?>">

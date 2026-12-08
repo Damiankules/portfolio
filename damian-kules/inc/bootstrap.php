@@ -67,6 +67,19 @@ const PAGES = [
     'privacy' => ['en' => 'privacy', 'pl' => 'prywatnosc', 'lt' => 'privatumas'],
 ];
 
+/** Concept demo sites (files in demo/), served at /<lang>/<DEMO_DIR>/<slug>, e.g. /lt/pavyzdziai/kavine. */
+const DEMO_DIR = ['en' => 'examples', 'pl' => 'przyklady', 'lt' => 'pavyzdziai'];
+const DEMOS = [
+    'cafe'       => ['en' => 'cafe', 'pl' => 'kawiarnia', 'lt' => 'kavine'],
+    'barber'     => ['en' => 'barber', 'pl' => 'barber', 'lt' => 'barberis'],
+    'restaurant' => ['en' => 'restaurant', 'pl' => 'restauracja', 'lt' => 'restoranas'],
+    'salon'      => ['en' => 'beauty-salon', 'pl' => 'salon-urody', 'lt' => 'grozio-salonas'],
+    'gym'        => ['en' => 'gym', 'pl' => 'silownia', 'lt' => 'sporto-klubas'],
+    'dental'     => ['en' => 'dental-clinic', 'pl' => 'stomatolog', 'lt' => 'odontologija'],
+    'auto'       => ['en' => 'car-service', 'pl' => 'warsztat', 'lt' => 'autoservisas'],
+    'arch'       => ['en' => 'architect', 'pl' => 'architekt', 'lt' => 'architektas'],
+];
+
 function languages(): array
 {
     $langs = array_values(array_filter((array) config('languages', ['en']), function ($l) {
@@ -170,7 +183,7 @@ function page_url(string $page, string $lang, array $query = [], bool $absolute 
     $path = base_path();
     $slug = $page === 'home' ? '' : (PAGES[$page][$lang] ?? $page);
     if (config('pretty_urls', true)) {
-        $path .= ($lang !== default_lang() ? $lang . '/' : '') . ($slug !== '' ? $slug . '/' : '');
+        $path .= $lang . ($slug !== '' ? '/' . $slug : '');
     } else {
         $query = ($lang !== default_lang() ? ['lang' => $lang] : []) + ($slug !== '' ? ['page' => $page] : []) + $query;
     }
@@ -181,6 +194,63 @@ function page_url(string $page, string $lang, array $query = [], bool $absolute 
 function lang_url(string $lang, array $query = [], bool $absolute = false): string
 {
     return page_url('home', $lang, $query, $absolute);
+}
+
+/** The x-default address for search engines: the bare domain for the home page (it sends each visitor to their language). */
+function xdefault_url(string $page): string
+{
+    if ($page === 'home' && config('pretty_urls', true)) {
+        return site_origin() . base_path();
+    }
+    return page_url($page, default_lang(), [], true);
+}
+
+/** Address of a concept demo site, e.g. /lt/pavyzdziai/kavine (or demo/cafe.html?l=lt without pretty URLs). */
+function demo_url(string $demo, string $lang, bool $absolute = false): string
+{
+    $url = config('pretty_urls', true)
+        ? base_path() . $lang . '/' . (DEMO_DIR[$lang] ?? DEMO_DIR['en']) . '/' . (DEMOS[$demo][$lang] ?? DEMOS[$demo]['en'] ?? $demo)
+        : base_path() . 'demo/' . $demo . '.html?l=' . $lang;
+    return $absolute ? site_origin() . $url : $url;
+}
+
+/** The visitor's language from the browser (Accept-Language), or the default one. */
+function preferred_lang(): string
+{
+    $best = default_lang();
+    $bestQ = 0.0;
+    foreach (explode(',', (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')) as $part) {
+        $bits = explode(';', trim($part));
+        $code = strtolower(substr(trim($bits[0]), 0, 2));
+        $q = 1.0;
+        if (isset($bits[1]) && preg_match('/q\s*=\s*([\d.]+)/', $bits[1], $m)) {
+            $q = (float) $m[1];
+        }
+        if ($q > $bestQ && in_array($code, languages(), true)) {
+            $best = $code;
+            $bestQ = $q;
+        }
+    }
+    return $best;
+}
+
+/** A concept demo page: the static file from demo/ with its links made absolute and its language set. */
+function render_demo(string $demo, string $lang): void
+{
+    $html = (string) @file_get_contents(APP_DIR . '/demo/' . $demo . '.html');
+    $dir = base_path() . 'demo/';
+    $home = lang_url($lang);
+    $html = strtr($html, [
+        '<html lang="en">' => '<html lang="' . e($lang) . '" data-l="' . e($lang) . '" data-home="' . e($home) . '">',
+        'href="demo.css"' => 'href="' . $dir . 'demo.css?v=' . (int) @filemtime(APP_DIR . '/demo/demo.css') . '"',
+        'src="demo.js"' => 'src="' . $dir . 'demo.js?v=' . (int) @filemtime(APP_DIR . '/demo/demo.js') . '"',
+        'src="img/' => 'src="' . $dir . 'img/',
+        'url(fonts/' => 'url(' . $dir . 'fonts/',
+        'href="../favicon.svg"' => 'href="' . base_path() . 'favicon.svg"',
+        'href="../#contact"' => 'href="' . e($home) . '#contact"',
+        'href="../"' => 'href="' . e($home) . '"',
+    ]);
+    echo $html;
 }
 
 /** Address of a file in assets/, with its change time so browsers pick up new versions. */
@@ -213,6 +283,18 @@ function resolve_request(): array
     if ($rest === 'index.php') {
         $rest = '';
     }
+
+    // Old demo addresses (demo/cafe.html?l=lt, still in sent e-mails) → /lt/pavyzdziai/kavine.
+    if (preg_match('#^demo/([a-z]+)\.html$#', $rest, $m)) {
+        if (!isset(DEMOS[$m[1]])) {
+            return $notFound;
+        }
+        $l = is_string($_GET['l'] ?? null) && in_array($_GET['l'], $langs, true) ? $_GET['l'] : preferred_lang();
+        if (!config('pretty_urls', true)) {
+            return ['lang' => $l, 'page' => 'demo', 'demo' => $m[1], 'status' => 200];
+        }
+        return ['redirect' => demo_url($m[1], $l), 'status' => 301];
+    }
     $segs = $rest === '' ? [] : explode('/', $rest);
     $lang = default_lang();
     $langInPath = false;
@@ -221,6 +303,21 @@ function resolve_request(): array
         $langInPath = true;
     }
     $slug = implode('/', $segs);
+
+    // Concept demo sites: /lt/pavyzdziai/kavine (any language's folder or slug is sent to the right one).
+    if ($langInPath && count($segs) === 2 && in_array($segs[0], DEMO_DIR, true)) {
+        foreach (DEMOS as $key => $slugs) {
+            if (in_array($segs[1], $slugs, true)) {
+                $want = demo_url($key, $lang);
+                if ($path !== $want) {
+                    return ['redirect' => $want, 'status' => 301];
+                }
+                return ['lang' => $lang, 'page' => 'demo', 'demo' => $key, 'status' => 200];
+            }
+        }
+        return ['lang' => $lang, 'page' => '404', 'status' => 404];
+    }
+
     $page = 'home';
     if ($slug !== '') {
         $page = null;
@@ -249,7 +346,12 @@ function resolve_request(): array
         return $notFound;
     }
 
-    // One address per page: /en/ → /, /pl → /pl/, /index.php → /, /pl/privacy/ → /pl/prywatnosc/
+    // The bare domain sends each visitor to their own language (/lt, /pl or /en).
+    if (config('pretty_urls', true) && !$langInPath && $slug === '') {
+        return ['redirect' => page_url('home', preferred_lang(), $query), 'status' => 302, 'vary' => true];
+    }
+
+    // One address per page: /pl/ → /pl, /lt/privatumas/ → /lt/privatumas, /pl/privacy → /pl/prywatnosc
     $canonical = page_url($page, $lang, $query);
     if ($path !== (string) parse_url($canonical, PHP_URL_PATH)) {
         return ['redirect' => $canonical, 'status' => 301];

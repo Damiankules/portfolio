@@ -19,7 +19,7 @@ foreach (array_merge(['home'], array_keys(PAGES)) as $page) {
         foreach (languages() as $alt) {
             echo '    <xhtml:link rel="alternate" hreflang="' . e($alt) . '" href="' . e(page_url($page, $alt, [], true)) . "\"/>\n";
         }
-        echo '    <xhtml:link rel="alternate" hreflang="x-default" href="' . e(page_url($page, default_lang(), [], true)) . "\"/>\n";
+        echo '    <xhtml:link rel="alternate" hreflang="x-default" href="' . e(xdefault_url($page)) . "\"/>\n";
         echo "  </url>\n";
     }
 }

@@ -15,7 +15,7 @@ return [
     // Languages. The first one is the default and lives at the main address (/).
     'languages' => ['en', 'pl', 'lt'],
 
-    // true: languages at /pl/ and /lt/ (needs the .htaccess file, works on Apache and LiteSpeed).
+    // true: languages at /en, /pl and /lt, demos at /lt/pavyzdziai/kavine (needs .htaccess: Apache, LiteSpeed).
     // false: languages at ?lang=pl and ?lang=lt (works on any server).
     'pretty_urls' => true,
 

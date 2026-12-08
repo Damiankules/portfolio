@@ -648,3 +648,11 @@ footer .foot a:hover,footer .foot-legal a:hover,footer .foot-legal button:hover,
 .go-wa{background:#25D366;color:#fff;padding:11px 18px}
 .go-wa:hover{background:#3BE07A}
 @media print{.wa-fab{display:none}}
+
+/* footer navigation: the sections and the three languages */
+.foot-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(243,241,234,.14);font-size:.9rem}
+.foot-nav a{color:rgba(243,241,234,.78);text-decoration:none}
+.foot-nav a:hover,.foot-nav a[aria-current]{color:#fff}
+.foot-nav a:focus-visible{outline:2px solid var(--select);outline-offset:2px}
+.foot-langs{display:flex;gap:12px;margin-left:auto;font-weight:600;letter-spacing:.04em}
+@media (max-width:640px){.foot-langs{margin-left:0;width:100%}}

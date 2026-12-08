@@ -7,14 +7,23 @@ enforce_canonical_origin();
 
 $route = resolve_request();
 if (isset($route['redirect'])) {
+    if (!empty($route['vary'])) {
+        header('Vary: Accept-Language');
+        header('Cache-Control: no-cache');
+    }
     header('Location: ' . $route['redirect'], true, $route['status']);
     exit;
 }
 
 $lang = current_lang($route['lang']);
-$page = $route['page'];               // 'home', 'privacy' or '404'
+$page = $route['page'];               // 'home', 'privacy', 'demo' or '404'
 http_response_code($route['status']);
 send_page_headers();
+
+if ($page === 'demo') {
+    render_demo((string) $route['demo'], $lang);
+    exit;
+}
 prune_messages();
 
 // Result of a contact form sent without JavaScript (contact.php sends the visitor back with ?form=...).

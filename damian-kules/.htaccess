@@ -23,7 +23,10 @@ AddType image/svg+xml .svg
   RewriteRule ^robots\.txt$ robots.php [L]
   RewriteRule ^llms\.txt$ llms.php [L]
 
-  # /pl/ and /lt/ (and /pl without the slash) are served by index.php.
+  # Old demo addresses (demo/cafe.html?l=lt) are sent to the new ones (/lt/pavyzdziai/kavine) by index.php.
+  RewriteRule ^demo/[a-z]+\.html$ index.php [L,QSA]
+
+  # /en, /pl and /lt (with or without the slash) are served by index.php.
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^[a-z]{2}/?$ index.php [L,QSA]

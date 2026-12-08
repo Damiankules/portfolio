@@ -10,9 +10,9 @@ function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAl
 var L={pl:{t:"Koncepcja",s:"fikcyjna firma, przykładowy projekt Damiana Kulesa",b:"Wróć do portfolio",g:"Chcę taką stronę"},
  en:{t:"Concept",s:"a fictional business, a sample design by Damian Kules",b:"Back to portfolio",g:"I want a site like this"},
  lt:{t:"Koncepcija",s:"išgalvota įmonė, pavyzdinis Damiano Kuleso dizainas",b:"Grįžti į portfolio",g:"Noriu tokios svetainės"}};
-var q=(location.search.match(/[?&]l=(pl|en|lt)\b/)||[])[1];
-if(!q){var n=(navigator.language||"en").slice(0,2).toLowerCase();q=L[n]?n:"en"}
-var l=L[q],home="../"+(q==="en"?"":q+"/");
+var H=document.documentElement,q=H.getAttribute("data-l")||(location.search.match(/[?&]l=(pl|en|lt)\b/)||[])[1];
+if(!L[q]){var n=(navigator.language||"en").slice(0,2).toLowerCase();q=L[n]?n:"en"}
+var l=L[q],home=H.getAttribute("data-home")||"../"+q;
 $(".cb-t b").textContent=l.t;$(".cb-t span").textContent="· "+l.s;
 var bk=$(".cb-back");$("span",bk).textContent=l.b;bk.href=home;
 var go=$(".cb-go");$("span",go).textContent=l.g;go.href=home+"#contact";
