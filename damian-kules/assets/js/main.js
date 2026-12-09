@@ -207,7 +207,8 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
   gs.classList.toggle("flat",t<=0);
   if(reduce)return;
   inn.style.transform=q>0&&q<1?"translate3d(0,"+(-70*q).toFixed(1)+"px,0)":"";
-  inn.style.opacity=q>0&&q<1?(1-.8*q).toFixed(3):""}
+  // computers also dim it; phones skip that, since fading the whole screen makes a phone redraw all of it every frame
+  if(!touch)inn.style.opacity=q>0&&q<1?(1-.8*q).toFixed(3):""}
  function req(){if(!tk){tk=true;requestAnimationFrame(upd)}}
  upd();addEventListener("scroll",req,{passive:true});addEventListener("resize",req)})();
 
@@ -343,9 +344,10 @@ kick();
 function tick(){try{$("#clock").textContent=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:CFG.tz||"Europe/Vilnius"}).format(new Date())}catch(e){}}
 tick();setInterval(tick,15000);
 
-/* ---------- smooth scroll ---------- */
+/* ---------- smooth scroll, only with a mouse or trackpad. Phones and tablets keep the browser's own scrolling: Lenis listens
+   to every touch, and the browser then waits for the page's script before it may scroll, so a busy page made scrolling stutter ---------- */
 var lenis=null;
-if(window.Lenis&&!reduce){try{lenis=new window.Lenis({lerp:.09,smoothWheel:true});(function raf(t){lenis.raf(t);requestAnimationFrame(raf)})(performance.now())}catch(e){lenis=null}}
+if(window.Lenis&&!reduce&&finePointer){try{lenis=new window.Lenis({lerp:.09,smoothWheel:true});(function raf(t){lenis.raf(t);requestAnimationFrame(raf)})(performance.now())}catch(e){lenis=null}}
 /* ---------- burger menu ---------- */
 var burger=$("#burger"),menu=$("#menu"),menuOpen=false;
 function setMenu(o){
@@ -357,7 +359,7 @@ burger.addEventListener("click",function(){setMenu(!menuOpen)});
 $$(".m-list a",menu).forEach(function(a){a.addEventListener("click",function(){setMenu(false)})});
 addEventListener("keydown",function(e){if(e.key==="Escape"&&menuOpen){setMenu(false);burger.focus()}});
 
-$$('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(e){var id=a.getAttribute("href"),t=id==="#top"?0:$(id);if(t===null)return;e.preventDefault();if(lenis)lenis.scrollTo(t,{offset:-70});else if(t===0)scrollTo({top:0,behavior:"smooth"});else t.scrollIntoView({behavior:reduce?"auto":"smooth"});if(t!==0){if(!t.hasAttribute("tabindex"))t.setAttribute("tabindex","-1");try{t.focus({preventScroll:true})}catch(err){}}})});
+$$('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(e){var id=a.getAttribute("href"),t=id==="#top"?0:$(id);if(t===null)return;e.preventDefault();if(lenis)lenis.scrollTo(t,{offset:-70});else scrollTo({top:t===0?0:t.getBoundingClientRect().top+scrollY-70,behavior:reduce?"auto":"smooth"});if(t!==0){if(!t.hasAttribute("tabindex"))t.setAttribute("tabindex","-1");try{t.focus({preventScroll:true})}catch(err){}}})});
 $("#toTop").addEventListener("click",function(){if(lenis)lenis.scrollTo(0);else scrollTo({top:0,behavior:reduce?"auto":"smooth"})});
 
 /* ---------- contact form: sent to contact.php, works without JS too ---------- */
