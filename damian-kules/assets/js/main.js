@@ -67,9 +67,13 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  function dbl(w,h,i,f,fl){return {r:fbo(w,h,i,f,fl),w:fbo(w,h,i,f,fl),swap:function(){var x=this.r;this.r=this.w;this.w=x}}}
  function grid(n){var ar=cv.width/cv.height;return ar>1?[Math.round(n*ar),n]:[n,Math.round(n/ar)]}
  var vel,dye,dv,cu,pr,ok=false;
+ // the canvas size for the frame as it is now (phones draw at 3/4 of it)
+ function size(){var r=fr.getBoundingClientRect(),q=phone?.75:1;return [Math.max(2,Math.round(r.width*q)),Math.max(2,Math.round(r.height*q))]}
+ function drop(o){gl.deleteFramebuffer(o.f);gl.deleteTexture(o.t)}
  function init(){
-  var r=fr.getBoundingClientRect(),q=phone?.75:1;
-  cv.width=Math.max(2,Math.round(r.width*q));cv.height=Math.max(2,Math.round(r.height*q));
+  // a rebuild frees the old buffers first, so they do not pile up in the graphics memory
+  if(vel){[vel,dye,pr].forEach(function(b){drop(b.r);drop(b.w)});drop(dv);drop(cu)}
+  var z=size();cv.width=z[0];cv.height=z[1];
   var s=grid(phone?80:112),d=grid(phone?256:400);
   vel=dbl(s[0],s[1],gl.RG16F,gl.RG,gl.LINEAR);dye=dbl(d[0],d[1],gl.RGBA16F,gl.RGBA,gl.LINEAR);
   pr=dbl(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);dv=fbo(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);cu=fbo(s[0],s[1],gl.R16F,gl.RED,gl.NEAREST);
@@ -103,7 +107,10 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  init();if(!ok)return;
  for(var i=0;i<(reduce?240:30);i++)run(1/60);   // with the intro, the smoke builds up behind it while the page is drawn
  show();fr.classList.add("gl");
- var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){init();for(var i=0;i<90;i++)run(1/60);show()},200)});
+ // phones fire "resize" every time the browser's address bar slides in or out while scrolling, but the frame keeps its
+ // size then (100svh): the smoke is only rebuilt when the frame really changed size (turning the phone, resizing a window)
+ var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){var z=size();if(z[0]===cv.width&&z[1]===cv.height)return;
+  init();for(var i=0;i<90;i++)run(1/60);show()},200)});
  if(reduce)return;
  var vis=true,raf=0;if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting;wake()}).observe(fr);
  document.addEventListener("visibilitychange",wake);
