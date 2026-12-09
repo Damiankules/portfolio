@@ -292,6 +292,15 @@ html.no-motion .hx-pill i::after,html.no-motion .rl-tag i::after,html.no-motion 
 .g-card img{display:block;width:100%;height:auto}
 .g-card figcaption{position:absolute;left:10px;bottom:9px;font-size:10px;font-weight:600;color:#fff;background:rgba(18,18,17,.72);padding:2px 8px;border-radius:999px}
 @media (max-width:759px){.gallery{height:340vh}.g-card{box-shadow:0 18px 36px -18px rgba(18,18,17,.4)}}
+/* touch screens: main.js fixes these heights in pixels (html.vh-lock), so the toolbars of the browsers inside apps sliding
+   in and out never resize the page. The gallery's stage reaches the screen's full height (--gh), so it fills the screen
+   while those toolbars are hidden; its title and cards still use the first screen's height (--sh), as before */
+html.vh-lock .hx-frame{height:var(--sh)}
+html.vh-lock .gallery{height:calc(var(--lh)*4.2 - var(--sh) + var(--gh))}
+html.vh-lock .g-sticky{height:var(--gh);padding-bottom:calc(var(--gh) - var(--sh))}
+html.vh-lock .g-cards{bottom:calc(var(--gh) - var(--sh))}
+@media (max-width:759px){html.vh-lock .gallery{height:calc(var(--lh)*3.4 - var(--sh) + var(--gh))}}
+html.vh-lock .hx-tools{bottom:clamp(18px,calc(var(--lh)*.034),34px)}
 
 
 /* services */
@@ -349,8 +358,13 @@ html.no-motion .hx-pill i::after,html.no-motion .rl-tag i::after,html.no-motion 
 .scard-r{position:relative;border-radius:18px;overflow:hidden;background:var(--paper-2);min-height:220px;box-shadow:0 0 0 1px rgba(18,18,17,.08),0 26px 50px -28px rgba(var(--tint),.9)}
 .scard-r img{position:absolute;left:0;top:-6%;width:100%;height:112%;object-fit:cover;object-position:center;will-change:transform}
 .scard-r .cap{position:absolute;left:12px;bottom:12px;background:rgba(18,18,17,.72);color:#fff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px}
-@media (max-width:820px) and (max-height:760px){.scard-cta{display:none}}
+@media (max-width:820px) and (max-height:760px){html:not(.vh-lock) .scard-cta{display:none}}
+/* touch screens decide this once, from the height the page loaded with (main.js sets vh-short), so the buttons do not
+   appear and disappear, resizing every card, as an in-app browser's toolbars slide */
+@media (max-width:820px){html.vh-lock.vh-short .scard-cta{display:none}}
 @media (max-width:820px){.scard{grid-template-columns:1fr;top:calc(76px + var(--i)*14px);min-height:0}.scard-r{min-height:190px}}
+html.vh-lock .scard:not(:last-child){margin-bottom:calc(var(--lh)*.08)}
+@media (min-width:821px){html.vh-lock .scard{min-height:min(calc(var(--lh)*.62),520px)}}
 
 /* process */
 .steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}

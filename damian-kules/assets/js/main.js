@@ -5,6 +5,27 @@
 var reduce=!!window.__DK_STATIC;try{if(localStorage.getItem("dk-motion")==="off")reduce=true}catch(e){}
 if(reduce)document.documentElement.classList.add("no-motion");
 var finePointer=matchMedia("(pointer: fine)").matches;
+/* ---------- touch screens: the page's heights stay put while the browser's toolbars slide ----------
+   In the browsers inside apps (Google, Facebook, Instagram, Gmail ...) the page gets taller or shorter every time the app
+   hides or shows its toolbars while scrolling, and 100svh and 100vh change with it (Safari keeps them fixed). The first
+   screen, the gallery and the smoke then changed size just as the light page came up: the page was laid out again, jumped
+   by the toolbars' height, and the smoke was rebuilt from scratch. That was the freeze between the dark first screen and
+   the light page. So on touch screens these heights are measured once, in pixels, and again only when the width changes
+   (turning the phone); style.css uses them through html.vh-lock. The gallery's stage reaches the screen's full height,
+   so it still fills the screen while the toolbars are hidden. */
+var lockH=0;
+(function(){if(!matchMedia("(pointer:coarse)").matches)return;
+ var root=document.documentElement,w=-1;
+ function measure(){if(innerWidth===w)return;w=innerWidth;root.classList.remove("vh-lock");
+  var p=document.createElement("div");p.style.cssText="position:absolute;top:0;left:0;width:0;visibility:hidden;pointer-events:none";document.body.appendChild(p);
+  function h(u){p.style.height="100vh";p.style.height="100"+u;return p.offsetHeight}
+  var s=h("svh"),l=Math.max(h("lvh"),s),scr=innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+  p.remove();lockH=0;if(!s)return;
+  lockH=s;root.style.setProperty("--sh",s+"px");root.style.setProperty("--lh",l+"px");root.style.setProperty("--gh",Math.max(scr,l)+"px");
+  root.classList.toggle("vh-short",matchMedia("(max-height:760px)").matches);root.classList.add("vh-lock")}
+ measure();addEventListener("resize",measure)})();
+// on touch screens a "resize" that only changed the height (toolbars, keyboard) leaves the page as it was, so these skip it
+function onResize(fn){var w=innerWidth;addEventListener("resize",function(){if(lockH&&innerWidth===w)return;w=innerWidth;fn()})}
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
@@ -21,7 +42,7 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  // the big type: as wide as the page allows, two lines, and never taller than about half the screen
  function fit(){lg.style.fontSize="100px";lg.style.maxWidth="none";var w=lg.getBoundingClientRect().width,av=lg.parentElement.clientWidth-parseFloat(getComputedStyle(lg.parentElement).paddingLeft)-parseFloat(getComputedStyle(lg.parentElement).paddingRight),h=fr.clientHeight;
   lg.style.maxWidth="";if(w&&av)lg.style.fontSize=Math.min(100*av/w*.97,h*(innerWidth<640?.2:.235))+"px"}
- fit();addEventListener("resize",fit);fr.addEventListener("hxfit",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+ fit();onResize(fit);fr.addEventListener("hxfit",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 
  var cv=$(".hx-cv",fr),gl=null;
  try{gl=cv.getContext("webgl2",{alpha:false,depth:false,stencil:false,antialias:false})}catch(e){}
@@ -109,9 +130,9 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  init();if(!ok)return;
  for(var i=0;i<(reduce?240:30);i++)run(1/60);   // with the intro, the smoke builds up behind it while the page is drawn
  show();fr.classList.add("gl");
- // phones fire "resize" every time the browser's address bar slides in or out while scrolling, but the frame keeps its
- // size then (100svh): the smoke is only rebuilt when the frame really changed size (turning the phone, resizing a window)
- var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){var z=size();if(z[0]===cv.width&&z[1]===cv.height)return;
+ // the smoke is only rebuilt when the frame really changed size (turning the phone, resizing a window); on touch screens
+ // the toolbars sliding in and out never change it (see the height lock at the top)
+ var rt;onResize(function(){clearTimeout(rt);rt=setTimeout(function(){var z=size();if(z[0]===cv.width&&z[1]===cv.height)return;
   init();for(var i=0;i<90;i++)run(1/60);show()},200)});
  if(reduce)return;
  var vis=true,raf=0;if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting;wake()}).observe(fr);
@@ -209,8 +230,9 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
 (function(){var fr=$(".hx-frame"),gal=$("#gallery"),gs=gal&&$(".g-sticky",gal);if(!fr||!gs)return;
  // phones and tablets freeze the smoke as soon as the sheet comes in (smooth scrolling there); computers keep it moving until covered
  var inn=$(".hx-in",fr),tk=false,touch=matchMedia("(pointer:coarse)").matches||innerWidth<900;
- function upd(){tk=false;var t=gal.getBoundingClientRect().top,H=innerHeight,q=Math.min(1,Math.max(0,1-t/H));
-  fr.classList.toggle("off",touch?t<H*.92:t<=0);
+ function upd(){tk=false;var t=gal.getBoundingClientRect().top,H=lockH||innerHeight,q=Math.min(1,Math.max(0,1-t/H));
+  // whether the sheet shows depends on the screen's real height; the step back uses the fixed one, so it never jumps as toolbars slide
+  fr.classList.toggle("off",touch?t<innerHeight*.92:t<=0);
   gs.classList.toggle("flat",t<=0);
   if(reduce)return;
   inn.style.transform=q>0&&q<1?"translate3d(0,"+(-70*q).toFixed(1)+"px,0)":"";
@@ -282,17 +304,18 @@ var G=[
  {src:IMG+"show-salon.webp",w:900,h:593,v:"v2",x:-18,d:.5,z:40},
  {src:IMG+"show-arch.webp",w:900,h:593,v:"v7",x:30,d:.58,z:-160}
 ];
-var gWrap=$("#gCards"),gallerySec=$("#gallery"),gp=0,gcw=0,gch=0;
+var gWrap=$("#gCards"),gallerySec=$("#gallery"),gp=0,gcw=0,gch=0,gsh=0;
 if(gWrap)G.forEach(function(g){var f=document.createElement("figure");f.className="g-card";f.innerHTML='<img alt="" decoding="async" width="'+g.w+'" height="'+g.h+'" src="'+g.src+'"><figcaption></figcaption>';g.el=f;g.cap=f.querySelector("figcaption");g.vis=false;gWrap.appendChild(f)});
 function galleryCaptions(l){if(gWrap)G.forEach(function(g){g.cap.textContent=T[l].ex+" · "+T[l][g.v]})}
 // the stage and card sizes are read here (on load, resize and when the fonts arrive), so a frame only writes styles
-function gallerySizes(){if(!gWrap)return;gcw=gWrap.clientWidth/2;gch=gWrap.clientHeight/2;G.forEach(function(g){g.ow=g.el.offsetWidth;g.oh=g.el.offsetHeight})}
-if(gWrap){gallerySizes();addEventListener("resize",gallerySizes);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(gallerySizes)}
+function gallerySizes(){if(!gWrap)return;gcw=gWrap.clientWidth/2;gch=gWrap.clientHeight/2;gsh=gWrap.parentElement.offsetHeight;G.forEach(function(g){g.ow=g.el.offsetWidth;g.oh=g.el.offsetHeight})}
+if(gWrap){gallerySizes();onResize(gallerySizes);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(gallerySizes)}
 function galleryFrame(){
  if(!gWrap)return;
  var r=gallerySec.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;
- var p=clamp(-r.top/(r.height-innerHeight),0,1);gp+=(p-gp)*.12;if(Math.abs(p-gp)<.0004)gp=p;
- var vw=innerWidth/100,vh=innerHeight/100,narrow=innerWidth<760,cw=gcw,ch=gch;
+ // touch screens use the stage's and the first screen's fixed heights, so the toolbars sliding never move the cards
+ var p=clamp(-r.top/(r.height-(lockH?gsh:innerHeight)),0,1);gp+=(p-gp)*.12;if(Math.abs(p-gp)<.0004)gp=p;
+ var vw=innerWidth/100,vh=(lockH||innerHeight)/100,narrow=innerWidth<760,cw=gcw,ch=gch;
  /* the stage arrives as a clean screen with the title only; the first card enters from the bottom edge as soon as
     the stage pins, and the last one is still leaving when the section ends (phones use the first 6 cards) */
  var last=narrow?5:G.length-1,k=.8/G[last].d;
@@ -314,7 +337,7 @@ if(reduce&&gWrap){gallerySec.style.height="auto";gallerySec.querySelector(".g-st
 /* ---------- scroll loop: header, stacking cards, reveal text ---------- */
 var header=$("header.top"),lastY=scrollY,scards=$$(".scard"),sImgs=scards.map(function(c){return c.querySelector(".scard-r img")}),sTops=[],sRects=[],sHs=[];
 function stackTops(){sTops=scards.map(function(c){return parseFloat(getComputedStyle(c).top)||0})}
-stackTops();addEventListener("resize",stackTops);
+stackTops();onResize(stackTops);
 var revealSec=$(".statement");
 var loopOn=false,still=0;
 function kick(){still=0;if(!loopOn&&!reduce){loopOn=true;requestAnimationFrame(loop)}}
@@ -325,13 +348,13 @@ function loop(){
  lastY=y;
  // all positions are read first and the styles written after, so the browser works out the page once per frame
  // (the cards scale from their top edge, so their tops do not depend on the scale written last frame)
- var ih=innerHeight,i;
+ var ih=lockH||innerHeight,i;
  for(i=0;i<scards.length;i++){sRects[i]=scards[i].getBoundingClientRect();sHs[i]=scards[i].offsetHeight}
  var rr=revealSec?revealSec.getBoundingClientRect():null;
  for(i=0;i<scards.length;i++){var c=scards[i],r=sRects[i];if(r.bottom<-200||r.top>ih+200)continue;
   if(i<scards.length-1){var tt=clamp(1-(sRects[i+1].top-sTops[i+1])/sHs[i],0,1);c.style.transform="scale("+(1-.06*tt)+")";if(c._dim)c._dim.style.opacity=(.12*tt).toFixed(3)}
   if(sImgs[i])sImgs[i].style.transform="translate3d(0,"+(clamp(r.top/ih,-1,1)*-36)+"px,0) scale(1.06)"}
- if(rr&&rr.top<ih&&rr.bottom>0&&rChars.length){var p=clamp((innerHeight*.85-rr.top)/(rr.height+innerHeight*.35),0,1),lit=Math.round(p*rChars.length);
+ if(rr&&rr.top<ih&&rr.bottom>0&&rChars.length){var p=clamp((ih*.85-rr.top)/(rr.height+ih*.35),0,1),lit=Math.round(p*rChars.length);
   if(lit!==lastLit){for(var j=0;j<rChars.length;j++)rChars[j].classList.toggle("on",j<lit);lastLit=lit}}
  galleryFrame();
  if(still<20)requestAnimationFrame(loop);else loopOn=false;
@@ -354,7 +377,7 @@ kick();
 
 /* ---------- footer wordmark fits the width ---------- */
 (function(){var wm=$(".wordmark");if(!wm)return;function fitW(){wm.style.fontSize="100px";var w=wm.getBoundingClientRect().width,cs=getComputedStyle(wm.parentElement),avail=wm.parentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(w)wm.style.fontSize=Math.floor(100*avail/w*.995)+"px"}
- fitW();addEventListener("resize",fitW);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitW)})();
+ fitW();onResize(fitW);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitW)})();
 
 /* ---------- clock ---------- */
 function tick(){try{$("#clock").textContent=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:CFG.tz||"Europe/Vilnius"}).format(new Date())}catch(e){}}
