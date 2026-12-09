@@ -116,11 +116,16 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  if(reduce)return;
  var vis=true,raf=0;if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting;wake()}).observe(fr);
  document.addEventListener("visibilitychange",wake);
- // the cursor (or a finger) pushes the smoke the way it moves
+ // the cursor pushes the smoke the way it moves. Only a mouse or trackpad: Safari on iPhone treats a pointer listener
+ // like a touch listener, and one that is not passive makes every swipe over the first screen wait for the page's
+ // script before it may scroll. The script is busy drawing the smoke, so the first screen scrolled late and jerkily.
+ // Phones get no listener here at all, so their scrolling never waits for the page.
  var px=-1,py=-1;
+ if(finePointer){
  fr.addEventListener("pointermove",function(e){var r=fr.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=1-(e.clientY-r.top)/r.height;
-  if(px>=0&&(x!==px||y!==py)&&queue.length<8)queue.push([x,y,(x-px)*5200*(r.width/r.height),(y-py)*5200]);px=x;py=y});
- fr.addEventListener("pointerleave",function(){px=-1});
+  if(px>=0&&(x!==px||y!==py)&&queue.length<8)queue.push([x,y,(x-px)*5200*(r.width/r.height),(y-py)*5200]);px=x;py=y},{passive:true});
+ fr.addEventListener("pointerleave",function(){px=-1},{passive:true});
+ }
  // self-check: the first 45 frames (under a second on a normal device) set the pace by their average time decides the pace. Slow devices simulate every
  // other frame; very slow ones keep the smoke as a still picture, so scrolling and clicks never stutter
  var last=performance.now(),skip=1,tick=0,stopped=false,samp=[];
@@ -342,7 +347,7 @@ kick();
  var run=false;
  addEventListener("pointermove",function(e){tx=e.clientX;ty=e.clientY;ring.classList.add("on");
   ring.classList.toggle("hov",!!(e.target.closest&&e.target.closest("a,button")));if(!run){run=true;requestAnimationFrame(f)}},{passive:true});
- document.addEventListener("pointerleave",function(){ring.classList.remove("on")});
+ document.addEventListener("pointerleave",function(){ring.classList.remove("on")},{passive:true});
  function f(){x+=(tx-x)*.22;y+=(ty-y)*.22;if(Math.abs(tx-x)<.3&&Math.abs(ty-y)<.3){x=tx;y=ty;run=false}
   ring.style.transform="translate3d("+x+"px,"+y+"px,0)";if(run)requestAnimationFrame(f)}
 })();
