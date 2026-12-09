@@ -4,9 +4,9 @@
 $tx = texts();
 $packs = (array) ($tx['pk'] ?? []);
 ?>
-  <section id="pricing" class="pricing" style="padding-top:0">
+  <section id="pricing" class="pricing"<?= empty($first) ? ' style="padding-top:0"' : '' ?>>
     <div class="wrap">
-      <div class="sec-top"><span class="lbl" data-i="pk_l"><?= t('pk_l') ?></span><h2 data-fx="words" data-i="pk_h"><?= t('pk_h') ?></h2></div>
+      <div class="sec-top"><span class="lbl" data-i="pk_l"><?= t('pk_l') ?></span><<?= empty($first) ? 'h2' : 'h1' ?> data-fx="words" data-i="pk_h"><?= t('pk_h') ?></<?= empty($first) ? 'h2' : 'h1' ?>></div>
       <div class="pk-grid">
 <?php foreach ($packs as $i => [$name, $price, $for, $items]): $pop = $i === 1; ?>
         <article class="pk rv<?= $pop ? ' pk-pop' : '' ?>">

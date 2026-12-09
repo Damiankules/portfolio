@@ -289,4 +289,16 @@ return [
     ],
     'wa_a' => 'Write on WhatsApp',
     'wa_msg' => 'Hi! I would like a website for my business.',
+    // Pages with one part of the site: [title (the brand is added after it), description for search results]
+    'pg' => [
+        'work' => ['Work: real websites for real businesses', 'Two websites I designed and built for businesses in Lithuania: uolos.lt and raudonessodyba.lt. They are live, you can open them.'],
+        'examples' => ['Website examples for eight kinds of business', 'Eight example sites: a café, barber, restaurant, beauty salon, gym, dental clinic, car service and architect. The menu, free times and booking work.'],
+        'services' => ['Services: websites for cafés, restaurants and salons', 'Websites for cafés, restaurants, barbers and beauty salons, built for the way your customers book. Design, code and SEO in one place.'],
+        'process' => ['Process: from first call to launch', 'Four steps: discovery, design, build, launch and care. One person runs the whole project, and the first call is free.'],
+        'pricing' => ['Website prices: packages from €200', 'Three clear packages: Start from €200, Business from €450, Premium from €900, and care from €25 a month. We agree the exact price before we start.'],
+        'about' => ['About: Damian Kules, web designer', 'I build websites for businesses all over the world. I work remotely, in English, Polish or Lithuanian, and run every project myself from the first call to launch.'],
+        'faq' => ['FAQ: questions about getting a website', 'How long a website takes, what you need to prepare, who owns the site and the domain, how payment works and whether your site will be on Google.'],
+        'contact' => ['Contact: order a website', 'Write a few words about your business and what you need. I will give you the exact price after a short call, and the first call is free.'],
+    ],
+    'home_crumb' => 'Home',
 ];

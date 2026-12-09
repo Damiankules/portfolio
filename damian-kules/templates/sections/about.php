@@ -3,9 +3,9 @@
 // Lighthouse (recorded in that project's CLAUDE.md), the count of languages in config.php, one point of contact.
 $stats = [['st1', 2], ['st2', 100], ['st3', count(languages())], ['st4', 1]];
 ?>
-  <section id="about" style="padding-top:0">
+  <section id="about"<?= empty($first) ? ' style="padding-top:0"' : '' ?>>
     <div class="wrap">
-      <div class="sec-top"><span class="lbl" data-i="ab_l"><?= t('ab_l') ?></span><h2 data-fx="words" data-i="ab_h"><?= t('ab_h') ?></h2></div>
+      <div class="sec-top"><span class="lbl" data-i="ab_l"><?= t('ab_l') ?></span><<?= empty($first) ? 'h2' : 'h1' ?> data-fx="words" data-i="ab_h"><?= t('ab_h') ?></<?= empty($first) ? 'h2' : 'h1' ?>></div>
       <div class="about">
         <p class="big rv" data-i="ab_p"><?= t('ab_p') ?></p>
         <div class="stats">

@@ -3,6 +3,7 @@
 Strona portfolio (EN / PL / LT) w czystym PHP, bez bazy danych i bez frameworka. Działa na zwykłym hostingu z PHP 8.1+ (Apache lub LiteSpeed, czyli większość hostingów w PL i LT).
 
 - Każdy język ma własny adres: `/en`, `/pl`, `/lt` (sam `/` kieruje do języka przeglądarki), polityka prywatności: `/en/privacy`, `/pl/prywatnosc`, `/lt/privatumas`, a przykładowe strony np. `/lt/pavyzdziai/kavine`, `/pl/przyklady/kawiarnia`, `/en/examples/cafe` (stare `demo/cafe.html?l=lt` przekierowują).
+- Każda pozycja menu to osobna podstrona z formularzem kontaktowym na dole: np. `/lt/kainos`, `/pl/cennik`, `/en/prices` (lista adresów: `PAGES` i `SECTION_PAGES` w `inc/bootstrap.php`, tytuły i opisy: `'pg'` w `lang/*.php`). Strona główna dalej pokazuje wszystko po kolei.
 - Formularz kontaktowy wysyła e-mail (SMTP albo PHP `mail()`) i zapisuje kopię wiadomości.
 - Czcionki, skrypty i zdjęcia są na Twoim serwerze. Bez zgody odwiedzającego strona nie łączy się z Google, Microsoftem ani z nikim innym.
 - Status 13 punktów (od pomysłu do utrzymania strony) jest w pliku [LISTA-KONTROLNA.md](LISTA-KONTROLNA.md).
@@ -90,4 +91,4 @@ location / { try_files $uri $uri/ /index.php?$query_string; }
 
 ## Licencje
 
-Czcionka Mona Sans: SIL Open Font License (`assets/fonts/LICENSE-*.txt`). Lenis (płynne przewijanie): MIT (`assets/js/vendor/LICENSE-lenis.txt`). Zdjęcia w przykładach: Unsplash.
+Czcionka Mona Sans: SIL Open Font License (`assets/fonts/LICENSE-*.txt`). Zdjęcia w przykładach: Unsplash.

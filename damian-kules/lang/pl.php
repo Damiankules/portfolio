@@ -289,4 +289,16 @@ return [
     ],
     'wa_a' => 'Napisz na WhatsApp',
     'wa_msg' => 'Dzień dobry! Interesuje mnie strona internetowa dla mojej firmy.',
+    // Pages with one part of the site: [title (the brand is added after it), description for search results]
+    'pg' => [
+        'work' => ['Realizacje: prawdziwe strony dla firm', 'Dwie strony, które zaprojektowałem i zbudowałem dla firm na Litwie: uolos.lt i raudonessodyba.lt. Działają, możesz je otworzyć.'],
+        'examples' => ['Przykłady stron internetowych dla ośmiu branż', 'Osiem przykładowych stron: kawiarnia, barber, restauracja, salon urody, siłownia, stomatolog, warsztat i architekt. Menu, wolne terminy i rezerwacja działają.'],
+        'services' => ['Usługi: strony dla kawiarni, restauracji i salonów', 'Strony dla kawiarni, restauracji, barberów i salonów beauty, zrobione tak, jak rezerwują Twoi klienci. Projekt, kod i SEO w jednym miejscu.'],
+        'process' => ['Proces: od pierwszej rozmowy do startu', 'Cztery kroki: poznanie, projekt, budowa, start i opieka. Cały projekt prowadzi jedna osoba, a pierwsza rozmowa jest bezpłatna.'],
+        'pricing' => ['Cennik stron internetowych: pakiety od 200 €', 'Trzy jasne pakiety: Start od 200 €, Biznes od 450 €, Premium od 900 €, oraz opieka od 25 € miesięcznie. Dokładną cenę ustalamy przed startem.'],
+        'about' => ['O mnie: Damian Kules, projektant stron', 'Projektuję strony dla firm z całego świata. Pracuję zdalnie, po polsku, angielsku albo litewsku, i sam prowadzę projekt od pierwszej rozmowy do startu.'],
+        'faq' => ['Pytania o stronę internetową', 'Ile trwa zrobienie strony, co trzeba przygotować, do kogo należy strona i domena, jak wygląda płatność i czy strona będzie w Google.'],
+        'contact' => ['Kontakt: zamów stronę internetową', 'Napisz kilka słów o firmie i o tym, czego potrzebujesz. Dokładną cenę podam po krótkiej rozmowie, pierwsza rozmowa jest bezpłatna.'],
+    ],
+    'home_crumb' => 'Strona główna',
 ];

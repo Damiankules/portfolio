@@ -16,6 +16,10 @@ $out .= "## Pages\n\n";
 foreach (languages() as $l) {
     $out .= '- [Home page, ' . ($names[$l] ?? $l) . '](' . page_url('home', $l, [], true) . ')' . ($l === 'en' ? ': services, examples, process, prices, questions, contact form' : '') . "\n";
 }
+// each part of the home page also has its own page (English addresses; the same pages exist in Polish and Lithuanian)
+foreach (array_keys(SECTION_PAGES) as $sp) {
+    $out .= '- [' . ($en['pg'][$sp][0] ?? $sp) . '](' . page_url($sp, 'en', [], true) . ')' . "\n";
+}
 $out .= '- [Privacy policy](' . page_url('privacy', 'en', [], true) . ")\n\n";
 $out .= "## Services\n\n";
 foreach (['n1', 'n2', 'n3', 'n4'] as $k) {

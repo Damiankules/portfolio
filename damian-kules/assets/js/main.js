@@ -67,8 +67,10 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
  function dbl(w,h,i,f,fl){return {r:fbo(w,h,i,f,fl),w:fbo(w,h,i,f,fl),swap:function(){var x=this.r;this.r=this.w;this.w=x}}}
  function grid(n){var ar=cv.width/cv.height;return ar>1?[Math.round(n*ar),n]:[n,Math.round(n/ar)]}
  var vel,dye,dv,cu,pr,ok=false;
- // the canvas size for the frame as it is now (phones draw at 3/4 of it)
- function size(){var r=fr.getBoundingClientRect(),q=phone?.75:1;return [Math.max(2,Math.round(r.width*q)),Math.max(2,Math.round(r.height*q))]}
+ // the canvas is as big as the smoke's own picture (the dye grid, 400 points high on computers): a canvas the size of
+ // the frame only stretched that same picture, and cost several times the graphics memory and drawing time.
+ // The browser scales it up to the frame smoothly. It depends on the frame's shape only, so it is rebuilt only when that changes.
+ function size(){var r=fr.getBoundingClientRect(),n=phone?256:400,ar=Math.max(2,r.width)/Math.max(2,r.height);return ar>1?[Math.round(n*ar),n]:[n,Math.round(n/ar)]}
  function drop(o){gl.deleteFramebuffer(o.f);gl.deleteTexture(o.t)}
  function init(){
   // a rebuild frees the old buffers first, so they do not pile up in the graphics memory
@@ -215,12 +217,12 @@ var lang=CFG.lang||"en",IMG=CFG.img||"assets/img/",T={};T[lang]=CFG.t||{};
 /* ---------- word / char splitting ---------- */
 function splitWords(el,html){el.innerHTML="";var n=0;html.split(" ").filter(Boolean).forEach(function(w,wi){if(wi)el.appendChild(document.createTextNode(" "));var o=document.createElement("span");o.className="fx-w";var i=document.createElement("span");i.textContent=w;i.style.setProperty("--i",n++);o.appendChild(i);el.appendChild(o)})}
 var rChars=[],lastLit=-1;
-function splitReveal(l){var el=$("#revealText");el.textContent="";rChars=[];
+function splitReveal(l){var el=$("#revealText");if(!el)return;el.textContent="";rChars=[];
  T[l].reveal.split(" ").forEach(function(w,wi){if(wi)el.appendChild(document.createTextNode(" "));var wd=document.createElement("span");wd.className="fx-wd";Array.from(w).forEach(function(ch){var c=document.createElement("span");c.className="rc";c.textContent=ch;wd.appendChild(c);rChars.push(c)});el.appendChild(wd)});
  if(reduce)rChars.forEach(function(c){c.classList.add("on")});lastLit=-1}
 
 /* ---------- process ---------- */
-function renderSteps(l){var ol=$("#steps");ol.innerHTML="";
+function renderSteps(l){var ol=$("#steps");if(!ol)return;ol.innerHTML="";
  T[l].steps.forEach(function(s,i){var li=document.createElement("li");li.className="step rv";
   li.innerHTML='<span class="n"></span><h3></h3><p></p><div class="tags"></div>';
   li.querySelector(".n").textContent=String(i+1).padStart(2,"0");li.querySelector("h3").textContent=s[0];li.querySelector("p").textContent=s[1];
@@ -242,15 +244,15 @@ function setLang(l){
  $$("[data-i]").forEach(function(e){var v=T[l][e.dataset.i];if(typeof v!=="string")return;if(e.hasAttribute("data-html"))e.innerHTML=v;else e.textContent=v});
  $$('[data-fx="words"]').forEach(function(el){splitWords(el,T[l][el.dataset.i])});
  heroBig(l);renderSteps(l);splitReveal(l);galleryCaptions(l);
- motionBtn.textContent=reduce?T[l].mot_off:T[l].mot_on;
+ if(motionBtn)motionBtn.textContent=reduce?T[l].mot_off:T[l].mot_on;
  observeReveal();
 }
-motionBtn.addEventListener("click",function(){try{localStorage.setItem("dk-motion",reduce?"on":"off")}catch(e){}location.reload()});
+if(motionBtn)motionBtn.addEventListener("click",function(){try{localStorage.setItem("dk-motion",reduce?"on":"off")}catch(e){}location.reload()});
 /* ---------- copy + contact arrows (work inside sandboxed frames too) ---------- */
 var toastEl=$("#toast"),toastT;
 function track(name){try{if(window.dkTrack)window.dkTrack(name)}catch(e){}}
 $$("a[data-demo]").forEach(function(a){a.addEventListener("click",function(){track("demo_open_"+a.dataset.demo)})});
-function toast(msg,warn){$("span",toastEl).textContent=msg;toastEl.classList.toggle("warn",!!warn);toastEl.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove("on")},3200)}
+function toast(msg,warn){if(!toastEl)return;$("span",toastEl).textContent=msg;toastEl.classList.toggle("warn",!!warn);toastEl.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove("on")},3200)}
 function legacyCopy(v){var ta=document.createElement("textarea"),ok=false,act=document.activeElement;ta.value=v;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";document.body.appendChild(ta);ta.select();try{ta.setSelectionRange(0,v.length)}catch(e){}try{ok=document.execCommand("copy")}catch(e){}ta.remove();try{act&&act.focus({preventScroll:true})}catch(e){}return ok}
 function copyText(v,done){if(legacyCopy(v)){done(true);return}try{navigator.clipboard.writeText(v).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}}
 function selectVal(row){try{var r=document.createRange();r.selectNodeContents($(".val",row));var sel=getSelection();sel.removeAllRanges();sel.addRange(r)}catch(e){}}
@@ -275,25 +277,29 @@ var G=[
  {src:IMG+"show-salon.webp",w:900,h:593,v:"v2",x:-18,d:.5,z:40},
  {src:IMG+"show-arch.webp",w:900,h:593,v:"v7",x:30,d:.58,z:-160}
 ];
-var gWrap=$("#gCards"),gallerySec=$("#gallery"),gp=0;
-G.forEach(function(g){var f=document.createElement("figure");f.className="g-card";f.innerHTML='<img alt="" decoding="async" width="'+g.w+'" height="'+g.h+'" src="'+g.src+'"><figcaption></figcaption>';g.el=f;g.cap=f.querySelector("figcaption");gWrap.appendChild(f)});
-function galleryCaptions(l){G.forEach(function(g){g.cap.textContent=T[l].ex+" · "+T[l][g.v]})}
+var gWrap=$("#gCards"),gallerySec=$("#gallery"),gp=0,gcw=0,gch=0;
+if(gWrap)G.forEach(function(g){var f=document.createElement("figure");f.className="g-card";f.innerHTML='<img alt="" decoding="async" width="'+g.w+'" height="'+g.h+'" src="'+g.src+'"><figcaption></figcaption>';g.el=f;g.cap=f.querySelector("figcaption");g.vis=false;gWrap.appendChild(f)});
+function galleryCaptions(l){if(gWrap)G.forEach(function(g){g.cap.textContent=T[l].ex+" · "+T[l][g.v]})}
+// the stage and card sizes are read here (on load, resize and when the fonts arrive), so a frame only writes styles
+function gallerySizes(){if(!gWrap)return;gcw=gWrap.clientWidth/2;gch=gWrap.clientHeight/2;G.forEach(function(g){g.ow=g.el.offsetWidth;g.oh=g.el.offsetHeight})}
+if(gWrap){gallerySizes();addEventListener("resize",gallerySizes);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(gallerySizes)}
 function galleryFrame(){
+ if(!gWrap)return;
  var r=gallerySec.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;
  var p=clamp(-r.top/(r.height-innerHeight),0,1);gp+=(p-gp)*.12;if(Math.abs(p-gp)<.0004)gp=p;
- var vw=innerWidth/100,vh=innerHeight/100,narrow=innerWidth<760,cw=gWrap.clientWidth/2,ch=gWrap.clientHeight/2;
+ var vw=innerWidth/100,vh=innerHeight/100,narrow=innerWidth<760,cw=gcw,ch=gch;
  /* the stage arrives as a clean screen with the title only; the first card enters from the bottom edge as soon as
     the stage pins, and the last one is still leaving when the section ends (phones use the first 6 cards) */
  var last=narrow?5:G.length-1,k=.8/G[last].d;
  G.forEach(function(g,gi){
-  if(gi>last){g.el.style.visibility="hidden";return}
-  var t=gp-g.d*k;if(t<-.2||t>.6){g.el.style.visibility="hidden";return}
-  g.el.style.visibility="visible";
-  var s=g.x<0?1:-1,x=g.x*(narrow?.55:1)*vw,y=(62-340*t)*vh,w=g.el.offsetWidth,h=g.el.offsetHeight;
+  var t=gp-g.d*k,on=gi<=last&&t>=-.2&&t<=.6;
+  if(on!==g.vis){g.vis=on;g.el.style.visibility=on?"visible":"hidden"}
+  if(!on)return;
+  var s=g.x<0?1:-1,x=g.x*(narrow?.55:1)*vw,y=(62-340*t)*vh,w=g.ow,h=g.oh;
   g.el.style.transform=narrow?"translate3d("+(cw+x-w/2)+"px,"+(ch+y-h/2)+"px,0) rotate("+(-s*5)+"deg)":"translate3d("+(cw+x-w/2)+"px,"+(ch+y-h/2)+"px,"+g.z+"px) rotateX(16deg) rotateY("+(s*24)+"deg) rotateZ("+(-s*6)+"deg)";
  });
 }
-if(reduce){gallerySec.style.height="auto";gallerySec.querySelector(".g-sticky").style.height="auto";gallerySec.querySelector(".g-sticky").style.padding="80px 16px";gWrap.style.display="none"}
+if(reduce&&gWrap){gallerySec.style.height="auto";gallerySec.querySelector(".g-sticky").style.height="auto";gallerySec.querySelector(".g-sticky").style.padding="80px 16px";gWrap.style.display="none"}
 
 /* ---------- header: light on dark while over the black first screen ---------- */
 (function(){var hf=$(".hx-frame");if(!hf)return;
@@ -301,7 +307,7 @@ if(reduce){gallerySec.style.height="auto";gallerySec.querySelector(".g-sticky").
  topDark();addEventListener("scroll",topDark,{passive:true});addEventListener("resize",topDark)})();
 
 /* ---------- scroll loop: header, stacking cards, reveal text ---------- */
-var header=$("header.top"),lastY=scrollY,scards=$$(".scard"),sTops=[];
+var header=$("header.top"),lastY=scrollY,scards=$$(".scard"),sImgs=scards.map(function(c){return c.querySelector(".scard-r img")}),sTops=[],sRects=[],sHs=[];
 function stackTops(){sTops=scards.map(function(c){return parseFloat(getComputedStyle(c).top)||0})}
 stackTops();addEventListener("resize",stackTops);
 var revealSec=$(".statement");
@@ -312,11 +318,15 @@ function loop(){
  var y=scrollY;if(y===lastY&&gp===gpDone)still++;else still=0;gpDone=gp;
  if(y>lastY+3&&y>240)header.classList.add("hide");else if(y<lastY-3)header.classList.remove("hide");
  lastY=y;
- for(var i=0;i<scards.length;i++){var c=scards[i],r=c.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)continue;
-  if(i<scards.length-1){var nr=scards[i+1].getBoundingClientRect(),tt=clamp(1-(nr.top-sTops[i+1])/c.offsetHeight,0,1);c.style.transform="scale("+(1-.06*tt)+")";if(c._dim)c._dim.style.opacity=(.12*tt).toFixed(3)}
-  var img=c.querySelector(".scard-r img");if(img)img.style.transform="translate3d(0,"+(clamp(r.top/innerHeight,-1,1)*-36)+"px,0) scale(1.06)"}
- var rr=revealSec.getBoundingClientRect();
- if(rr.top<innerHeight&&rr.bottom>0&&rChars.length){var p=clamp((innerHeight*.85-rr.top)/(rr.height+innerHeight*.35),0,1),lit=Math.round(p*rChars.length);
+ // all positions are read first and the styles written after, so the browser works out the page once per frame
+ // (the cards scale from their top edge, so their tops do not depend on the scale written last frame)
+ var ih=innerHeight,i;
+ for(i=0;i<scards.length;i++){sRects[i]=scards[i].getBoundingClientRect();sHs[i]=scards[i].offsetHeight}
+ var rr=revealSec?revealSec.getBoundingClientRect():null;
+ for(i=0;i<scards.length;i++){var c=scards[i],r=sRects[i];if(r.bottom<-200||r.top>ih+200)continue;
+  if(i<scards.length-1){var tt=clamp(1-(sRects[i+1].top-sTops[i+1])/sHs[i],0,1);c.style.transform="scale("+(1-.06*tt)+")";if(c._dim)c._dim.style.opacity=(.12*tt).toFixed(3)}
+  if(sImgs[i])sImgs[i].style.transform="translate3d(0,"+(clamp(r.top/ih,-1,1)*-36)+"px,0) scale(1.06)"}
+ if(rr&&rr.top<ih&&rr.bottom>0&&rChars.length){var p=clamp((innerHeight*.85-rr.top)/(rr.height+innerHeight*.35),0,1),lit=Math.round(p*rChars.length);
   if(lit!==lastLit){for(var j=0;j<rChars.length;j++)rChars[j].classList.toggle("on",j<lit);lastLit=lit}}
  galleryFrame();
  if(still<20)requestAnimationFrame(loop);else loopOn=false;
@@ -326,8 +336,9 @@ kick();
 
 /* ---------- custom cursor dot (desktop) ---------- */
 (function(){
- if(!finePointer||reduce){$("#cring").hidden=true;return}
- var ring=$("#cring"),x=-100,y=-100,tx=-100,ty=-100;
+ var ring=$("#cring");if(!ring)return;
+ if(!finePointer||reduce){ring.hidden=true;return}
+ var x=-100,y=-100,tx=-100,ty=-100;
  var run=false;
  addEventListener("pointermove",function(e){tx=e.clientX;ty=e.clientY;ring.classList.add("on");
   ring.classList.toggle("hov",!!(e.target.closest&&e.target.closest("a,button")));if(!run){run=true;requestAnimationFrame(f)}},{passive:true});
@@ -337,30 +348,41 @@ kick();
 })();
 
 /* ---------- footer wordmark fits the width ---------- */
-(function(){var wm=$(".wordmark");function fitW(){wm.style.fontSize="100px";var w=wm.getBoundingClientRect().width,cs=getComputedStyle(wm.parentElement),avail=wm.parentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(w)wm.style.fontSize=Math.floor(100*avail/w*.995)+"px"}
+(function(){var wm=$(".wordmark");if(!wm)return;function fitW(){wm.style.fontSize="100px";var w=wm.getBoundingClientRect().width,cs=getComputedStyle(wm.parentElement),avail=wm.parentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(w)wm.style.fontSize=Math.floor(100*avail/w*.995)+"px"}
  fitW();addEventListener("resize",fitW);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitW)})();
 
 /* ---------- clock ---------- */
 function tick(){try{$("#clock").textContent=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:CFG.tz||"Europe/Vilnius"}).format(new Date())}catch(e){}}
 tick();setInterval(tick,15000);
 
-/* ---------- smooth scroll, only with a mouse or trackpad. Phones and tablets keep the browser's own scrolling: Lenis listens
-   to every touch, and the browser then waits for the page's script before it may scroll, so a busy page made scrolling stutter ---------- */
-var lenis=null;
-if(window.Lenis&&!reduce&&finePointer){try{lenis=new window.Lenis({lerp:.09,smoothWheel:true});(function raf(t){lenis.raf(t);requestAnimationFrame(raf)})(performance.now())}catch(e){lenis=null}}
+/* ---------- scrolling is the browser's own on every device: it runs apart from the page's script, so it stays smooth while
+   the page is busy. (A script-driven smooth scroll, used here before, moved the page from the script on every frame, which
+   made the browser redo the page's layers each time: about twice the work, and the wheel could not scroll the menu.) ---------- */
 /* ---------- burger menu ---------- */
 var burger=$("#burger"),menu=$("#menu"),menuOpen=false;
 function setMenu(o){
  menuOpen=o;menu.classList.toggle("open",o);burger.setAttribute("aria-expanded",String(o));burger.setAttribute("aria-label",o?T[lang].close:T[lang].menu);
  if(o){menu.removeAttribute("inert");header.classList.remove("hide")}else menu.setAttribute("inert","");
- document.documentElement.style.overflow=o?"hidden":"";if(lenis){if(o)lenis.stop();else lenis.start()}
+ document.documentElement.style.overflow=o?"hidden":""
 }
-burger.addEventListener("click",function(){setMenu(!menuOpen)});
-$$(".m-list a",menu).forEach(function(a){a.addEventListener("click",function(){setMenu(false)})});
-addEventListener("keydown",function(e){if(e.key==="Escape"&&menuOpen){setMenu(false);burger.focus()}});
+if(burger&&menu){
+ burger.addEventListener("click",function(){setMenu(!menuOpen)});
+ // a link to another page leaves the menu open until that page shows up (the change looks smoother); the link to the
+ // page already shown just closes the menu and goes back to its top
+ $$(".m-list a",menu).forEach(function(a){a.addEventListener("click",function(e){
+  if(a.getAttribute("aria-current")==="page"){e.preventDefault();setMenu(false);scrollTo(0,0)}})});
+ addEventListener("keydown",function(e){if(e.key==="Escape"&&menuOpen){setMenu(false);burger.focus()}});
+ // coming back with the browser's back button shows the page as it was left: with the menu open, so close it
+ addEventListener("pageshow",function(e){if(e.persisted&&menuOpen)setMenu(false)});
+}
 
-$$('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(e){var id=a.getAttribute("href"),t=id==="#top"?0:$(id);if(t===null)return;e.preventDefault();if(lenis)lenis.scrollTo(t,{offset:-70});else scrollTo({top:t===0?0:t.getBoundingClientRect().top+scrollY-70,behavior:reduce?"auto":"smooth"});if(t!==0){if(!t.hasAttribute("tabindex"))t.setAttribute("tabindex","-1");try{t.focus({preventScroll:true})}catch(err){}}})});
-$("#toTop").addEventListener("click",function(){if(lenis)lenis.scrollTo(0);else scrollTo({top:0,behavior:reduce?"auto":"smooth"})});
+// the fade between pages (style.css: @view-transition) is sometimes skipped, e.g. when the next page arrives very fast;
+// the page then simply changes without it, so the skipped fade is not reported as an error
+function quietFade(e){var v=e.viewTransition;if(v)[v.updateCallbackDone,v.ready,v.finished].forEach(function(q){if(q&&q.catch)q.catch(function(){})})}
+addEventListener("pageswap",quietFade);addEventListener("pagereveal",quietFade);
+
+$$('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(e){var id=a.getAttribute("href"),t=id==="#top"?0:$(id);if(t===null)return;e.preventDefault();scrollTo({top:t===0?0:t.getBoundingClientRect().top+scrollY-70,behavior:reduce?"auto":"smooth"});if(t!==0){if(!t.hasAttribute("tabindex"))t.setAttribute("tabindex","-1");try{t.focus({preventScroll:true})}catch(err){}}})});
+var toTop=$("#toTop");if(toTop)toTop.addEventListener("click",function(){scrollTo({top:0,behavior:reduce?"auto":"smooth"})});
 
 /* ---------- contact form: sent to contact.php, works without JS too ---------- */
 (function(){

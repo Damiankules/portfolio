@@ -6,7 +6,7 @@ $arrow = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-widt
 ?>
   <section id="real">
     <div class="wrap">
-      <div class="sec-top"><span class="lbl" data-i="rl_l"><?= t('rl_l') ?></span><h2 data-fx="words" data-i="rl_h"><?= t('rl_h') ?></h2></div>
+      <div class="sec-top"><span class="lbl" data-i="rl_l"><?= t('rl_l') ?></span><<?= empty($first) ? 'h2' : 'h1' ?> data-fx="words" data-i="rl_h"><?= t('rl_h') ?></<?= empty($first) ? 'h2' : 'h1' ?>></div>
       <div class="wk-intro"><p data-i="rl_p"><?= t('rl_p') ?></p></div>
       <div class="rl-list">
 <?php foreach ($real as [$k, $url, $im, $nf]): $host = (string) parse_url($url, PHP_URL_HOST); ?>

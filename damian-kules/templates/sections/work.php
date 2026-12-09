@@ -7,7 +7,7 @@ $arrow = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-widt
 ?>
   <section id="work">
     <div class="wrap">
-      <div class="sec-top"><span class="lbl" data-i="wk_l"><?= t('wk_l') ?></span><h2 data-fx="words" data-i="wk_h"><?= t('wk_h') ?></h2></div>
+      <div class="sec-top"><span class="lbl" data-i="wk_l"><?= t('wk_l') ?></span><<?= empty($first) ? 'h2' : 'h1' ?> data-fx="words" data-i="wk_h"><?= t('wk_h') ?></<?= empty($first) ? 'h2' : 'h1' ?>></div>
       <div class="wk-intro">
         <p data-i="wk_p"><?= t('wk_p') ?></p>
         <p class="wk-note"><i aria-hidden="true"></i><span data-i="wk_n"><?= t('wk_n') ?></span></p>

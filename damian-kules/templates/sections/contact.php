@@ -5,10 +5,10 @@ $email = (string) config('email');
 $phone = (string) config('phone');
 $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
 ?>
-  <section id="contact" class="contact" style="padding-top:0">
+  <section id="contact" class="contact"<?= empty($first) ? ' style="padding-top:0"' : '' ?>>
     <div class="wrap">
       <div class="sec-top" style="margin-bottom:24px"><span class="lbl" data-i="ct_l"><?= t('ct_l') ?></span><span></span></div>
-      <h2 data-fx="words" data-i="ct_h"><?= t('ct_h') ?></h2>
+      <<?= empty($first) ? 'h2' : 'h1' ?> data-fx="words" data-i="ct_h"><?= t('ct_h') ?></<?= empty($first) ? 'h2' : 'h1' ?>>
       <p class="intro" data-i="ct_p"><?= t('ct_p') ?></p>
       <div class="ways">
         <div class="way way-mail rv">
@@ -28,6 +28,7 @@ $statusClass = $formCode === 'ok' ? ' ok' : ($formMessage !== '' ? ' err' : '');
           <div class="cf-body">
           <div class="cf-head"><h3><?= t('f_title') ?></h3><span class="cf-to" data-i="f_to"><?= t('f_to') ?></span></div>
           <input type="hidden" name="lang" value="<?= e($lang) ?>">
+          <input type="hidden" name="page" value="<?= e($page) ?>">
           <input type="hidden" name="token" value="<?= e(form_token()) ?>">
           <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <div class="f-row">

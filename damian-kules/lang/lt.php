@@ -289,4 +289,16 @@ return [
     ],
     'wa_a' => 'Parašyti per WhatsApp',
     'wa_msg' => 'Laba diena! Norėčiau svetainės savo verslui.',
+    // Pages with one part of the site: [title (the brand is added after it), description for search results]
+    'pg' => [
+        'work' => ['Darbai: tikros svetainės Lietuvos įmonėms', 'Dvi svetainės, kurias suprojektavau ir sukūriau Lietuvos įmonėms: uolos.lt ir raudonessodyba.lt. Jos veikia, galite jas atsidaryti.'],
+        'examples' => ['Svetainių pavyzdžiai aštuonioms verslo sritims', 'Aštuonios pavyzdinės svetainės: kavinė, barberis, restoranas, grožio salonas, sporto klubas, odontologija, autoservisas ir architektas. Meniu, laisvi laikai ir rezervacija veikia.'],
+        'services' => ['Paslaugos: svetainės kavinėms, restoranams ir salonams', 'Svetainės kavinėms, restoranams, barberiams ir grožio salonams, pritaikytos tam, kaip registruojasi jūsų klientai. Dizainas, programavimas ir SEO vienoje vietoje.'],
+        'process' => ['Procesas: nuo pirmo pokalbio iki paleidimo', 'Keturi žingsniai: pažintis, dizainas, kūrimas, paleidimas ir priežiūra. Visą projektą veda vienas žmogus, o pirmas pokalbis nemokamas.'],
+        'pricing' => ['Svetainės kaina: paketai nuo 200 €', 'Trys aiškūs paketai: Start nuo 200 €, Verslas nuo 450 €, Premium nuo 900 €, ir priežiūra nuo 25 € per mėnesį. Tikslią kainą sutariame prieš pradedant.'],
+        'about' => ['Apie: Damian Kules, svetainių kūrėjas', 'Kuriu svetaines verslui visame pasaulyje. Dirbu nuotoliniu būdu, lietuvių, lenkų arba anglų kalba, ir pats vedu projektą nuo pirmo pokalbio iki paleidimo.'],
+        'faq' => ['DUK: dažni klausimai apie svetainės kūrimą', 'Kiek laiko užtrunka svetainė, ką reikia paruošti, kam priklauso svetainė ir domenas, kaip vyksta apmokėjimas ir ar svetainė bus matoma „Google“ paieškoje.'],
+        'contact' => ['Kontaktai: užsakykite svetainę', 'Parašykite kelis žodžius apie verslą ir ko reikia. Tikslią kainą pasakysiu po trumpo pokalbio, pirmas pokalbis nemokamas.'],
+    ],
+    'home_crumb' => 'Pradžia',
 ];

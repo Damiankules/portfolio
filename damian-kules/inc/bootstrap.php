@@ -64,7 +64,30 @@ function upper(string $s): string
 
 /** Pages besides the home page, with their address in each language. */
 const PAGES = [
-    'privacy' => ['en' => 'privacy', 'pl' => 'prywatnosc', 'lt' => 'privatumas'],
+    'work'     => ['en' => 'work', 'pl' => 'realizacje', 'lt' => 'darbai'],
+    'examples' => ['en' => 'examples', 'pl' => 'przyklady', 'lt' => 'pavyzdziai'],
+    'services' => ['en' => 'services', 'pl' => 'uslugi', 'lt' => 'paslaugos'],
+    'process'  => ['en' => 'process', 'pl' => 'proces', 'lt' => 'procesas'],
+    'pricing'  => ['en' => 'prices', 'pl' => 'cennik', 'lt' => 'kainos'],
+    'about'    => ['en' => 'about', 'pl' => 'o-mnie', 'lt' => 'apie'],
+    'faq'      => ['en' => 'faq', 'pl' => 'pytania', 'lt' => 'duk'],
+    'contact'  => ['en' => 'contact', 'pl' => 'kontakt', 'lt' => 'kontaktai'],
+    'privacy'  => ['en' => 'privacy', 'pl' => 'prywatnosc', 'lt' => 'privatumas'],
+];
+
+/**
+ * Pages that each show one part of the home page, in menu order: [menu text key, sections from templates/sections/].
+ * Each one ends with the contact form (the contact page is only the form). Title and description: 'pg' in lang/*.php.
+ */
+const SECTION_PAGES = [
+    'work'     => ['nav7', ['real']],
+    'examples' => ['nav5', ['work']],
+    'services' => ['nav2', ['services']],
+    'process'  => ['nav3', ['process']],
+    'pricing'  => ['nav8', ['pricing']],
+    'about'    => ['nav4', ['about', 'statement']],
+    'faq'      => ['nav9', ['faq']],
+    'contact'  => ['nav6', []],
 ];
 
 /** Concept demo sites (files in demo/), served at /<lang>/<DEMO_DIR>/<slug>, e.g. /lt/pavyzdziai/kavine. */
@@ -295,9 +318,9 @@ function resolve_request(): array
         }
         return ['redirect' => demo_url($m[1], $l), 'status' => 301];
     }
-    // The demo folder itself (/demo) shows the examples on the home page.
+    // The demo folder itself (/demo) leads to the examples page in the visitor's language.
     if ($rest === 'demo') {
-        return ['redirect' => page_url('home', preferred_lang()) . '#work', 'status' => 302, 'vary' => true];
+        return ['redirect' => page_url('examples', preferred_lang()), 'status' => 302, 'vary' => true];
     }
     $segs = $rest === '' ? [] : explode('/', $rest);
     $lang = default_lang();
@@ -309,9 +332,7 @@ function resolve_request(): array
     $slug = implode('/', $segs);
 
     // Concept demo sites: /lt/pavyzdziai/kavine (any language's folder or slug is sent to the right one).
-    if ($langInPath && count($segs) === 1 && in_array($segs[0], DEMO_DIR, true)) {
-        return ['redirect' => page_url('home', $lang) . '#work', 'status' => 302];
-    }
+    // The folder alone (/lt/pavyzdziai) is the examples page, found below with the other pages.
     if ($langInPath && count($segs) === 2 && in_array($segs[0], DEMO_DIR, true)) {
         foreach (DEMOS as $key => $slugs) {
             if (in_array($segs[1], $slugs, true) && is_file(APP_DIR . '/demo/' . $key . '.html')) {
@@ -497,7 +518,8 @@ function prune_messages(bool $force = false): void
 
 function content_security_policy(): string
 {
-    $script = ["'self'"];
+    // 'inline-speculation-rules' lets the page's own list of links to load ahead (layout.php) run; nothing else inline
+    $script = ["'self'", "'inline-speculation-rules'"];
     $connect = ["'self'"];
     $imgs = ["'self'", 'data:'];
     $a = analytics();

@@ -9,7 +9,7 @@ $cards = [
 ?>
   <section id="services">
     <div class="wrap">
-      <div class="sec-top"><span class="lbl" data-i="sv_l"><?= t('sv_l') ?></span><h2 data-fx="words" data-i="sv_h"><?= t('sv_h') ?></h2></div>
+      <div class="sec-top"><span class="lbl" data-i="sv_l"><?= t('sv_l') ?></span><<?= empty($first) ? 'h2' : 'h1' ?> data-fx="words" data-i="sv_h"><?= t('sv_h') ?></<?= empty($first) ? 'h2' : 'h1' ?>></div>
       <div class="stack">
 <?php foreach ($cards as $i => [$k, $tint, $image]): ?>
         <article class="scard" style="--i:<?= $i ?>;--tint:<?= $tint ?>">

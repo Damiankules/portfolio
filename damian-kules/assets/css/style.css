@@ -114,7 +114,7 @@ p{margin:0}
 .lbl b{color:var(--ink);font-weight:600}
 section{padding-block:clamp(80px,11vw,150px)}
 .sec-top{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:clamp(36px,5vw,64px);border-top:1px solid var(--line);padding-top:18px}
-.sec-top h2{font-size:clamp(2.2rem,5.6vw,5rem);letter-spacing:-.045em;line-height:.95}
+.sec-top h2,.sec-top h1{font-size:clamp(2.2rem,5.6vw,5rem);letter-spacing:-.045em;line-height:.95}
 @media (max-width:760px){.sec-top{grid-template-columns:1fr;gap:14px}}
 
 /* header */
@@ -241,7 +241,8 @@ header.top{transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s,opa
 .hg>.gallery{z-index:1}
 .hg .g-sticky{border-radius:32px 32px 0 0}
 .hg .g-sticky.flat{border-radius:0}
-.hx-in{will-change:transform}
+/* the first screen steps back while scrolling (transform and opacity): both stay with the graphics card, no repaint */
+.hx-in{will-change:transform,opacity}
 .hx-in{position:relative;height:100%;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;padding:calc(68px + clamp(10px,1.6vw,24px)) max(16px, env(safe-area-inset-right, 0px)) clamp(22px,2.8vw,40px) max(16px, env(safe-area-inset-left, 0px))}
 .hx-logo{position:relative;z-index:1;width:max-content;max-width:100%;font-weight:800;font-size:12vw;line-height:.9;letter-spacing:-.055em;white-space:nowrap;padding:.02em .02em .08em 0;
  background:linear-gradient(180deg,var(--hx-ink) 35%,color-mix(in srgb,var(--hx-ink) 22%,transparent) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -381,7 +382,7 @@ html.no-motion .hx-pill i::after,html.no-motion .rl-tag i::after,html.no-motion 
 @media (max-width:900px){.about{grid-template-columns:1fr}}
 
 /* contact */
-.contact h2{font-size:clamp(2.8rem,8.6vw,8.4rem);letter-spacing:-.06em;line-height:.9;max-width:13ch}
+.contact h2,.contact h1{font-size:clamp(2.8rem,8.6vw,8.4rem);letter-spacing:-.06em;line-height:.9;max-width:13ch}
 .contact .intro{margin-top:24px;color:var(--muted);font-size:1.1rem;max-width:52ch}
 /* e-mail and phone: two tiles, light and dark, each with an icon badge and a big outline icon behind */
 .ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:clamp(32px,5vw,56px)}
@@ -445,8 +446,6 @@ footer{padding-block:28px 0;border-top:1px solid var(--line);overflow:hidden}
 .fx-w>span{display:inline-block;transition:transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*60ms)}
 .pre .fx-w>span{transform:translateY(108%)}
 html.no-motion *{transition:none!important;animation:none!important}
-html.lenis,html.lenis body{height:auto}
-.lenis.lenis-smooth{scroll-behavior:auto!important}
 
 /* contact form (PHP) */
 .reach{margin-top:16px}
@@ -512,9 +511,13 @@ html.lenis,html.lenis body{height:auto}
 /* Polish headline has a 14-letter word: smaller size, wider measure */
 
 
-/* PATCH-V6: sub-pages have no menu, so phones keep the language switch in the header */
-@media (max-width:520px){body:not(.page-home) header.top .lang{display:flex;margin-left:auto}body:not(.page-home) header.top .btn{margin-left:0}}
-@media (max-width:400px){body:not(.page-home) header.top .btn{display:none}}
+/* moving between the site's pages: the old page fades into the new one (switched on in layout.php's <head>) */
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* section pages (/lt/kainos …): the page's own part starts closer to the bar; the page being shown is marked in the menus */
+.sub>section:first-child{padding-top:clamp(40px,6vw,88px)}
+nav.links a[aria-current]{color:var(--ink)}
+.m-list a[aria-current] .t{color:var(--gold-ink)}
+.m-list a[aria-current] .ar{transform:none}
 
 /* privacy tables become labelled blocks on phones */
 @media (max-width:640px){.doc .stk thead{display:none}.doc .stk tr{display:grid;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}.doc .stk td{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:10px;padding:0;border:0}.doc .stk td::before{content:attr(data-l);font-size:.8rem;font-weight:600;color:var(--muted)}}
@@ -599,7 +602,7 @@ footer .foot a:hover,footer .foot-legal a:hover,footer .foot-legal button:hover,
 .doc th,.doc td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .doc th{font-weight:600;color:var(--muted);font-size:.85rem}
 .doc code{font-size:.92em;background:var(--paper-2);padding:1px 5px;border-radius:5px}
-.scard-dim{position:absolute;inset:0;border-radius:inherit;background:#0B1A30;opacity:0;pointer-events:none;z-index:6}
+.scard-dim{position:absolute;inset:0;border-radius:inherit;background:#0B1A30;opacity:0;pointer-events:none;z-index:6;will-change:opacity}
 
 /* (05) prices: three packages (the middle one navy), monthly care, a note */
 .pk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}

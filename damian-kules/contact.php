@@ -8,10 +8,12 @@ require __DIR__ . '/inc/bootstrap.php';
 
 $lang = current_lang(is_string($_POST['lang'] ?? null) ? $_POST['lang'] : default_lang());
 $wantsJson = str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+// the page the form was sent from (the home page or one of SECTION_PAGES), to come back to it without JavaScript
+$back = is_string($_POST['page'] ?? null) && isset(SECTION_PAGES[$_POST['page']]) ? $_POST['page'] : 'home';
 
 function finish(string $code, int $status): never
 {
-    global $lang, $wantsJson;
+    global $lang, $wantsJson, $back;
     $keys = ['ok' => 'f_ok', 'invalid' => 'f_invalid', 'privacy' => 'f_privacy', 'wait' => 'f_wait', 'expired' => 'f_expired', 'error' => 'f_err'];
     if ($wantsJson) {
         http_response_code($status);
@@ -21,7 +23,7 @@ function finish(string $code, int $status): never
         echo json_encode(['ok' => $code === 'ok', 'code' => $code, 'message' => $msg], JSON_UNESCAPED_UNICODE);
         exit;
     }
-    header('Location: ' . lang_url($lang, ['form' => $code]) . '#contact', true, 303);
+    header('Location: ' . page_url($back, $lang, ['form' => $code]) . '#contact', true, 303);
     exit;
 }
 
